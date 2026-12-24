@@ -1,7 +1,7 @@
 import type { Change } from '../changes'
 import { ENTRY_KINDS, IN_FUTURE, isPlainEntry, MOST_LOG_AGAIN, NAME_LENGTH, NOTE_LENGTH, TRANSFER } from '../entries'
 import { msg, refuseIf } from '../errors'
-import type { Day, Ledger, Transaction } from '../types'
+import type { Day, Ledger, QuickItem, Transaction } from '../types'
 import { activeAccount, edit, find, GONE, insert, remove } from './find'
 import { read } from './read'
 
@@ -79,7 +79,9 @@ export function noSpendingToday(ledger: Ledger, _: object, today: Day): Change[]
 }
 
 /** Saves the whole Log again list in the order it is in. */
-export function saveLogAgain(ledger: Ledger, input: { items: { name: string; categoryId: number; amount: string }[] }): Change[] {
+export function saveLogAgain(ledger: Ledger, input: { /** The list as it was when changing it began. */ opened: QuickItem[]; items: { name: string; categoryId: number; amount: string }[] }): Change[] {
+  const isSame = (now: QuickItem) => input.opened.some((was) => was.position === now.position && was.name === now.name && was.category_id === now.category_id && was.amount === now.amount)
+  refuseIf(input.opened.length !== ledger.quick_items.length || !ledger.quick_items.every(isSame), GONE)
   const rows = read(input).list('items', MOST_LOG_AGAIN, (item, index) => {
     const { name, amount, categoryId } = item as (typeof input.items)[number]
     refuseIf(!String(name ?? '').trim() || !Number(String(amount ?? '').replaceAll(',', '')), msg('Every item needs a name and an amount.'))

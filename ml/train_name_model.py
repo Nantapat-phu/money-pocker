@@ -37,20 +37,22 @@ def main() -> None:
     model = LogisticRegression(alpha=1 / 30, max_iter=3000, class_weight="balanced")
     model.fit(vectorizer.fit_transform(names), categories)
 
+    # Whole tenths are enough for the weights and keep the file small. The check below uses them too.
+    model.coef_, model.intercept_, vectorizer.idf_ = model.coef_.round(1), model.intercept_.round(3), vectorizer.idf_.round(2)
+
     tests = read_names("test-names.csv")
     chances = model.predict_proba(vectorizer.transform([name for name, _ in tests]))
     guesses = [model.classes_[row.argmax()] if row.max() >= SURE_ENOUGH else None for row in chances]
     right = sum(guess == category for guess, (_, category) in zip(guesses, tests))
     print(f"{len(examples)} examples. On {len(tests)} new names: {right} right, {guesses.count(None)} not guessed, {len(tests) - right - guesses.count(None)} wrong.")
 
-    # Whole tenths are enough for the weights and keep the file small.
     MODEL.write_text(
         json.dumps(
             {
                 "categories": list(model.classes_),
-                "base": [round(float(b), 3) for b in model.intercept_],
+                "base": model.intercept_.tolist(),
                 "groups": list(vectorizer.get_feature_names_out()),
-                "rarity": [round(float(r), 2) for r in vectorizer.idf_],
+                "rarity": vectorizer.idf_.tolist(),
                 "weights": [[round(w * 10) for w in row] for row in model.coef_.tolist()],
             },
             ensure_ascii=False,

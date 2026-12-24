@@ -20,5 +20,6 @@ test("TXN-18 an entry in a past month does not touch this month's limit", () => 
 })
 test('editing counts the entry once', () => {
   const opened = nov.transactions.find((t) => t.name === 'Iced tea' && t.happened_on === TODAY)!
-  expect(effect({ amount: '50' }, opened)).toMatchObject({ spentBefore: 345 * B, spent: 395 * B })
+  expect(effect({ amount: '50' }, opened)).toMatchObject({ spentBefore: 345 * B, spent: 395 * B, wasThisMonth: true })
+  expect(effect({ day: '2026-10-20' }, opened)).toMatchObject({ spent: 345 * B, isThisMonth: false, wasThisMonth: true })
 })

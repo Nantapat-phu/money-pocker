@@ -88,7 +88,7 @@ export function EntryForm({ ref, entry, effect }: Props) {
         />
         {form.kind !== 'transfer' && <CategoryHint entry={entry} category={category && tName(category.name)} />}
       </div>
-      {form.kind !== 'transfer' && <CategoryGrid kind={form.kind} value={form.categoryId} opened={opened} error={wrong('categoryId')} onChange={(id) => used(() => entry.pickCategory(id))} />}
+      {form.kind !== 'transfer' && <CategoryGrid kind={form.kind} value={form.categoryId} opened={opened} error={refused('categoryId')} onChange={(id) => used(() => entry.pickCategory(id))} />}
       <div className="entry-details">
         <FieldGroup label={t(ACCOUNT_LABEL[form.kind])} error={refused('accountId')}>
           {(errorId) => <Picker label={t(ACCOUNT_LABEL[form.kind])} errorId={errorId} options={accounts} value={form.accountId} onChange={(accountId) => change({ accountId })} />}

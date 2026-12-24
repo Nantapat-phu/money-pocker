@@ -1,11 +1,12 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { activeAccounts, mainAccount } from '@/domain/accounts'
 import type { EntryKind } from '@/domain/entries'
 import { guessCategory } from '@/domain/guess-category'
 import { bahtTyped } from '@/domain/money'
-import type { Day, Transaction } from '@/domain/types'
+import type { Account, Day, Transaction } from '@/domain/types'
 import { useSite } from '../site/site-provider'
 import { useNameModel } from './use-name-model'
 
@@ -15,7 +16,7 @@ type State = {
   form: Partial<EntryForm>
   /** What the user chose is never changed for them. Until then the category follows the name. */
   hasChosen: boolean
-  /** The entry that is being changed. */
+  /** The entry that is being changed, or was changed just now. */
   opened: Transaction | null
   isDone: boolean
   /** What pressing No spending today said. It goes when the form is used again. */
@@ -23,34 +24,45 @@ type State = {
 }
 const NEW: State = { form: {}, hasChosen: false, opened: null, isDone: false, dayNote: null }
 
+/** What a link to the form asks for: a transfer, from this account. */
+function linkedForm(params: URLSearchParams, accounts: Account[]): Partial<EntryForm> {
+  const from = activeAccounts(accounts).find((a) => a.id === Number(params.get('from')))
+  return { ...(params.get('kind') === 'transfer' && { kind: 'transfer' }), ...(from && { accountId: from.id }) }
+}
+
 /** The Add transaction form: what is in it, which entry it changes, and whether it was just saved. */
 export function useEntryForm() {
   const { ledger, today } = useSite()
   const model = useNameModel()
-  const [state, setState] = useState<State>(NEW)
+  const params = useSearchParams()
+  const [state, setState] = useState<State>(() => ({ ...NEW, form: linkedForm(params, ledger.accounts) }))
 
   const { kind = 'expense', name = '' } = state.form
   const guess = useMemo(() => (state.hasChosen || kind === 'transfer' ? null : guessCategory(ledger, name, kind, model)), [state.hasChosen, ledger, name, kind, model])
-  const main = mainAccount(ledger.accounts)!.id
+  const accountId = state.form.accountId ?? mainAccount(ledger.accounts)!.id
   const form: EntryForm = {
-    kind, name, amount: '', note: '', accountId: main,
-    toAccountId: activeAccounts(ledger.accounts).find((a) => a.id !== main)?.id ?? null,
+    kind, name, accountId, amount: '', note: '',
+    toAccountId: activeAccounts(ledger.accounts).find((a) => a.id !== accountId)?.id ?? null,
     day: today, // follows the calendar until one is chosen, also in a tab that is open past midnight
     ...state.form,
     categoryId: (state.hasChosen ? state.form.categoryId : guess?.categoryId) ?? null,
   } // prettier-ignore
 
-  const change = (changed: Partial<EntryForm>) => setState({ ...state, isDone: false, dayNote: null, form: { ...state.form, ...changed } })
+  /** Going on after a change was saved changes the same entry again. */
+  const opened = state.isDone && state.opened ? (ledger.transactions.find((e) => e.id === state.opened!.id) ?? null) : state.opened
+  const set = (changed: Partial<State>) => setState({ ...state, opened, isDone: false, dayNote: null, ...changed })
   return {
-    ...state,
     form,
+    opened: state.isDone ? null : opened,
+    isDone: state.isDone,
+    dayNote: state.dayNote,
     guessedFrom: guess && (guess.isOwn ? ('past' as const) : ('words' as const)),
-    change,
-    pickCategory: (categoryId: number) => setState({ ...state, isDone: false, dayNote: null, hasChosen: true, form: { ...state.form, categoryId } }),
+    change: (changed: Partial<EntryForm>) => set({ form: { ...state.form, ...changed } }),
+    pickCategory: (categoryId: number) => set({ hasChosen: true, form: { ...state.form, categoryId } }),
     /** Another kind has other categories, so the one that was chosen goes. */
-    setKind: (kind: EntryKind) => setState({ ...state, isDone: false, dayNote: null, hasChosen: state.opened !== null, form: { ...state.form, kind, categoryId: null } }),
+    setKind: (kind: EntryKind) => set({ hasChosen: opened !== null, form: { ...state.form, kind, categoryId: null } }),
     /** Fills the form in without saving anything. */
-    fill: (filled: Partial<EntryForm>) => setState({ ...NEW, form: filled, hasChosen: true }),
+    fill: (filled: Partial<EntryForm>) => setState({ ...NEW, form: filled, hasChosen: filled.categoryId !== undefined }),
     open: (entry: Transaction) =>
       setState({
         ...NEW,
@@ -61,9 +73,10 @@ export function useEntryForm() {
         hasChosen: true, opened: entry,
       }), // prettier-ignore
     clear: () => setState(NEW),
-    /** Not when something else was opened while it was being saved. */
-    finish: () => setState((now) => (now === state ? { ...now, opened: null, isDone: true, dayNote: null } : now)),
-    markDay: (dayNote: string) => setState({ ...state, isDone: false, dayNote }),
+    // these three come after something was saved, and the form may be about something else by then
+    close: (id: number) => setState((now) => (now.opened?.id === id ? NEW : now)),
+    finish: () => setState((now) => (now === state ? { ...now, isDone: true, dayNote: null } : now)),
+    markDay: (dayNote: string) => setState((now) => ({ ...now, dayNote })),
   }
 }
 export type EntryFormState = ReturnType<typeof useEntryForm>

@@ -164,12 +164,15 @@ describe('a day without spending', () => {
 
 describe('Log again', () => {
   const item = { name: 'Iced tea', categoryId: Drinks!, amount: '45' }
-  const save = (items: object[], ledger = nov) => applyChanges(ledger, commands.saveLogAgain(ledger, { items: items as (typeof item)[] }))
+  const save = (items: object[], ledger = nov) => applyChanges(ledger, commands.saveLogAgain(ledger, { opened: ledger.quick_items, items: items as (typeof item)[] }))
   test('TXN-37 it holds at most 5 items, in the order of the list', () => {
     const five = save(['a', 'b', 'c', 'd', 'e'].map((name) => ({ ...item, name })))
     expect(five.quick_items.map((q) => [q.position, q.name])).toEqual([[1, 'a'], [2, 'b'], [3, 'c'], [4, 'd'], [5, 'e']])
     expect(refusal(() => save(Array(6).fill(item)))).toBe('Up to {max} are allowed.')
     expect(save([item], five).quick_items).toEqual([{ position: 1, name: 'Iced tea', category_id: Drinks, amount: 45 * B }])
+  })
+  test('a list that was changed on another device in the meantime is not replaced', () => {
+    expect(refusal(() => commands.saveLogAgain(save([item]), { opened: [], items: [item] }))).toContain('This was changed or deleted somewhere else.')
   })
   test('TXN-39 an item needs a name and an amount', () => {
     for (const wrong of [{ name: ' ' }, { amount: '' }, { amount: '0' }]) expect(refusal(() => save([{ ...item, ...wrong }]))).toBe('Every item needs a name and an amount.')

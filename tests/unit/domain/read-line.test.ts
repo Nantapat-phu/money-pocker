@@ -88,6 +88,44 @@ describe('English lines', () => {
   })
 })
 
+describe('lines that can be read in two ways', () => {
+  test('commas between the parts are not part of the amount', () => {
+    expect(read('coffee 65, yesterday, KBank')).toMatchObject({ name: 'Coffee', amount: 65, day: '2026-11-21', account: 'Everyday', problem: null })
+    expect(read('coffee,65')).toMatchObject({ name: 'Coffee', amount: 65 })
+  })
+  test('a short year after the date is not the amount', () => {
+    expect(read('coffee 65 20 Nov 26')).toMatchObject({ name: 'Coffee', amount: 65, day: '2026-11-20' })
+    expect(read('กาแฟ 65 20 พ.ย. 69')).toMatchObject({ name: 'กาแฟ', amount: 65, day: '2026-11-20' })
+    expect(read('concert 20 Oct 65')).toMatchObject({ amount: 65, day: '2026-10-20' })
+  })
+  test('a year only counts right after the date', () => {
+    expect(read('2 shirts 2025 20 Oct')).toMatchObject({ name: '2 shirts', amount: 2025, day: '2026-10-20' })
+  })
+  test('a date with a slash is a date', () => {
+    expect(read('coffee 65 20/10')).toMatchObject({ name: 'Coffee', amount: 65, day: '2026-10-20' })
+    expect(read('coffee 65 20/10/2569')).toMatchObject({ name: 'Coffee', amount: 65, day: '2026-10-20' })
+    expect(read('coffee 65 10/20')).toMatchObject({ day: null, problem: 'There is no such date.' })
+    expect(read('coffee 20/10').problem).toBe('Add the amount, such as 65.')
+  })
+  test('an amount before a month and a day is not taken for the day', () => {
+    expect(read('coffee 65 Nov 20')).toMatchObject({ name: 'Coffee', amount: 65, day: '2026-11-20', problem: null })
+    expect(read('coffee 12.50 Nov 20')).toMatchObject({ name: 'Coffee', amount: 12.5, day: '2026-11-20' })
+    expect(read('coffee 15 baht Nov 20')).toMatchObject({ name: 'Coffee', amount: 15, day: '2026-11-20' })
+    expect(read('coffee 15 Nov 20 baht')).toMatchObject({ name: 'Coffee', amount: 20, day: '2026-11-15' })
+    expect(read('coffee 15 Nov 20').problem).toBe('Write baht after the amount, so it is not read as the date.')
+  })
+  test('buying a gift is spending', () => {
+    expect(read('birthday gift 500')).toMatchObject({ name: 'Birthday gift', kind: 'expense', category: 'Family and giving' })
+    expect(read('received gift 500')).toMatchObject({ name: 'Gift', kind: 'income', category: 'Gift' })
+  })
+  test('a thing that is called like an account stays in the name', () => {
+    expect(read('leather wallet 500')).toMatchObject({ name: 'Leather wallet', account: 'Everyday' })
+    expect(read('dinner 120 wallet')).toMatchObject({ name: 'Dinner', account: 'Wallet' })
+    expect(read('dinner from wallet 120')).toMatchObject({ name: 'Dinner', account: 'Wallet' })
+    expect(read('lunch cash 60')).toMatchObject({ name: 'Lunch', account: 'Cash' })
+  })
+})
+
 describe('Thai lines', () => {
   test('THA-01 a Thai line gives name, amount, date, account and category', () => {
     for (const bank of ['KBank', 'กสิกร'])

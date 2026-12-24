@@ -2,16 +2,17 @@
 
 import type { Effect } from '@/domain/entry-effect'
 import { typedAmount } from '@/domain/money'
+import type { Transaction } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { useSite } from '../site/site-provider'
 import type { EntryForm } from './use-entry-form'
 
-type Props = { form: EntryForm; effect: Effect; isDone: boolean; /** Shown in place of everything else. */ dayNote: string | null }
+type Props = { form: EntryForm; effect: Effect; opened: Transaction | null; isDone: boolean; /** Shown in place of everything else. */ dayNote: string | null }
 
 /** What the entry does to the month, before and after it is saved. */
-export function EntryEffect({ form, effect, isDone, dayNote }: Props) {
+export function EntryEffect({ form, effect, opened, isDone, dayNote }: Props) {
   const { t, tName, dates } = useI18n()
   const { ledger } = useSite()
   const { isThisMonth, limit, spent, spentBefore, balance, saving } = effect
@@ -23,14 +24,18 @@ export function EntryEffect({ form, effect, isDone, dayNote }: Props) {
   const about = () => {
     if (form.kind === 'transfer') {
       if (form.accountId === form.toAccountId) return t('Choose two different accounts.')
-      return isDone ? t('Saved.') : t('Moves money between your own accounts. Your balance stays the same.')
+      if (isDone) return t('Saved.')
+      if (opened?.kind === 'expense') return t('This becomes a transfer, so it no longer counts as spending.')
+      if (opened?.kind === 'income') return t('This becomes a transfer, so it no longer counts as income.')
+      return t('Moves money between your own accounts. Your balance stays the same.')
     }
     if (!isThisMonth) {
       if (isDone) return t('Saved.')
       const month = dates.month(effect.month)
+      if (effect.wasThisMonth && opened?.kind !== 'transfer') return t('This moves from {now} to {month}.', { month, now: dates.month(effect.thisMonth) })
       return form.kind === 'income' ? t('This goes into {month}.', { month }) : t('This goes into {month}. {now} limits stay the same.', { month, now: dates.month(effect.thisMonth) })
     }
-    if (form.kind === 'income') return isDone ? t('Saved.') : amount ? t('{amount} more to use this month.', { amount: baht(amount) }) : t('Enter an amount to see what changes.')
+    if (form.kind === 'income') return isDone ? t('Saved.') : amount ? t(opened ? '{amount} counts as income this month.' : '{amount} more to use this month.', { amount: baht(amount) }) : t('Enter an amount to see what changes.')
     if (!category) return amount ? t('Choose a category to see what changes.') : t('Enter an amount to see what changes.')
     if (limit === null) return t(isDone ? 'Saved. {category} is at {amount} this month.' : '{category} will be at {amount} this month.', { category, amount: baht(spent) })
     if (isOver) return t(isDone ? 'Saved. {category} is {amount} over its limit.' : '{category} will be {amount} over its limit.', { category, amount: baht(spent - limit) })

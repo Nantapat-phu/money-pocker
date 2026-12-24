@@ -62,7 +62,7 @@ describe('from the starter model', () => {
       return { right: answer.category === category, isSure: answer.sureness >= 0.45 }
     })
     // what `python ml/train_name_model.py` prints
-    expect({ right: answers.filter((a) => a.isSure && a.right).length, wrong: answers.filter((a) => a.isSure && !a.right).length }).toEqual({ right: 39, wrong: 2 })
+    expect({ right: answers.filter((a) => a.isSure && a.right).length, wrong: answers.filter((a) => a.isSure && !a.right).length }).toEqual({ right: 38, wrong: 2 })
   })
 })
 

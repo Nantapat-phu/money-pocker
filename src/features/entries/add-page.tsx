@@ -38,14 +38,14 @@ export function AddPage() {
       <div className="cards arrive add-page">
         <EntryForm ref={card} entry={entry} effect={effect} />
         <div className="stack" style={{ '--span': 5 }}>
-          <EntryEffect form={entry.form} effect={effect} isDone={entry.isDone} dayNote={entry.dayNote} />
+          <EntryEffect form={entry.form} effect={effect} opened={entry.opened} isDone={entry.isDone} dayNote={entry.dayNote} />
           <ToCheck
             opened={entry.opened}
             onEdit={(item) => {
               entry.open(item)
               showForm()
             }}
-            onCorrect={(id) => entry.opened?.id === id && entry.clear()}
+            onCorrect={entry.close}
           />
           <LogAgain
             onUse={(item) => {

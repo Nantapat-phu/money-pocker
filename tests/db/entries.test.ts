@@ -52,7 +52,7 @@ test('NOT-32 logging an expense removes the mark of a day without spending', asy
 })
 test('TXN-37 the Log again list is saved in its own order', async () => {
   const items = ['BTS', 'Lunch', 'Iced tea'].map((name) => ({ name, categoryId: id.Food!, amount: '45' }))
-  await run(user, 'saveLogAgain', { items })
-  await run(user, 'saveLogAgain', { items: items.slice(1).toReversed() })
+  await run(user, 'saveLogAgain', { opened: [], items })
+  await run(user, 'saveLogAgain', { opened: (await ledgerOf(user)).quick_items, items: items.slice(1).toReversed() })
   expect((await ledgerOf(user)).quick_items).toEqual([1, 2].map((position) => ({ position, name: ['Iced tea', 'Lunch'][position - 1], category_id: id.Food, amount: 4500 })))
 })

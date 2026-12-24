@@ -21,6 +21,8 @@ export function effectOf(ledger: Ledger, input: EntryInput, today: Day, opened?:
     month,
     thisMonth: thisMonth.month,
     isThisMonth: month === thisMonth.month,
+    /** When an entry is being changed: whether it counted in this month so far. */
+    wasThisMonth: opened !== undefined && periodOf(opened.happened_on, startDay).month === thisMonth.month,
     limit: limitIn(ledger.spending_limits, input.categoryId ?? 0, thisMonth.month),
     spentBefore: spentIn(ledger.transactions.filter((t) => t.id !== opened?.id)),
     spent: spentIn(after.transactions),

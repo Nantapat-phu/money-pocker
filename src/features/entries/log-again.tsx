@@ -25,18 +25,22 @@ export function LogAgain({ onUse }: { onUse: (form: Partial<EntryForm>) => void 
   const { save, isSaving, problem, clear } = useSave()
   /** The list while it is being changed. */
   const [draft, setDraft] = useState<Item[] | null>(null)
+  const [opened, setOpened] = useState<QuickItem[]>([])
   const items = byPosition(ledger.quick_items)
   const categoryOf = (id: number) => ledger.categories.find((c) => c.id === id)!
   const hasHoles = draft?.some((item) => !item.name.trim() || !typedAmount(item.amount)) ?? false
 
-  const edit = () => setDraft(items.map((item) => ({ key: item.position, name: item.name, categoryId: item.category_id, amount: bahtTyped(item.amount) })))
+  const edit = () => {
+    setOpened(items)
+    setDraft(items.map((item) => ({ key: item.position, name: item.name, categoryId: item.category_id, amount: bahtTyped(item.amount) })))
+  }
   const change = (next: Item[]) => {
     clear()
     setDraft(next)
   }
   const finish = async () => {
     const input = draft!.map(({ name, categoryId, amount }) => ({ name, categoryId, amount }))
-    if (await save('saveLogAgain', { items: input })) setDraft(null)
+    if (await save('saveLogAgain', { opened, items: input })) setDraft(null)
   }
   const options = (current: number) => ledger.categories.filter((c) => c.id === current || visibleOf([c], 'expense').length).map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))
 
@@ -62,7 +66,7 @@ export function LogAgain({ onUse }: { onUse: (form: Partial<EntryForm>) => void 
                 <span className={cx('emoji-dot', category.necessity === 'want' && 'is-want')} aria-hidden>{category.emoji}</span>
                 <span className="main"><b>{item.name}</b><small className="sub">{tName(category.name)}</small></span>
                 <span className="amount">{bahtOf(item.amount)}</span>
-                <button type="button" className="button" aria-label={t('Use {name}', { name: item.name })} onClick={() => onUse({ kind: 'expense', name: item.name, categoryId: item.category_id, amount: bahtTyped(item.amount) })}>{t('Use')}</button>
+                <button type="button" className="button" aria-label={t('Use {name}', { name: item.name })} onClick={() => onUse({ kind: 'expense', name: item.name, amount: bahtTyped(item.amount), ...(!category.is_hidden && { categoryId: category.id }) })}>{t('Use')}</button>
               </li>
             )
           })}

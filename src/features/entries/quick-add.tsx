@@ -25,14 +25,15 @@ export function QuickAdd({ onClose }: { onClose: () => void }) {
   const { save, isSaving, problem, clear } = useSave()
   const model = useNameModel()
   const [text, setText] = useState('')
-  const [picked, setPicked] = useState<number | null>(null)
+  /** It belongs to one name: the next line is about something else. */
+  const [picked, setPicked] = useState<{ id: number; name: string } | null>(null)
   const [added, setAdded] = useState<{ name: string; amount: number } | null>(null)
   const box = useRef<HTMLInputElement>(null)
 
   const line = useMemo(() => readLine(text, ledger, today, model), [text, ledger, today, model])
   const isEmpty = !text.trim()
   const choices = visibleOf(ledger.categories, line.kind)
-  const categoryId = choices.some((c) => c.id === picked) ? picked : line.categoryId
+  const categoryId = choices.find((c) => c.id === picked?.id && line.name === picked.name)?.id ?? line.categoryId
   const isReady = !isEmpty && !line.problem && categoryId !== null
   const isWrong = !isEmpty && !isReady && Boolean(line.name) && Boolean(line.amount || !line.day)
 
@@ -40,8 +41,6 @@ export function QuickAdd({ onClose }: { onClose: () => void }) {
     setText(value)
     setAdded(null)
     clear()
-    // the next line is about something else
-    if (!value.trim()) setPicked(null)
   }
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -49,7 +48,9 @@ export function QuickAdd({ onClose }: { onClose: () => void }) {
     const { kind, name, accountId } = line
     const amount = line.amount!
     if (!(await save('addEntry', { kind, name, amount: bahtTyped(amount), categoryId, accountId, day: line.day!, note: '', toCheck: true }))) return
-    type('')
+    // the next line may have been typed in the meantime
+    setText((now) => (now === text ? '' : now))
+    setPicked(null)
     setAdded({ name, amount })
     box.current?.focus()
   }
@@ -80,7 +81,7 @@ export function QuickAdd({ onClose }: { onClose: () => void }) {
             <div><dt>{t('Date')}</dt><dd>{!isEmpty && line.day ? dates.short(line.day) : NOTHING}</dd></div>
           </dl>
           <FieldGroup label={t('Category')}>
-            {() => <Picker label={t('Category')} value={categoryId} onChange={setPicked} disabled={isEmpty} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />}
+            {() => <Picker label={t('Category')} value={categoryId} onChange={(id) => setPicked({ id, name: line.name })} disabled={isEmpty} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />}
           </FieldGroup>
           <FormError>{problem()}</FormError>
           <div className="form-end">
