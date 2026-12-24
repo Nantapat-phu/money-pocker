@@ -1,6 +1,6 @@
 # Forecast
 
-The forecast works out the Wants expected by the end of the month. The model is one ridge regression per user.
+The forecast works out the Wants expected by the end of the month. The model is one ridge regression per user. It answers once a day, just after midnight, for the days still to come.
 
 [How to read these tables](README.md)
 
@@ -18,7 +18,12 @@ The forecast works out the Wants expected by the end of the month. The model is 
 | FCT-10 | J2 | py | ML is used only when it beats the formula | Average error of ML 119, 120 and 121 against 120 for the formula, with 90 days of data | ML, formula, formula |
 | FCT-11 | J2 | py | The backtest never looks ahead | Get the test forecast for 10 Oct. Change every entry after 10 Oct and get it again | The same number |
 | FCT-12 | J1, J2 | py | The model learns a weekend pattern the formula cannot see | 90 days ending 22 Nov: wants of 100 on Saturdays and Sundays, 20 on other days. Forecast 23 to 30 Nov | The true total is 320. ML is closer to it than the formula, which gives 363.64 |
-| FCT-13 | J1 | py | The forecast is never below what is already spent | Force the model to give negative days, with wants of 1,979 so far | 1,979 or more |
+| FCT-13 | J1 | py | The forecast is never below what is already spent | Force the model to give negative days, with wants of 1,979 so far | Nothing below 0 is added, so 1,979 or more |
 | FCT-14 | J2 | py | One user's data never changes another user's forecast | Forecast for user A. Add 500 entries for user B. Forecast for A again | The same number |
 | FCT-15 | J2 | unit | When the model fails, the formula answers | The ML service returns an error, then takes too long | The page shows the formula's number and says so. No error page |
 | FCT-16 | J1 | unit | The parts of the forecast add up in whole baht | The forecast of 22 Nov, then one with satang and nothing more expected | Income 12,500, spent 9,499, Wants 720, Needs 1,443, saving 838. What rounding leaves goes into the last guess, or into what is spent when there is none |
+| FCT-17 | J1 | unit | What is spent today is a part of this morning's answer | The model said 300 more this morning. Wants of 80 today, then 500, then 100 with a subscription of 219 still due | 220 more, 0 more, 219 more |
+| FCT-18 | J2 | db | A forecast about other wants or another month is thrown away | Change a category from Want to Need. Then change the day the month starts on | The forecast is gone both times and the formula answers. The forecast of another user stays |
+| FCT-19 | J2 | unit | The model gets the wants of each day and nothing else | Wants of 100 and 20 on 20 Nov, a subscription of 35 on 21 Nov, an installment, an income and an entry of today | 120, then 35. No names, no notes, and nothing that is paid once for a due date |
+| FCT-20 | J2 | db | A forecast is made once a day, and only with 60 days of entries | First entry 60 days ago, then 59 days ago. Ask twice, then twice at the same time | One forecast for the first user, none for the second |
+| FCT-21 | J2 | py | Only the site can ask the model | Ask without a key, with a wrong key and with the right one | 401, 401, then an answer |

@@ -38,6 +38,11 @@ export function wantsAndNeeds(transactions: Transaction[], categories: Category[
   const want = sum(transactions, (t) => (t.kind === 'expense' && wants.has(t.category_id!) ? t.amount : 0))
   return { want, need: spent - want }
 }
+/** The wants that show how somebody spends. A payment with a due date comes once, but a subscription every month. */
+export function wantHabits(transactions: Transaction[], categories: Category[]): Transaction[] {
+  const wants = new Set(categories.filter((c) => c.necessity === 'want').map((c) => c.id))
+  return transactions.filter((t) => t.kind === 'expense' && wants.has(t.category_id!) && (t.due_on === null || t.subscription_id !== null))
+}
 
 /** Money in all accounts at the end of each day. A day without entries keeps the balance of the day before. */
 export function dailyBalances(ledger: Pick<Ledger, 'accounts' | 'transactions'>, range: Range) {

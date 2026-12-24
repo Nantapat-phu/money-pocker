@@ -51,7 +51,7 @@ test('DBS-04 users cannot change what only the server may change', async () => {
   for (const sql of [
     'update public.notifications set emailed_at = now()',
     `update public.feedback set status = 'fixed'`,
-    'update public.forecasts set wants_total = 1',
+    'update public.forecasts set wants_to_come = 1',
     `insert into public.forecasts values (auth.uid(), '2026-12-01', 1, 'ml', 9)`,
   ])
     await expect(as(user, sql), sql).rejects.toThrow('permission denied')

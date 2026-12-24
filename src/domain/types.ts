@@ -95,7 +95,8 @@ export type Transaction = {
 }
 export type NoSpendDay = { day: Day }
 export type DismissedSuggestion = { name_key: string }
-export type Forecast = { made_on: Day; wants_total: Satang; method: 'ml' | 'formula'; days_of_data: number }
+/** What the wants from `made_on` until the end of the month come to. 0 when the daily average does it better. */
+export type Forecast = { made_on: Day; wants_to_come: Satang; method: 'ml' | 'formula'; days_of_data: number }
 export type NotificationTopic = 'limit_near' | 'limit_over' | 'wants_forecast' | 'payment_due' | 'loan_due' | 'log_reminder' | 'money_summary' | 'backup'
 export type Notification = { id: number; topic: NotificationTopic; subject: string; period_on: Day; emailed_at: string | null; dismissed_at: string | null }
 

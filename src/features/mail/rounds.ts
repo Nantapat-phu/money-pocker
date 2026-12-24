@@ -6,6 +6,7 @@ import { summaryOf } from '@/domain/summary'
 import type { Day, Ledger, NotificationTopic, Profile } from '@/domain/types'
 import { loadDictionary } from '@/i18n/translate'
 import { wordsIn, type Words } from '@/i18n/words'
+import { forEveryone } from '@/lib/for-everyone'
 import { backupFile } from './backup-file'
 import { page, type Mail } from './layout'
 import { backupMail, moneyMail, reminderMail, SETTINGS_LINK, summaryMail } from './mails'
@@ -32,7 +33,7 @@ const languageOf = ({ email_language, language }: Profile) => email_language ?? 
 /** The reminder to log and the summary, at the time each user has chosen. Runs every 5 minutes. */
 export async function eveningRound(tools: Tools): Promise<Outcome> {
   const { store, now, site } = tools
-  return forEveryone(tools, await store.people(now), async (person) => {
+  return mailEveryone(tools, async (person) => {
     const { id, profile } = person
     let sent = 0
     const day = reminderDue(person, now)
@@ -50,7 +51,7 @@ const SWITCH = { limit_near: 'email_limits', limit_over: 'email_limits', wants_f
 export async function dailyRound(tools: Tools): Promise<Outcome> {
   const { store, now, site } = tools
   const today = todayInThailand(now)
-  return forEveryone(tools, await store.people(now), async (person) => {
+  return mailEveryone(tools, async (person) => {
     const ledger = await store.ledgerOf(person.id)
     if (!ledger) return 0
     let sent = 0
@@ -61,6 +62,7 @@ export async function dailyRound(tools: Tools): Promise<Outcome> {
     return sent
   })
 }
+
 /** What is new since the last mail. Nothing on a day that already had one. */
 function alertsToSend(ledger: Ledger, today: Day): Alert[] {
   const told = ledger.notifications.filter((n) => n.topic in SWITCH)
@@ -88,19 +90,7 @@ async function post({ store, send, site, now }: Tools, person: MailPerson, keys:
   return 1
 }
 
-/** The trouble of one user does not stop the others. */
-async function forEveryone({ hasTime }: Tools, people: MailPerson[], work: (person: MailPerson) => Promise<number>): Promise<Outcome> {
-  const outcome = { sent: 0, failed: 0 }
-  for (const person of people) {
-    if (!hasTime()) break
-    try {
-      outcome.sent += await work(person)
-    } catch (error) {
-      // no address and no amounts in the log, and the message of a mail server can hold both
-      const { code, responseCode, name } = error as Error & { code?: string; responseCode?: number }
-      console.error(`mail for ${person.id} failed:`, code ?? name, responseCode ?? '')
-      outcome.failed += 1
-    }
-  }
-  return outcome
+async function mailEveryone({ store, now, hasTime }: Tools, work: (person: MailPerson) => Promise<number>): Promise<Outcome> {
+  const { done, failed } = await forEveryone('mail', await store.people(now), hasTime, work)
+  return { sent: done, failed }
 }

@@ -43,8 +43,8 @@ describe('forecast', () => {
     expect(more).toEqual([])
     expect(alert).toMatchObject({ limit: 2000 * B })
     expect(alert!.topic === 'wants_forecast' && Math.round((alert.spent - alert.limit) / B)).toBe(699)
-    const learned = (baht: number): Ledger => ({ ...nov, forecasts: [{ made_on: TODAY, wants_total: baht * B, method: 'ml', days_of_data: 90 }] })
-    // 1,979 is spent and a want of 35 is still to be paid, so there is no room for less than 2,014
+    const learned = (baht: number): Ledger => ({ ...nov, forecasts: [{ made_on: TODAY, wants_to_come: (baht - 1934) * B, method: 'ml', days_of_data: 90 }] })
+    // 1,979 is spent, 45 of it today, and a want of 35 is still to be paid, so there is no room for less than 2,014
     expect(forecast({ ...learned(2000), subscriptions: [] })).toEqual([])
     expect(forecast({ ...learned(2001), subscriptions: [] })).toHaveLength(1)
   })

@@ -1,6 +1,6 @@
 # Test cases
 
-484 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+489 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
@@ -11,7 +11,7 @@
 | [Guessing, odd amounts and repeating costs](smart-help.md) | GES | 26 |
 | [Categories](categories.md) | CAT | 15 |
 | [Overview page](overview.md) | OVW | 37 |
-| [Forecast](forecast.md) | FCT | 16 |
+| [Forecast](forecast.md) | FCT | 21 |
 | [Goals and limits](goals.md) | GOL | 25 |
 | [Subscriptions](subscriptions.md) | SUB | 23 |
 | [Installments](installments.md) | INS | 10 |
@@ -36,9 +36,9 @@
 
 | Level | Runs with | Cases | Needs Supabase or Vercel |
 |---|---|---:|---|
-| unit | Vitest on `src/domain` and on server code with the outside service replaced | 267 | No |
-| py | pytest on `ml/` | 6 | No |
-| db | A local PostgreSQL 16 with the project's schema | 33 | No |
+| unit | Vitest on `src/domain` and on server code with the outside service replaced | 269 | No |
+| py | pytest on `ml/` and `api/` | 7 | No |
+| db | A local PostgreSQL 16 with the project's schema | 35 | No |
 | demo | Playwright on the demo, plus the signed-in pages with a local database | 144 | No |
 | check | A person or a script reads the result | 8 | Some |
 | live | The deployed site with real sign in | 8 | Yes, so these wait |

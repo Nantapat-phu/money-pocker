@@ -50,8 +50,8 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | I1 | Borrow and lend | LED-08, SUB-09, CAL-11, LON-01, LON-02, LON-03 |
 | I2 | Borrow and lend | LED-09, SUB-20, LON-04, LON-05, LON-06, LON-07, LON-08, LON-11, LON-12, LON-13, DBS-06, DBS-08 |
 | I3 | Borrow and lend | LON-09, LON-10, NOT-11 |
-| J1 | Forecast, alerts and smart help | CAT-07, FCT-01, FCT-02, FCT-03, FCT-04, FCT-05, FCT-06, FCT-07, FCT-08, FCT-12, FCT-13, FCT-16, OVW-37 |
-| J2 | Forecast, alerts and smart help | FCT-09, FCT-10, FCT-11, FCT-12, FCT-14, FCT-15 |
+| J1 | Forecast, alerts and smart help | CAT-07, FCT-01, FCT-02, FCT-03, FCT-04, FCT-05, FCT-06, FCT-07, FCT-08, FCT-12, FCT-13, FCT-16, FCT-17, OVW-37 |
+| J2 | Forecast, alerts and smart help | FCT-09, FCT-10, FCT-11, FCT-12, FCT-14, FCT-15, FCT-18, FCT-19, FCT-20, FCT-21 |
 | J3 | Forecast, alerts and smart help | NOT-04, NOT-05, NOT-06, NOT-17, DBS-04 |
 | J4 | Forecast, alerts and smart help | NOT-15, NOT-16, NOT-17, NOT-20, NOT-21, NOT-22 |
 | J5 | Forecast, alerts and smart help | NOT-12, NOT-13, NOT-14, NOT-18, NOT-19 |

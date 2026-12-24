@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useMemo } from 'react'
 import { limitsIn } from '@/domain/limits'
 import { sum } from '@/domain/money'
+import { ENOUGH_DAYS } from '@/domain/wants-history'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { HowTitle } from '@/ui/how'
@@ -12,8 +13,6 @@ import { useSite } from '../site/site-provider'
 import type { ShownMonth } from './shown-month'
 
 const SHOWN = 4
-/** With this many days of entries the model learns the pattern of the user. */
-const ENOUGH_DAYS = 60
 
 /** The wants that take the most, next to their limits. */
 export function WantsCard({ now, period, isNow }: ShownMonth) {
@@ -53,7 +52,7 @@ export function WantsCard({ now, period, isNow }: ShownMonth) {
           {isNow && now.daysLeft > 0 && (now.method === 'ml'
             ? t('ML expects {amount} by {day}, from {days} days of entries.', forecast)
             : t('Your daily average takes them to {amount} by {day}.', forecast))}{' '}
-          {isNow && now.daysLeft > 0 && now.method === 'formula' && now.daysOfData < ENOUGH_DAYS && t('With 60 days of entries ML works it out, which is more exact.')}
+          {isNow && now.daysLeft > 0 && now.method === 'formula' && now.daysOfData <= ENOUGH_DAYS && t('With 60 days of entries ML works it out, which is more exact.')}
         </p>
       )}
     </section>

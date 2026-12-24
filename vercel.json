@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["sin1"]
+  "regions": ["sin1"],
+  "functions": {
+    "api/forecast.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{.next/**,node_modules/**,src/**,public/**,tests/**,docs/**,supabase/**,ml/data/**}"
+    }
+  }
 }

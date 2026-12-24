@@ -41,9 +41,30 @@ test('FCT-07 the first and last day of the month', () => {
   expect(baht(outlook(wantsOnly('2026-11-05', 2000), '2026-11-30').wantsTotal)).toBe(2000)
 })
 test("today's model answer is used, an old one is not", () => {
-  const forecast = { wants_total: 2640 * B, method: 'ml' as const, days_of_data: 145 }
+  // 45 of it is the iced tea of today
+  const forecast = { wants_to_come: 706 * B, method: 'ml' as const, days_of_data: 145 }
   expect(outlook({ ...nov, forecasts: [{ ...forecast, made_on: TODAY }] }, TODAY)).toMatchObject({ wantsTotal: 2640 * B, method: 'ml', daysOfData: 145 })
   expect(outlook({ ...nov, forecasts: [{ ...forecast, made_on: '2026-11-20' }] }, TODAY).method).toBe('formula')
+  // an answer of today that says the average is better
+  expect(outlook({ ...nov, forecasts: [{ ...forecast, method: 'formula', wants_to_come: 0, made_on: TODAY }] }, TODAY)).toMatchObject(outlook(nov, TODAY))
+})
+test('FCT-17 the answer of the morning gets smaller with every want of the day, and never below what is due', () => {
+  const ledger = (wants: number, subscriptions = [] as Ledger['subscriptions']): Ledger => ({
+    ...wantsOnly('2026-11-10', 100),
+    subscriptions,
+    forecasts: [{ made_on: TODAY, wants_to_come: 300 * B, method: 'ml', days_of_data: 90 }],
+    transactions: [entry({ happened_on: '2026-11-10', amount: 100 * B, category_id: CATEGORY.Shopping }), entry({ happened_on: TODAY, amount: wants * B, category_id: CATEGORY.Shopping })],
+  })
+  expect(outlook(ledger(80), TODAY)).toMatchObject({ moreWants: 220 * B, wantsTotal: 400 * B })
+  expect(outlook(ledger(500), TODAY)).toMatchObject({ moreWants: 0, wantsTotal: 600 * B })
+  const plan = { id: 7, name: 'Plan', price: 219 * B, next_due_on: '2026-11-29', account_id: 1, category_id: CATEGORY.Subscriptions! }
+  expect(outlook(ledger(80, [plan]), TODAY).moreWants).toBe(220 * B)
+  expect(outlook(ledger(100, [plan]), TODAY).moreWants).toBe(219 * B)
+  // a want with a due date that comes once was never in the answer
+  const phone = { ...nov.installments[0]!, category_id: CATEGORY.Shopping!, first_month: '2026-11-01', due_day: 25, paid_before: 0 }
+  expect(outlook({ ...ledger(80), installments: [phone] }, TODAY).moreWants).toBe(220 * B + phone.payment_amount)
+  const paid = entry({ happened_on: TODAY, amount: 900 * B, category_id: CATEGORY.Shopping, installment_id: 1, due_on: TODAY })
+  expect(outlook({ ...ledger(80), transactions: [...ledger(80).transactions, paid] }, TODAY).moreWants).toBe(220 * B)
 })
 test('deleting a plan that was paid this month does not change what is still expected', () => {
   const deleted = { ...nov, installments: [], transactions: nov.transactions.map((t) => ({ ...t, installment_id: null })) }

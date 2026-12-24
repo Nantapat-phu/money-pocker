@@ -20,3 +20,11 @@ test('deleting a plan keeps its entries and lets go of them', () => {
   expect(without('bills', 1).transactions.some((t) => t.bill_id === 1)).toBe(false)
   expect(without('categories', 1).spending_limits.some((l) => l.category_id === 1)).toBe(false)
 })
+test('FCT-18 a forecast of other wants or of another month is thrown away', () => {
+  const learned = { ...nov, forecasts: [{ made_on: '2026-11-22', wants_to_come: 100, method: 'ml' as const, days_of_data: 90 }] }
+  const after = (table: 'categories' | 'profiles', set: object) => applyChanges(learned, [{ op: 'update', table, match: table === 'categories' ? { id: 1 } : {}, set: { ...set } }]).forecasts
+  expect(after('categories', { necessity: 'want' })).toEqual([])
+  expect(after('profiles', { month_start_day: 25 })).toEqual([])
+  expect(after('categories', { name: 'Rice' })).toHaveLength(1)
+  expect(after('profiles', { language: 'th' })).toHaveLength(1)
+})

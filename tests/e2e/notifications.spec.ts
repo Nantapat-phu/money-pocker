@@ -62,7 +62,7 @@ test('NOT-13 a dismissed alert is saved for a signed-in user', async ({ page }) 
   await expect(bell).not.toContainText('Food')
 })
 test('NOT-22 the scheduled jobs answer only to the scheduler', async ({ request }) => {
-  for (const job of ['evening', 'daily', 'other'])
+  for (const job of ['evening', 'daily', 'forecast', 'other'])
     for (const headers of [{}, { authorization: 'Bearer wrong' }] as Record<string, string>[]) expect((await request.post(`/api/jobs/${job}`, { headers })).status()).toBe(401)
   expect((await request.get('/api/jobs/daily')).status()).toBe(405)
 })

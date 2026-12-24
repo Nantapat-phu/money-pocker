@@ -1,6 +1,6 @@
 """Teaches the starter model that names a category when neither past entries nor the word list know a name.
 
-    pip install -r ml/requirements.txt
+    pip install -r requirements.txt
     python ml/train_name_model.py
 
 It writes src/domain/name-model.json, which the browser reads. No entry of any user is in it.

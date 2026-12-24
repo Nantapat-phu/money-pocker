@@ -197,6 +197,15 @@ test('Pocker knows the limit for all spending', async ({ page }) => {
   expect(lines).toContain('We are ฿499 over the limit for all spending.')
   expect(lines).not.toContain('No limit passed')
 })
+test('FCT-08 the page says where the forecast comes from', async ({ page }) => {
+  await changeDemo(page, "ledger.forecasts = [{ made_on: '2026-11-22', wants_to_come: 66100, method: 'ml', days_of_data: 145 }]")
+  const card = page.locator('.wants-card')
+  await expect(card).toContainText('ML expects ฿2,595 by 30 November, from 145 days of entries.')
+  await expect(card).not.toContainText('daily average')
+  await changeDemo(page, "ledger.forecasts = []; ledger.transactions = ledger.transactions.filter((t) => t.happened_on >= '2026-10-01')")
+  await expect(card).toContainText('Your daily average takes them to')
+  await expect(card).toContainText('With 60 days of entries ML works it out, which is more exact.')
+})
 test('OVW-34 somebody new meets a friendly Pocker and no warnings', async ({ page }) => {
   await signIn(page)
   await expect(page.locator('.greeting h2')).toHaveText(/^Good (morning|afternoon|evening), /)

@@ -23,6 +23,7 @@ export function applyChanges(ledger: Ledger, changes: Change[], saved?: Row[][],
     if (change.op === 'check') return
     if (change.table === 'profiles') {
       if (change.op === 'update') next.profile = { ...next.profile, ...change.set }
+      if (change.op === 'update' && 'month_start_day' in change.set) next.forecasts = []
       return
     }
     const rows = next[change.table] as Row[]
@@ -37,6 +38,8 @@ export function applyChanges(ledger: Ledger, changes: Change[], saved?: Row[][],
       after = [...rows, ...added]
     } else if (change.op === 'update') {
       after = rows.map((row) => (matches(row, change.match) ? { ...row, ...change.set } : row))
+      // a trigger does the same: the forecast was about other wants, or above about another month
+      if (change.table === 'categories' && 'necessity' in change.set) next.forecasts = []
     } else {
       after = rows.filter((row) => !matches(row, change.match))
       const gone = new Set(rows.filter((row) => matches(row, change.match)).map((row) => row.id))
