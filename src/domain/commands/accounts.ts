@@ -1,10 +1,9 @@
-import { holdsMoney, mainAccount } from '../accounts'
+import { CARD_PAYMENT, holdsMoney, isCardPayment, mainAccount, whyNotRemovable } from '../accounts'
 import type { Change } from '../changes'
-import { msg, refuseIf, RuleError } from '../errors'
+import { msg, refuseIf } from '../errors'
 import { accountBalances } from '../ledger'
-import { baht } from '../money'
 import type { Account, Card, Day, Ledger, Satang } from '../types'
-import { activeAccount, edit, find, insert, remove } from './find'
+import { activeAccount, checkBalance, edit, find, GONE, insert, remove } from './find'
 import { read } from './read'
 
 const DIGITS = /^\d{4}$/
@@ -57,19 +56,21 @@ export function makeMain(ledger: Ledger, input: { id: number }): Change[] {
 export function adjustBalance(ledger: Ledger, input: { id: number; balance: string }, today: Day): Change[] {
   const account = activeAccount(ledger, input.id)
   const typed = read(input).amount('balance', { allowZero: true, allowNegative: true })
-  const difference = (holdsMoney(account) ? typed : -typed) - balanceOf(ledger, account.id)
+  const balance = balanceOf(ledger, account.id)
+  const difference = (holdsMoney(account) ? typed : -typed) - balance
   refuseIf(difference === 0, msg('It already matches.'), {}, 'balance')
-  return [insert('transactions', { happened_on: today, name: msg('Balance adjustment'), kind: 'adjustment', amount: difference, account_id: account.id })]
+  return [
+    checkBalance(account.id, balance),
+    insert('transactions', { happened_on: today, name: msg('Balance adjustment'), kind: 'adjustment', amount: difference, account_id: account.id }),
+  ]
 }
 
 const PAID_FROM = ['subscriptions', 'installments', 'bills'] as const
 /** Hides the account. Its entries stay, and what was paid from it is paid from the main account from now on. */
 export function removeAccount(ledger: Ledger, input: { id: number }, today: Day): Change[] {
   const account = activeAccount(ledger, input.id)
-  refuseIf(account.is_main, msg('This is your main account. Choose another main account first.'))
-  const balance = balanceOf(ledger, account.id)
-  if (balance !== 0 && !holdsMoney(account)) throw new RuleError(msg('You still owe {amount} on it. Pay it, or adjust the balance to 0.'), { amount: baht(-balance) })
-  refuseIf(balance !== 0, msg('There is still {amount} in it. Transfer it to another account, or adjust the balance to 0.'), { amount: baht(balance) })
+  const refusal = whyNotRemovable(account, balanceOf(ledger, account.id))
+  if (refusal) throw refusal
   const main = mainAccount(ledger.accounts)!.id
   return [
     edit('accounts', account, { removed_at: `${today}T12:00:00+07:00` }),
@@ -96,14 +97,20 @@ export const editCard = (ledger: Ledger, input: CardInput & { opened: Card }): C
 export const removeCard = (ledger: Ledger, input: { id: number }): Change[] => [remove('cards', find(ledger, 'cards', input.id).id)]
 
 /** Paying the bill moves money. What was bought by card was counted on the day it was bought. */
-export function payCreditCard(ledger: Ledger, input: { id: number }, today: Day): Change[] {
+export function payCreditCard(ledger: Ledger, input: { id: number; owed: Satang; from: number }, today: Day): Change[] {
   const card = activeAccount(ledger, input.id)
   const owed = -balanceOf(ledger, card.id)
   refuseIf(holdsMoney(card) || owed <= 0, msg('Nothing to pay.'))
-  return [insert('transactions', { happened_on: today, name: msg('Credit card payment'), kind: 'transfer', amount: owed, account_id: mainAccount(ledger.accounts)!.id, to_account_id: card.id })]
+  const from = mainAccount(ledger.accounts)!
+  // the button said how much and from where, and that is what the user agreed to
+  refuseIf(owed !== input.owed || from.id !== input.from, GONE)
+  return [
+    checkBalance(card.id, -owed),
+    insert('transactions', { happened_on: today, name: CARD_PAYMENT, kind: 'transfer', amount: owed, account_id: from.id, to_account_id: card.id }),
+  ]
 }
 export function undoCardPayment(ledger: Ledger, input: { id: number }): Change[] {
   const entry = find(ledger, 'transactions', input.id)
-  refuseIf(ledger.accounts.find((a) => a.id === entry.to_account_id)?.kind !== 'credit_card', msg('Nothing to undo.'))
+  refuseIf(!isCardPayment(entry), msg('Nothing to undo.'))
   return [remove('transactions', entry.id)]
 }

@@ -1,5 +1,7 @@
 import { afterAll, beforeEach, expect, test } from 'vitest'
-import { as, closePool, idsOf, ledgerOf, newUser, run } from './client'
+import { plan } from '@/domain/commands'
+import { changeToBaht } from '@/lib/money-columns'
+import { apply, as, closePool, idsOf, ledgerOf, newUser, run } from './client'
 
 afterAll(closePool)
 
@@ -39,4 +41,10 @@ test('a removed account and its plans are saved together', async () => {
   const { accounts, transactions } = await ledgerOf(user)
   expect(accounts.find((a) => a.id === id.Cash)?.removed_at).toBeTruthy()
   expect(transactions.map((t) => t.amount)).toEqual([2000, -2000])
+})
+test('the same adjustment from two tabs at once is recorded once', async () => {
+  const changes = plan('adjustBalance', await ledgerOf(user), { id: id.Cash, balance: '20' }, '2026-11-22').map(changeToBaht)
+  await apply(user, changes)
+  await expect(apply(user, changes)).rejects.toThrow('changed_elsewhere')
+  expect((await ledgerOf(user)).transactions.map((t) => t.amount)).toEqual([2000])
 })

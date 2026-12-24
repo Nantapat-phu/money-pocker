@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import './dialog.css'
 
 type Props = { title: string; onClose: () => void; /** Gets a function that closes the window. */ children: (close: () => void) => ReactNode }
@@ -9,6 +9,8 @@ type Props = { title: string; onClose: () => void; /** Gets a function that clos
 export function Dialog({ title, onClose, children }: Props) {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
   const id = useId()
+  // letting go outside after selecting text inside does not close it
+  const startedOutside = useRef(false)
   useEffect(() => {
     if (!dialog?.open) dialog?.showModal()
   }, [dialog])
@@ -23,7 +25,8 @@ export function Dialog({ title, onClose, children }: Props) {
         // the button that opened it can be gone by now, such as after removing something
         if (document.activeElement === document.body) document.getElementById('content')?.focus({ preventScroll: true })
       }}
-      onPointerDown={(e) => e.target === e.currentTarget && close()}
+      onPointerDown={(e) => void (startedOutside.current = e.target === e.currentTarget)}
+      onClick={(e) => e.target === e.currentTarget && startedOutside.current && close()}
     >
       <div className="dialog-body">
         <h2 id={id}>{title}</h2>

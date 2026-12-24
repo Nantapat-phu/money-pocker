@@ -17,10 +17,11 @@ export function EditCard({ card, onClose }: { card: Card; onClose: () => void })
   const [isRemoving, setRemoving] = useState(false)
   // the form keeps the card as it was when it was opened
   const [opened] = useState(card)
-  const account = ledger.accounts.find((a) => a.id === card.account_id)
+  const { name, account_id } = opened
+  const account = ledger.accounts.find((a) => a.id === account_id)
 
   return (
-    <Dialog title={isRemoving ? t('Remove {name}?', { name: card.name }) : t('Edit card')} onClose={onClose}>
+    <Dialog title={isRemoving ? t('Remove {name}?', { name }) : t('Edit card')} onClose={onClose}>
       {(close) =>
         isRemoving ? (
           <>
@@ -28,7 +29,7 @@ export function EditCard({ card, onClose }: { card: Card; onClose: () => void })
             <FormError>{problem()}</FormError>
             <div className="form-end">
               <button type="button" className="button" onClick={() => setRemoving(false)} autoFocus>{t('Cancel')}</button>
-              <button type="button" className="button is-danger" disabled={isSaving} onClick={async () => (await save('removeCard', { id: card.id })) && close()}>{t('Remove card')}</button>
+              <button type="button" className="button is-danger" disabled={isSaving} onClick={async () => (await save('removeCard', { id: opened.id })) && close()}>{t('Remove card')}</button>
             </div>
           </>
         ) : (

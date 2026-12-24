@@ -5,7 +5,7 @@ import { holdsMoney } from '@/domain/accounts'
 import { plan } from '@/domain/commands'
 import { RuleError } from '@/domain/errors'
 import type { Account, Satang, Transaction } from '@/domain/types'
-import { baht, bahtOf } from '@/i18n/format'
+import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { Field, FormError } from '@/ui/field'
 import { useSite } from '../site/site-provider'
@@ -24,8 +24,8 @@ export function AdjustBalance({ account, balance, onDone }: Props) {
 
   const { difference, refusal } = (() => {
     try {
-      const [change] = typed ? plan('adjustBalance', ledger, input, today) : []
-      return { difference: change?.op === 'insert' ? (change.rows[0] as Transaction).amount : 0 }
+      const entry = typed ? plan('adjustBalance', ledger, input, today).find((change) => change.op === 'insert') : undefined
+      return { difference: entry ? (entry.rows[0] as Transaction).amount : 0 }
     } catch (error) {
       return { difference: 0, refusal: error as RuleError }
     }
@@ -42,7 +42,7 @@ export function AdjustBalance({ account, balance, onDone }: Props) {
           ? t(refusal.message, refusal.params)
           : difference
             ? t('This adds one entry of {amount}. It is not counted as income or spending.', { amount: `${difference > 0 ? '+' : ''}${bahtOf(difference)}` })
-            : t('The site says {amount}. Use this when an entry was forgotten.', { amount: baht(isCredit ? -balance : balance) })}
+            : t('The site says {amount}. Use this when an entry was forgotten.', { amount: bahtOf(isCredit ? -balance : balance) })}
       </p>
       <FormError>{problem()}</FormError>
       <div className="form-end">

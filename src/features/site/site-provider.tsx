@@ -50,6 +50,8 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
   const show = useCallback((next: Ledger) => {
     latest.current = next
     setLedger(next)
+    // a tab that stays open past midnight
+    setToday(todayInThailand())
     onChange?.(next)
   }, [onChange])
 

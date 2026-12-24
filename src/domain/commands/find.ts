@@ -1,6 +1,6 @@
 import type { Change } from '../changes'
 import { msg, refuseIf, RuleError } from '../errors'
-import type { Account, Ledger, ListName } from '../types'
+import type { Account, Ledger, ListName, Satang } from '../types'
 
 export const GONE = msg('This was changed or deleted somewhere else. Open it again to see it as it is now.')
 
@@ -24,4 +24,5 @@ export const edit = (table: ListName, opened: { id: number }, set: Record<string
   match: { id: opened.id, ...Object.fromEntries(Object.keys(set).map((key) => [key, (opened as Record<string, unknown>)[key]])) },
 }) // prettier-ignore
 export const remove = (table: ListName, id: number): Change => ({ op: 'delete', table, match: { id }, count: 1 })
+export const checkBalance = (id: number, balance: Satang): Change => ({ op: 'check', table: 'accounts', match: { account_id: id, balance }, count: 1 })
 export const insert = (table: ListName, ...rows: Record<string, unknown>[]): Change => ({ op: 'insert', table, rows })

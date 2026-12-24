@@ -33,7 +33,8 @@ export function MyCards({ onChoose, onAdd }: { onChoose: (account: number) => vo
   const { t } = useI18n()
   const cards = useCards()
   const [frontId, setFrontId] = useState<OwnCard['id'] | null>(null)
-  const [isEditing, setEditing] = useState(false)
+  // the card that was opened, also when another one comes to the front meanwhile
+  const [edited, setEdited] = useState<OwnCard | null>(null)
   const at = Math.max(0, cards.findIndex((card) => card.id === frontId))
   const front = cards[at]
 
@@ -55,15 +56,15 @@ export function MyCards({ onChoose, onAdd }: { onChoose: (account: number) => vo
           />
           <div className="row">
             <p className="sub note">{cards.length > 1 ? t('Choose a card to bring it to the front.') : t('Choose the card to see its account.')}</p>
-            <button type="button" className="round-button is-plain" aria-label={t('Edit {name}', { name: front.name })} aria-haspopup="dialog" onClick={() => setEditing(true)}>
+            <button type="button" className="round-button is-plain" aria-label={t('Edit {name}', { name: front.name })} aria-haspopup="dialog" onClick={() => setEdited(front)}>
               <Icon name="edit" />
             </button>
           </div>
-          {isEditing && (front.card ? <EditCard card={front.card} onClose={() => setEditing(false)} /> : <EditAccount account={front.account} onClose={() => setEditing(false)} />)}
         </>
       ) : (
         <p className="sub">{t('No cards yet. Add one to see which account it takes money from.')}</p>
       )}
+      {edited && (edited.card ? <EditCard card={edited.card} onClose={() => setEdited(null)} /> : <EditAccount account={edited.account} onClose={() => setEdited(null)} />)}
     </section>
   )
 }

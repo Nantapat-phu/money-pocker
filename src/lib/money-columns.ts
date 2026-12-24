@@ -2,7 +2,7 @@
 import type { Change } from '@/domain/changes'
 import type { Ledger } from '@/domain/types'
 
-const MONEY = new Set(['amount', 'opening_balance', 'price', 'share_amount', 'payment_amount', 'saving_goal', 'wants_total'])
+const MONEY = new Set(['amount', 'opening_balance', 'price', 'share_amount', 'payment_amount', 'saving_goal', 'wants_total', 'balance'])
 
 const convert = <T extends object>(row: T, each: (n: number) => number): T =>
   Object.fromEntries(Object.entries(row).map(([key, v]) => [key, MONEY.has(key) && typeof v === 'number' ? each(v) : v])) as T
@@ -18,5 +18,5 @@ export const ledgerToSatang = (ledger: Ledger): Ledger =>
 export const changeToBaht = (change: Change): Change => {
   if (change.op === 'insert') return { ...change, rows: change.rows.map(rowToBaht) }
   if (change.op === 'update') return { ...change, match: rowToBaht(change.match), set: rowToBaht(change.set) }
-  return { ...change, match: rowToBaht(change.match) }
+  return { ...change, match: rowToBaht(change.match) } as Change
 }

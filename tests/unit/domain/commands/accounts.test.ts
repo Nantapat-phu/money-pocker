@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import * as commands from '@/domain/commands/accounts'
+import { GONE } from '@/domain/commands/find'
 import { accountDays } from '@/domain/accounts'
 import { accountBalances, totalBalance, totalOf } from '@/domain/ledger'
 import type { Ledger } from '@/domain/types'
@@ -117,11 +118,16 @@ describe('removing', () => {
 })
 
 describe('paying a credit card', () => {
-  const paid = applyChanges(nov, commands.payCreditCard(nov, { id: CARD }, TODAY))
+  const PAY = { id: CARD, owed: 640 * B, from: Everyday }
+  const paid = applyChanges(nov, commands.payCreditCard(nov, PAY, TODAY))
   test('is a transfer from the main account, not spending', () => {
     expect([balance(paid, CARD), balance(paid, Everyday), totalBalance(paid) / B]).toEqual([0, 2690, 3481])
     expect(totalOf(paid.transactions, 'expense')).toBe(9_499 * B)
-    expect(refusal(() => commands.payCreditCard(paid, { id: CARD }, TODAY))).toBe('Nothing to pay.')
+    expect(refusal(() => commands.payCreditCard(paid, PAY, TODAY))).toBe('Nothing to pay.')
+  })
+  test('is refused when the button said another amount or account', () => {
+    expect(refusal(() => commands.payCreditCard(nov, { ...PAY, owed: 500 * B }, TODAY))).toBe(GONE)
+    expect(refusal(() => commands.payCreditCard(nov, { ...PAY, from: Wallet }, TODAY))).toBe(GONE)
   })
   test('can be undone', () => {
     const undone = applyChanges(paid, commands.undoCardPayment(paid, { id: paid.transactions.at(-1)!.id }))

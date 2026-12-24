@@ -20,6 +20,7 @@ export function applyChanges(ledger: Ledger, changes: Change[], saved?: Row[][],
   const refs: Record<string, unknown> = {}
 
   changes.forEach((change, index) => {
+    if (change.op === 'check') return
     if (change.table === 'profiles') {
       if (change.op === 'update') next.profile = { ...next.profile, ...change.set }
       return

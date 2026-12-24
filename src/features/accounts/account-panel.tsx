@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { accountDays, holdsMoney, mainAccount, movesOf } from '@/domain/accounts'
-import { entriesIn } from '@/domain/ledger'
+import { accountDays, holdsMoney, isCardPayment, mainAccount, movesOf } from '@/domain/accounts'
+import { accountBalances, entriesIn } from '@/domain/ledger'
 import { sum } from '@/domain/money'
 import { periodOf } from '@/domain/periods'
 import type { Account } from '@/domain/types'
-import { baht } from '@/i18n/format'
+import { baht, bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { FormError } from '@/ui/field'
 import { Icon } from '@/ui/icon'
 import { throwCoinsFrom } from '@/ui/motion'
 import { RollingNumber } from '@/ui/rolling-number'
@@ -30,14 +31,15 @@ export function AccountPanel({ account }: { account: Account }) {
   const isCredit = !holdsMoney(account)
   const month = periodOf(today, ledger.profile.month_start_day)
   const days = accountDays(ledger, account.id, { start: month.start, end: today })
-  const now = days.at(-1)!.balance
+  const now = accountBalances(ledger).get(account.id)!
   const shown = days[picked ?? days.length - 1] ?? days.at(-1)!
   const close = () => setOpen(null)
 
-  const payment = isCredit ? ledger.transactions.findLast((e) => e.to_account_id === account.id && e.happened_on === today) : undefined
+  const payment = isCredit ? ledger.transactions.findLast((e) => e.to_account_id === account.id && e.happened_on === today && isCardPayment(e)) : undefined
+  const main = mainAccount(ledger.accounts)!
   const pay = async (button: HTMLElement) => {
     setPicked(null)
-    if (await save('payCreditCard', { id: account.id })) throwCoinsFrom(button, 12)
+    if (await save('payCreditCard', { id: account.id, owed: -now, from: main.id })) throwCoinsFrom(button, 12)
   }
 
   return (
@@ -54,7 +56,7 @@ export function AccountPanel({ account }: { account: Account }) {
         <div className="account-actions">
           {now < 0 && isCredit && (
             <button type="button" className="button" disabled={isSaving} onClick={(e) => pay(e.currentTarget)}>
-              {t('Pay {amount} from {account}', { amount: baht(-now), account: tName(mainAccount(ledger.accounts)!.name) })}
+              {t('Pay {amount} from {account}', { amount: bahtOf(-now), account: tName(main.name) })}
             </button>
           )}
           {now >= 0 && payment && <button type="button" className="button" disabled={isSaving} onClick={() => save('undoCardPayment', { id: payment.id })}>{t('Undo payment')}</button>}
@@ -63,11 +65,12 @@ export function AccountPanel({ account }: { account: Account }) {
           <button type="button" className="button warns" aria-haspopup="dialog" onClick={() => setOpen('remove')}>{t('Remove account')}</button>
         </div>
       </div>
+      <FormError>{problem()}</FormError>
       <div className="account-slot">
         {/* the chart keeps its place under the form, so nothing below moves */}
         <div inert={open === 'adjust'}>
           <BalanceBars days={days} picked={shown.day} onPick={setPicked} />
-          <p className="sub">{problem() ?? <About account={account} isPaid={now >= 0 && Boolean(payment)} />}</p>
+          <p className="sub"><About account={account} isPaid={now >= 0 && Boolean(payment)} /></p>
         </div>
         {open === 'adjust' && <AdjustBalance account={account} balance={now} onDone={() => { setPicked(null); close() }} />}
       </div>

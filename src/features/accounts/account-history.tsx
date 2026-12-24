@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { accountBalances } from '@/domain/ledger'
 import type { Account } from '@/domain/types'
 import { todayInThailand } from '@/domain/dates'
-import { baht } from '@/i18n/format'
+import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { Dialog } from '@/ui/dialog'
 import { Field, FormError } from '@/ui/field'
@@ -49,14 +49,14 @@ function RemovedAccount({ account, onBack }: { account: Account; onBack: (name: 
         <b>{tName(account.name)}</b>
         <small className="sub">
           {t('{kind}. Removed {date}.', { kind: t(KIND_NAMES[account.kind]), date: dates.long(todayInThailand(new Date(account.removed_at!))) })}
-          {balance !== 0 && ` ${t('{amount} in it.', { amount: baht(balance) })}`}
+          {balance !== 0 && ` ${t('{amount} in it.', { amount: bahtOf(balance) })}`}
         </small>
         {newName !== null && (
           <form noValidate onSubmit={(e) => { e.preventDefault(); void bringBack(newName) }}>
             <Field label={t('This name is in use. New name for the old account')} value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={40} error={wrong('name')} autoFocus />
           </form>
         )}
-        <FormError>{problem('name')}</FormError>
+        <FormError>{newName === null ? problem() : problem('name')}</FormError>
       </div>
       <button
         type="button"
