@@ -2,12 +2,12 @@ import { cutPlan } from './cut-plan'
 import { addDays, daysBetween, eachDay } from './dates'
 import { balanceLine, lessADay, type Outlook } from './forecast'
 import { entriesIn, spendingByCategory, totalBalance, totalOf } from './ledger'
-import { limitsIn, spendingUse } from './limits'
+import { limitIn, limitsIn, spendingUse } from './limits'
 import { BAHT, sum } from './money'
 import { startOfWeek } from './month-calendar'
 import type { Period } from './periods'
 import { unpaidUntil } from './schedule'
-import type { Category, Day, Ledger, Satang } from './types'
+import type { Category, Day, Ledger, Satang, Transaction } from './types'
 
 const WEEKS = 5
 const TOP = 3
@@ -126,4 +126,26 @@ export function adviceFor(ledger: Ledger, now: Outlook, today: Day): Advice {
   if (!missing) return { kind: 'fine' }
   if (!now.daysLeft) return { kind: 'missed', amount: missing }
   return less ? { kind: 'less', less } : { kind: 'tooHigh' }
+}
+
+/** The entry behind a piece of advice, and what following it to the end leaves over by the end of the month. Without a category it is about all wants. */
+export function behindAdvice(ledger: Ledger, now: Outlook, category: Category | null): { entry: Transaction | undefined; more: number; /** For a goal that is not reached yet. */ isEnough: boolean } {
+  const { wants, free, missing } = cutPlan(ledger, now)
+  const more = category ? (wants.find((w) => w.category.id === category.id)?.usual ?? 0) : free
+  return { entry: category ? tookOver(ledger, now.period, category) : largestWant(ledger, now.period), more, isEnough: missing > 0 && more >= missing }
+}
+/** The entry that took a category past its limit. */
+function tookOver({ transactions, spending_limits }: Ledger, period: Period, { id }: Category) {
+  let left = limitIn(spending_limits, id, period.month) ?? Infinity
+  return entriesIn(transactions, period)
+    .filter((t) => t.category_id === id)
+    .sort((a, b) => a.happened_on.localeCompare(b.happened_on) || a.id - b.id)
+    .find((t) => (left -= t.amount) < 0)
+}
+/** Payments of a plan come by themselves, so they are left out. */
+function largestWant({ transactions, categories }: Ledger, period: Period) {
+  const wants = new Set(categories.filter((c) => c.necessity === 'want').map((c) => c.id))
+  return entriesIn(transactions, period)
+    .filter((t) => t.due_on === null && wants.has(t.category_id!))
+    .sort((a, b) => b.amount - a.amount)[0]
 }

@@ -94,7 +94,7 @@ Then run `npm run dev` and open http://localhost:3000/demo/overview.
 
 ## Tests
 
-The site was built test cases first. [docs/test-cases](docs/test-cases/README.md) has 527 of them, with the expected values worked out by hand, and the tests carry the ID of their case.
+The site was built test cases first. [docs/test-cases](docs/test-cases/README.md) has 528 of them, with the expected values worked out by hand, and the tests carry the ID of their case.
 
 | Command | What it checks | What it needs |
 |---|---|---|

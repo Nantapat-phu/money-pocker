@@ -2,11 +2,12 @@ import { useMemo } from 'react'
 import { addDays } from '@/domain/dates'
 import type { Outlook } from '@/domain/forecast'
 import { adviceFor } from '@/domain/insights'
+import type { Category } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { useSite } from '../site/site-provider'
 
-type Text = { title: string; why: string; /** Where to do it. `cut` is the card with the wants. */ to: 'cut' | 'goals' | 'add'; link: string }
+type Text = { title: string; why: string; /** Where to do it. `cut` is the card with the wants. */ to: 'cut' | 'goals' | 'add'; link: string; /** The one category it is about. */ category?: Category }
 
 /** The one thing that helps most now, in words. */
 export function useAdvice(now: Outlook): Text {
@@ -29,6 +30,7 @@ export function useAdvice(now: Outlook): Text {
       return {
         title: t('Leave {category} until {day}', { category: tName(advice.category.name), day: dates.long(addDays(now.period.end, 1)) }),
         why: [t('It is {amount} over its limit.', { amount: baht(advice.amount) }), advice.less && reach(advice.less)].filter(Boolean).join(' '),
+        category: advice.category,
         ...toCut,
       }
     case 'overAll':

@@ -26,7 +26,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | C7 | Income and spending | QCK-01, QCK-02, QCK-03, QCK-04, QCK-05, QCK-06, QCK-07, QCK-08, QCK-09, QCK-10, QCK-11, QCK-12, QCK-13, QCK-14, QCK-15, QCK-16, QCK-17, QCK-21, QCK-22, THA-01, THA-02, THA-03, THA-04, THA-05, THA-06, THA-07, THA-08, THA-09 |
 | C8 | Income and spending | QCK-09, QCK-10, QCK-18, QCK-19, QCK-20 |
 | C9 | Income and spending | QCK-23, QCK-24, QCK-25, QCK-26 |
-| D1 | Overview | LED-12, LED-13, LED-14, LED-15, LED-16, OVW-01, OVW-02, OVW-03, OVW-29, OVW-38, OVW-39, OVW-40, OVW-42, OVW-44, OVW-45, OVW-46, OVW-47, FCT-02 |
+| D1 | Overview | LED-12, LED-13, LED-14, LED-15, LED-16, OVW-01, OVW-02, OVW-03, OVW-29, OVW-38, OVW-39, OVW-40, OVW-42, OVW-44, OVW-45, OVW-46, OVW-47, OVW-48, FCT-02 |
 | D2 | Overview | OVW-04, OVW-05, OVW-06, OVW-07, OVW-08 |
 | D3 | Overview | OVW-06, OVW-09, OVW-10, OVW-11 |
 | D4 | Overview | LED-12, OVW-12, OVW-13, OVW-14 |

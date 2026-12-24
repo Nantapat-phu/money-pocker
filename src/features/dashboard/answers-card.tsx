@@ -3,14 +3,17 @@
 import Link from 'next/link'
 import { useMemo } from 'react'
 import { compareMonths } from '@/domain/compare'
-import { daysLogged, moneyEnds } from '@/domain/insights'
+import { behindAdvice, daysLogged, moneyEnds } from '@/domain/insights'
 import { belowZero, dailyBalances, totalOf } from '@/domain/ledger'
 import { limitsIn } from '@/domain/limits'
+import { BAHT } from '@/domain/money'
 import { shiftPeriod } from '@/domain/periods'
 import { directionOf, monthlySpending, STEADY } from '@/domain/trends'
+import type { Category } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { Icon } from '@/ui/icon'
+import { useEntryName } from '../entries/use-entry-name'
 import { useSite } from '../site/site-provider'
 import { goToCard } from './go-to-card'
 import type { ShownMonth } from './shown-month'
@@ -56,14 +59,40 @@ export function AnswersCard(props: ShownMonth & { onNow: () => void }) {
 function DoFirst({ now }: ShownMonth) {
   const { t } = useI18n()
   const { base } = useSite()
-  const { title, why, to, link } = useAdvice(now)
+  const { title, why, to, link, category = null } = useAdvice(now)
   return (
     <div className="answers-first on-dark">
       <h2>{t('Do this first')}</h2>
       <strong>{title}</strong>
       <p>{why}</p>
-      {to === 'cut' ? <a className="button" href="#where-to-cut" onClick={goToCard}>{link}</a> : <Link className="button" href={`${base}/${to}`}>{link}</Link>}
+      {/* where to cut is the card below, so there is nothing to open */}
+      {to === 'cut' ? <Behind now={now} category={category} /> : <Link className="button" href={`${base}/${to}`}>{link}</Link>}
     </div>
+  )
+}
+
+/** What led to it, and what doing it brings. */
+function Behind({ now, category }: { now: ShownMonth['now']; category: Category | null }) {
+  const { t, dates } = useI18n()
+  const { ledger } = useSite()
+  const entryName = useEntryName()
+  const { entry, more, isEnough } = useMemo(() => behindAdvice(ledger, now, category), [ledger, now, category])
+  const say = { amount: baht(more), day: dates.long(now.period.end), goal: baht(ledger.profile.saving_goal) }
+  return (
+    <dl>
+      {entry && (
+        <div>
+          <dt>{category ? t('What took it over') : t('Your largest want this month')}</dt>
+          <dd>{t('{name} for {amount} on {day}.', { name: entryName(entry), amount: baht(entry.amount), day: dates.long(entry.happened_on) })}</dd>
+        </div>
+      )}
+      {more >= BAHT && (
+        <div>
+          <dt>{category ? t('If you buy no more of it') : t('If you buy no more wants')}</dt>
+          <dd>{[t('About {amount} more is left on {day}.', say), isEnough && t('That is enough for your {goal} goal.', say)].filter(Boolean).join(' ')}</dd>
+        </div>
+      )}
+    </dl>
   )
 }
 

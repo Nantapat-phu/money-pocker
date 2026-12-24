@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { cutPlan } from '@/domain/cut-plan'
 import { outlook } from '@/domain/forecast'
-import { adviceFor, daysLogged, latestLogged, moneyEnds, roomADay, weekOf } from '@/domain/insights'
+import { adviceFor, behindAdvice, daysLogged, latestLogged, moneyEnds, roomADay, weekOf } from '@/domain/insights'
 import { periodNamed, periodOf } from '@/domain/periods'
 import type { Ledger, Transaction } from '@/domain/types'
 import { B, CATEGORY, entry, november, TODAY } from '../../support/november'
@@ -164,5 +164,34 @@ describe('OVW-44 what to do first', () => {
   test('a want that only went over by its planned payments is not something to leave', () => {
     const planned = { ...nov, transactions: nov.transactions.map((t) => (t.category_id === CATEGORY.Shopping ? { ...t, due_on: t.happened_on } : t)) }
     expect(kind(planned).kind).not.toBe('over')
+  })
+})
+
+describe('OVW-48 what is behind the first thing to do', () => {
+  const behind = (ledger: Ledger, name: string | null = null, today = TODAY) => behindAdvice(ledger, outlook(ledger, today), nov.categories.find((c) => c.name === name) ?? null)
+  test('the entry that took a category over its limit, and what leaving it alone brings', () => {
+    // 115 on 8 Nov, then 575 on 18 Nov, with a limit of 500
+    const { entry, more, isEnough } = behind(nov, 'Shopping')
+    expect(entry).toMatchObject({ name: 'Shoes', amount: 575 * B, happened_on: '2026-11-18' })
+    // wants go on at 1,979 / 22 a day for 8 days, 35 of it is booked, and Shopping is 690 of the 1,700 that were chosen
+    expect(more / B).toBeCloseTo(((1979 / 22) * 8 - 35) * (690 / 1700), 1)
+    expect(isEnough).toBe(true)
+  })
+  test('what comes after the limit was passed is not what took it over', () => {
+    expect(behind(with_(on('2026-11-20', 900, 'Shopping')), 'Shopping').entry).toMatchObject({ name: 'Shoes' })
+  })
+  test('without one category it is the largest want, and all wants', () => {
+    const { entry, more } = behind(nov)
+    expect(entry).toMatchObject({ name: 'Shoes' })
+    expect(more / B).toBeCloseTo((1979 / 22) * 8 - 35, 1)
+  })
+  test('it only says that the goal is reached when it is', () => {
+    expect(behind(goal(1500), 'Shopping').isEnough).toBe(false)
+    expect(behind(goal(0), 'Shopping').isEnough).toBe(false)
+    expect(behind(goal(500), 'Shopping').isEnough).toBe(false)
+  })
+  test('on the last day there is nothing left to save, and without wants no entry', () => {
+    expect(behind(nov, 'Shopping', '2026-11-30').more).toBe(0)
+    expect(behind({ ...nov, transactions: nov.transactions.filter((t) => t.kind === 'income') }).entry).toBeUndefined()
   })
 })

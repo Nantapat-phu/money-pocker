@@ -344,7 +344,7 @@ test('OVW-45 Insights says what to do first and answers three questions, each wi
   await expect(answers).toContainText('It is ฿190 over its limit. Spend ฿21 less a day on wants and you reach your ฿1,000 goal.')
   await expect(answers.locator('li b')).toHaveText(['Yes, about ฿1,318 is left on 30 November', 'Yes, about ฿588 less than October', 'Yes, all 22 days of November so far'])
   await page.setViewportSize({ width: 390, height: 844 })
-  for (const [question, card] of [['Will my money last?', '#balance'], ['Am I spending less than before?', '#six-months'], ['Did I log every day?', '#entries'], ['See where to cut', '#where-to-cut']] as const) {
+  for (const [question, card] of [['Will my money last?', '#balance'], ['Am I spending less than before?', '#six-months'], ['Did I log every day?', '#entries']] as const) {
     await answers.getByRole('link', { name: question }).click()
     await expect(page.locator(card)).toBeFocused()
     // a light bounce when it is there
@@ -354,6 +354,17 @@ test('OVW-45 Insights says what to do first and answers three questions, each wi
   await page.getByRole('link', { name: 'Back to top' }).click()
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
   await expect(page.locator('main')).toBeFocused()
+})
+test('OVW-48 the first thing to do says what is behind it, without a button to the card below', async ({ page }) => {
+  await openDemo(page, 'insights')
+  const first = page.locator('.answers-first')
+  await expect(first.locator('dl')).toContainText('What took it over')
+  await expect(first.locator('dd')).toHaveText(['Shoes for ฿575 on 18 November.', 'About ฿278 more is left on 30 November. That is enough for your ฿1,000 goal.'])
+  await expect(first.getByRole('link')).toHaveCount(0)
+  // money that runs out is about all wants
+  await changeDemo(page, "ledger.accounts[0].opening_balance -= 260000", 'insights')
+  await expect(first.locator('dt')).toHaveText(['Your largest want this month', 'If you buy no more wants'])
+  await expect(first.locator('dd').last()).toContainText('About ฿685 more is left on 30 November.')
 })
 test('OVW-46 the balance chart says its forecast in words', async ({ page }) => {
   await openDemo(page, 'insights')
