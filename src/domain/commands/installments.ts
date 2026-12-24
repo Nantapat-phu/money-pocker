@@ -11,9 +11,10 @@ import { read } from './read'
 /** `paid` counts every payment made so far. */
 export type InstallmentInput = PlanInput & { amount: string; count: string; paid: string; dueDay: string }
 
-function installmentIn(ledger: Ledger, input: InstallmentInput, kept?: Installment) {
+function installmentIn(ledger: Ledger, input: InstallmentInput, kept?: Installment, paidNow?: number) {
   const form = read(input)
-  const [payment_count, paid] = [form.whole('count', 1, MOST_PAYMENTS), form.whole('paid', 0, MOST_PAYMENTS)]
+  const payment_count = form.whole('count', 1, MOST_PAYMENTS)
+  const paid = paidNow ?? form.whole('paid', 0, MOST_PAYMENTS)
   // one that is finished can still get another name
   const isFinished = kept !== undefined && paid === payment_count && paymentsMade(kept, ledger) === kept.payment_count
   refuseIf(paid >= payment_count && !isFinished, msg('Already paid has to be less than the number of payments.'), {}, 'paid')
@@ -24,9 +25,14 @@ export function addInstallment(ledger: Ledger, input: InstallmentInput, today: D
   const { values, paid } = installmentIn(ledger, input)
   return [insert('installments', { ...values, paid_before: paid, first_month: firstOfMonth(nextOn(values.due_day, today)) })]
 }
-export function editInstallment(ledger: Ledger, input: InstallmentInput & { opened: Installment }): Change[] {
+/** `openedPaid` is how many were paid when the form was opened. */
+export function editInstallment(ledger: Ledger, input: InstallmentInput & { opened: Installment; openedPaid: number }): Change[] {
   const plan = find(ledger, 'installments', input.opened?.id)
-  const { values, paid } = installmentIn(ledger, input, plan)
+  // a payment made while the form was open stays, unless the user typed another number over it
+  const now = paymentsMade(plan, ledger)
+  const isUntouched = Number(input.paid) === input.openedPaid
+  refuseIf(!isUntouched && now !== input.openedPaid, GONE)
+  const { values, paid } = installmentIn(ledger, input, plan, isUntouched ? now : undefined)
   const months = ledger.transactions.filter((t) => t.installment_id === plan.id).map((t) => firstOfMonth(t.due_on!))
   refuseIf(paid < months.length, msg('{count} of them were paid here, so it cannot be less than that.'), { count: months.length }, 'paid')
   const paid_before = paid - months.length

@@ -121,6 +121,13 @@ describe('paying a subscription', () => {
     const repaid = applyChanges(paid, repayLoan(paid, { id: bank.loan.id, amount: '60', accountId: ACCOUNT.Everyday, day: '2026-12-12' }, '2026-12-12'))
     expect(refusal(() => subscriptions.undoSubscriptionPayment(repaid, { id: MUSIC, dueOn: '2026-12-12' }))).toBe('{person} already paid back a share of this. Delete that repayment first.')
   })
+  test('only the last payment is taken back from the calendar, so no month is left empty', () => {
+    const twice = pay(pay(nov, CLOUD, '2026-11-25'), CLOUD, '2026-12-25')
+    expect(refusal(() => subscriptions.undoSubscriptionPayment(twice, { id: CLOUD, dueOn: '2026-11-25' }))).toBe('Only the last payment can be taken back here. You can delete this one in Transactions.')
+    const once = applyChanges(twice, subscriptions.undoSubscriptionPayment(twice, { id: CLOUD, dueOn: '2026-12-25' }))
+    expect(applyChanges(once, subscriptions.undoSubscriptionPayment(once, { id: CLOUD, dueOn: '2026-11-25' }))).toEqual(nov)
+    expect(refusal(() => subscriptions.undoSubscriptionPayment(nov, { id: CLOUD, dueOn: '2026-11-25' }))).toMatch(/^This was changed/)
+  })
   test('SUB-11 the same date is not paid twice', () => {
     const paid = pay(nov, MUSIC, '2026-12-12')
     expect(refusal(() => pay(paid, MUSIC, '2026-12-12', { dueOn: '2026-12-12' }))).toBe('This is already paid.')
@@ -191,8 +198,15 @@ describe('an installment', () => {
     const ledger = applyChanges(nov, installments.removeInstallment(nov, { id: LAPTOP.id }))
     expect([ledger.installments, spent(ledger)]).toEqual([[], 9_499])
   })
+  test('a payment made while the form is open is kept', () => {
+    const form = { opened: LAPTOP, openedPaid: 4, name: 'Work laptop', amount: '1500', count: '10', paid: '4', dueDay: '5', accountId: 1, categoryId: LAPTOP.category_id }
+    const paid = payOne(nov, '2026-12-05')
+    const renamed = applyChanges(paid, installments.editInstallment(paid, form))
+    expect([renamed.installments[0]!.name, paymentsLeft(renamed.installments[0]!, renamed)]).toEqual(['Work laptop', 5])
+    expect(refusal(() => installments.editInstallment(paid, { ...form, paid: '6' }))).toMatch(/^This was changed/)
+  })
   test('changing how many are paid ends it earlier, and never undoes a payment made here', () => {
-    const edit = (changed: object) => applyChanges(nov, installments.editInstallment(nov, { opened: LAPTOP, name: 'Laptop', amount: '1500', count: '10', paid: '4', dueDay: '5', accountId: 1, categoryId: LAPTOP.category_id, ...changed }))
+    const edit = (changed: object) => applyChanges(nov, installments.editInstallment(nov, { opened: LAPTOP, openedPaid: 4, name: 'Laptop', amount: '1500', count: '10', paid: '4', dueDay: '5', accountId: 1, categoryId: LAPTOP.category_id, ...changed }))
     expect(edit({}).installments).toEqual(nov.installments)
     const five = edit({ paid: '5' })
     expect([paymentsLeft(five.installments[0]!, five), nextInstallment(five.installments[0]!, five)]).toEqual([5, { payment: 6, day: '2026-12-05' }])
@@ -206,11 +220,12 @@ describe('a monthly bill', () => {
   const GYM = { name: 'Gym', amount: '500', dueDay: 5, categoryId: CATEGORY.Health!, accountId: ACCOUNT.Everyday }
   const gym = entry({ id: 900, name: 'Gym', amount: 500 * B, happened_on: '2026-11-05', category_id: CATEGORY.Health })
   const ledger = { ...nov, transactions: [...nov.transactions, gym] }
-  const added = applyChanges(ledger, bills.addBill(ledger, { ...GYM, paidOn: '2026-11-05' }, TODAY))
+  const added = applyChanges(ledger, bills.addBill(ledger, { ...GYM, lastEntry: gym.id }, TODAY))
   const mine = (from: Ledger, until = '2026-12-31') => unpaidUntil(from, until, TODAY).filter((d) => d.name === 'Gym').map((d) => d.day)
   test('GES-25 it is due from the next time on, also when it was paid today', () => {
     expect(mine(added)).toEqual(['2026-12-05'])
-    const now = applyChanges(ledger, bills.addBill(ledger, { ...GYM, dueDay: 22, paidOn: TODAY }, TODAY))
+    const today = { ...nov, transactions: [...nov.transactions, { ...gym, happened_on: TODAY }] }
+    const now = applyChanges(today, bills.addBill(today, { ...GYM, dueDay: 22, lastEntry: gym.id }, TODAY))
     expect(mine(now)).toEqual(['2026-12-22'])
   })
   test('it can cost something else this time', () => {
@@ -218,6 +233,20 @@ describe('a monthly bill', () => {
     expect(paid.transactions.at(-1)).toMatchObject({ name: 'Gym', amount: 520 * B, bill_id: 3, due_on: '2026-12-05', happened_on: '2026-12-04' })
     expect(mine(paid, '2027-01-31')).toEqual(['2027-01-05'])
     expect(refusal(() => bills.payBill(paid, { id: 3, dueOn: '2026-12-05', amount: '520', day: '2026-12-04', accountId: 1 }, '2026-12-04'))).toBe('This is already paid.')
+  })
+  test('another day never makes a month before it started overdue', () => {
+    const move = (from: Ledger, dueDay: number) => applyChanges(from, bills.editBill(from, { ...GYM, opened: from.bills.at(-1)!, dueDay }))
+    expect(mine(move(added, 25))).toEqual(['2026-12-25'])
+    expect(mine(move(move(added, 25), 5))).toEqual(['2026-12-05'])
+    const late = applyChanges(ledger, bills.addBill(ledger, { ...GYM, dueDay: 25 }, TODAY))
+    expect([mine(late), mine(move(late, 5))]).toEqual([['2026-11-25', '2026-12-25'], ['2026-12-05']])
+    const paid = applyChanges(added, bills.payBill(added, { id: 3, dueOn: '2026-12-05', amount: '500', day: '2026-12-05', accountId: 1 }, '2026-12-05'))
+    expect(mine(move(paid, 25), '2027-01-31')).toEqual(['2027-01-25'])
+  })
+  test('a cost keeps the category of its entries, also when that is hidden now', () => {
+    const hidden = { ...ledger, categories: ledger.categories.map((c) => (c.id === CATEGORY.Health ? { ...c, is_hidden: true } : c)) }
+    expect(refusal(() => bills.addBill(hidden, { ...GYM, lastEntry: gym.id }, TODAY))).toBeNull()
+    expect(refusal(() => bills.addBill(hidden, GYM, TODAY))).toBe('Choose a category.')
   })
   test('it can be changed, and taken off the calendar without losing entries', () => {
     const opened = added.bills.at(-1)!

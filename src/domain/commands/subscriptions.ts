@@ -2,7 +2,7 @@ import type { Change } from '../changes'
 import { msg, refuseIf } from '../errors'
 import { loanEntryName, PERSON_LENGTH } from '../loans'
 import { MOST_FRIENDS, nextDueAfter, shareName, splitOf } from '../plans'
-import { undoRound } from '../rounds'
+import { lastRound, undoRound } from '../rounds'
 import { splitPrice } from '../shares'
 import type { Day, Ledger, Loan, Satang, Subscription, SubscriptionMember } from '../types'
 import { edit, find, GONE, insert, remove } from './find'
@@ -76,7 +76,10 @@ export function paySubscription(ledger: Ledger, input: PayInput & { share: Satan
   ]
 }
 export const undoSubscriptionPayment = (ledger: Ledger, input: { id: number; dueOn: Day }): Change[] => {
-  const changes = undoRound(ledger, find(ledger, 'subscriptions', input.id).id, read(input).day('dueOn'))
-  refuseIf(changes.length < 2, GONE)
-  return changes
+  const { id } = find(ledger, 'subscriptions', input.id)
+  const [dueOn, last] = [read(input).day('dueOn'), lastRound(ledger, id)]
+  refuseIf(!last || dueOn > last, GONE)
+  // the next date only moves back by one round, so an older month would be left without a payment and without a date
+  refuseIf(dueOn < last!, msg('Only the last payment can be taken back here. You can delete this one in Transactions.'))
+  return undoRound(ledger, id, dueOn)
 }

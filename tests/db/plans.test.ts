@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'vitest'
 import { plan } from '@/domain/commands'
 import { accountBalances } from '@/domain/ledger'
 import { loanStates } from '@/domain/loans'
-import { paymentsLeft } from '@/domain/schedule'
+import { nextBillDay, paymentsLeft } from '@/domain/schedule'
 import { changeToBaht } from '@/lib/money-columns'
 import { apply, as, closePool, idsOf, ledgerOf, newUser, run } from './client'
 
@@ -82,10 +82,15 @@ test('INS-04 paying an installment twice records one payment', async () => {
   expect([paymentsLeft(after.installments[0]!, after), after.transactions.length]).toEqual([5, 1])
 })
 test('a repeating cost becomes a bill, and a cost that is not regular is remembered', async () => {
-  await run(user, 'addBill', { name: 'Gym', amount: '500', dueDay: 22, categoryId: id.Health!, accountId: id.Everyday!, paidOn: '2026-11-22' })
+  await run(user, 'addEntry', { kind: 'expense', name: 'Gym', amount: '500', day: '2026-11-22', note: '', accountId: id.Everyday!, categoryId: id.Health! })
+  const [paid] = (await ledgerOf(user)).transactions
+  await run(user, 'addBill', { name: 'Gym', amount: '500', dueDay: 22, categoryId: id.Health!, accountId: id.Everyday!, lastEntry: paid!.id })
+  const [added] = (await ledgerOf(user)).bills
+  await run(user, 'editBill', { opened: added!, name: 'Gym', amount: '500', dueDay: 25, categoryId: id.Health!, accountId: id.Everyday! })
   const [bill] = (await ledgerOf(user)).bills
-  await run(user, 'payBill', { id: bill!.id, dueOn: '2026-12-22', amount: '520.50', day: '2026-12-20', accountId: id.Cash! }, '2026-12-20')
-  expect((await ledgerOf(user)).transactions[0]).toMatchObject({ amount: 52_050, bill_id: bill!.id, due_on: '2026-12-22' })
+  expect(nextBillDay(bill!, await ledgerOf(user))).toBe('2026-12-25')
+  await run(user, 'payBill', { id: bill!.id, dueOn: '2026-12-25', amount: '520.50', day: '2026-12-20', accountId: id.Cash! }, '2026-12-20')
+  expect((await ledgerOf(user)).transactions.at(-1)).toMatchObject({ amount: 52_050, bill_id: bill!.id, due_on: '2026-12-25' })
   await run(user, 'dismissSuggestion', { name: 'Haircut' })
   expect((await ledgerOf(user)).dismissed_suggestions).toEqual([{ name_key: 'haircut' }])
   await run(user, 'restoreSuggestion', { name: 'Haircut' })

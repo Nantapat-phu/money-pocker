@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { nameKey, repeatingCosts, type RepeatingCost } from '@/domain/repeats'
 import { bahtTyped } from '@/domain/money'
+import { PLAN_NAME_LENGTH } from '@/domain/plans'
 import { mainAccount } from '@/domain/accounts'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
@@ -21,11 +22,12 @@ export function RepeatingCosts() {
   const { save, isSaving, problem } = useSave()
   const [decided, setDecided] = useState<Decided[]>([])
   const still = decided.filter(({ cost, bill }) => (bill === undefined ? ledger.dismissed_suggestions.some((d) => d.name_key === nameKey(cost.name)) : ledger.bills.some((b) => b.id === bill)))
-  const costs = [...repeatingCosts(ledger, today), ...still.map((d) => d.cost)].sort((a, b) => b.amount - a.amount || a.entry.id - b.entry.id)
+  const isDecided = (cost: RepeatingCost) => still.some((d) => nameKey(d.cost.name) === nameKey(cost.name))
+  const costs = [...repeatingCosts(ledger, today).filter((cost) => !isDecided(cost)), ...still.map((d) => d.cost)].sort((a, b) => b.amount - a.amount || a.entry.id - b.entry.id)
 
   const add = async (cost: RepeatingCost) => {
     const account = ledger.accounts.find((a) => a.id === cost.entry.account_id && !a.removed_at) ?? mainAccount(ledger.accounts)!
-    const saved = await save('addBill', { name: cost.name.trim().slice(0, 60), amount: bahtTyped(cost.amount), dueDay: cost.day, accountId: account.id, categoryId: cost.entry.category_id!, paidOn: cost.entry.happened_on })
+    const saved = await save('addBill', { name: cost.name.trim().slice(0, PLAN_NAME_LENGTH), amount: bahtTyped(cost.amount), dueDay: cost.day, accountId: account.id, categoryId: cost.entry.category_id!, lastEntry: cost.entry.id })
     if (saved) setDecided([...still, { cost, bill: saved.bills.at(-1)!.id }])
   }
   const dismiss = async (cost: RepeatingCost) => {

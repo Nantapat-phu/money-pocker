@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { mainAccount } from '@/domain/accounts'
+import { lastRound } from '@/domain/rounds'
 import type { Due } from '@/domain/schedule'
 import type { Bill, Day, Satang } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
@@ -29,7 +30,7 @@ export function DayDues({ day, dues, until, toPay }: Props) {
       <h2 className="sub" aria-live="polite">{day === today ? t('Today, {date}', { date: dates.long(day) }) : dates.long(day)}</h2>
       <div>
         {dues.map((due) => (
-          <OneDue key={`${due.kind} ${due.id} ${due.status}`} due={due} onPay={() => setPaying(due)} onEdit={due.kind === 'bill' ? () => setBill(ledger.bills.find((b) => b.id === due.id)!) : undefined} />
+          <OneDue key={`${due.kind} ${due.id} ${due.status} ${due.entry_id}`} due={due} onPay={() => setPaying(due)} onEdit={due.kind === 'bill' ? () => setBill(ledger.bills.find((b) => b.id === due.id)!) : undefined} />
         ))}
         {!dues.length && <p className="lead">{t('Nothing due. Choose a marked day to see what it is for.')}</p>}
       </div>
@@ -54,6 +55,7 @@ function OneDue({ due, onPay, onEdit }: { due: Due; onPay: () => void; onEdit?: 
   }
   const undo = () => (kind === 'subscription' ? save('undoSubscriptionPayment', { id, dueOn: day }) : save('deleteEntry', { id: due.entry_id! }))
   const isPaid = status === 'paid'
+  const isOlder = isPaid && kind === 'subscription' && day !== lastRound(ledger, id)
   return (
     <article>
       <h3>{name}</h3>
@@ -63,7 +65,9 @@ function OneDue({ due, onPay, onEdit }: { due: Due; onPay: () => void; onEdit?: 
       <FormError>{problem()}</FormError>
       {kind !== 'payday' && (
         <div>
-          {isPaid ? (
+          {isOlder ? (
+            <p className="sub note">{t('To take this back, delete it in Transactions.')}</p>
+          ) : isPaid ? (
             <button type="button" className="button" disabled={isSaving} aria-label={t('Undo payment: {name}', { name })} onClick={undo}>{t('Undo')}</button>
           ) : due.isNext ? (
             <button type="button" className="button" disabled={isSaving} aria-label={isIncome ? t('Mark as received: {name}', { name }) : t('Mark as paid: {name}', { name })} onClick={(e) => pay(e.currentTarget)}>{isIncome ? t('Mark as received') : t('Mark as paid')}</button>

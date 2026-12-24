@@ -57,10 +57,11 @@ function installmentsDue(plan: Installment, ledger: Pick<Ledger, 'transactions'>
 }
 export const nextInstallment = (plan: Installment, ledger: Pick<Ledger, 'transactions'>) => installmentsDue(plan, ledger)[0] ?? null
 
+export const firstBillDay = (bill: Bill) => nextOn(bill.due_day, todayInThailand(new Date(bill.created_at)))
 /** The due dates of a bill that are not paid, until a day. A bill starts on its first due date after it was added. */
 function billDaysDue(bill: Bill, ledger: Pick<Ledger, 'transactions'>, until: Day): Day[] {
   const settled = settledMonths(ledger, 'bill_id', bill.id)
-  const start = [nextOn(bill.due_day, todayInThailand(new Date(bill.created_at))), ...settled].sort()[0]!
+  const start = [firstBillDay(bill), ...settled].sort()[0]!
   return monthsBetween(start, until)
     .filter((month) => !settled.has(month))
     .map((month) => dayIn(month, bill.due_day))
@@ -79,7 +80,9 @@ export function unpaidUntil(ledger: Ledger, until: Day, today: Day): Due[] {
 
   for (const plan of ledger.subscriptions) {
     const amount = ownShare(plan, ledger)
-    for (let n = 0, day = plan.next_due_on; day <= until; day = addMonths(plan.next_due_on, ++n))
+    // the round starts again on the day it is paid, so what comes after a late payment is counted from today
+    const from = plan.next_due_on < today ? today : plan.next_due_on
+    for (let n = 0, day = plan.next_due_on; day <= until; day = addMonths(from, ++n))
       add({ kind: 'subscription', id: plan.id, day, name: plan.name, amount, category_id: plan.category_id, isNext: n === 0 })
   }
   for (const plan of ledger.installments) {
@@ -113,7 +116,7 @@ function paidIn(ledger: Payable & Pick<Ledger, 'subscriptions' | 'installments' 
   const paid = new Map<string, Due>()
   const inRange = (day: Day | null): day is Day => day !== null && day >= range.start && day <= range.end
   const add = (kind: DueKind, row: { id: number; name: string; category_id?: number }, day: Day, amount: Satang, more: Partial<Due> = {}) =>
-    paid.set(`${kind}:${row.id}:${day}`, { kind, id: row.id, day, name: row.name, amount, isIncome: false, status: 'paid', category_id: row.category_id ?? null, ...more })
+    paid.set(`${kind}:${row.id}:${day}${kind === 'card' ? `:${more.entry_id}` : ''}`, { kind, id: row.id, day, name: row.name, amount, isIncome: false, status: 'paid', category_id: row.category_id ?? null, ...more })
   // a plan that friends pay in full leaves no expense, only their loans
   for (const loan of ledger.loans) {
     const plan = ledger.subscriptions.find((s) => s.id === loan.subscription_id)

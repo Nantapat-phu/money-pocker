@@ -1,25 +1,31 @@
 import type { Change } from '../changes'
-import { addDays } from '../dates'
+import { addDays, firstOfMonth, todayInThailand } from '../dates'
 import { refuseIf } from '../errors'
 import { nameKey } from '../repeats'
-import { nextBillDay } from '../schedule'
+import { firstBillDay, nextBillDay } from '../schedule'
 import type { Bill, Day, Ledger } from '../types'
 import { edit, find, insert, remove } from './find'
 import { ALREADY_PAID, expense, PAY_IN_ORDER, paymentIn, planIn, type PayInput, type PlanInput } from './plan-form'
 import { read } from './read'
 
 export type BillInput = PlanInput & { amount: string; dueDay: number | string }
-const billIn = (ledger: Ledger, input: BillInput, kept?: Bill) => ({ ...planIn(ledger, input, kept), amount: read(input).amount('amount'), due_day: read(input).whole('dueDay', 1, 31) })
+const startOn = (day: Day) => ({ created_at: `${day}T12:00:00+07:00` })
+const billIn = (ledger: Ledger, input: BillInput, kept?: { category_id: number }) => ({ ...planIn(ledger, input, kept), amount: read(input).amount('amount'), due_day: read(input).whole('dueDay', 1, 31) })
 
-/** A cost that comes every month. It starts after the day it was last paid, so that payment is not due again. */
-export function addBill(ledger: Ledger, input: BillInput & { paidOn?: Day }, today: Day): Change[] {
-  const paidOn = read(input).optionalDay('paidOn')
-  const start = paidOn && paidOn >= today ? addDays(paidOn, 1) : today
-  return [insert('bills', { ...billIn(ledger, input), created_at: `${start}T12:00:00+07:00` })]
+/** A cost that comes every month. It starts after its last entry, so that payment is not due again, and can keep the category of it. */
+export function addBill(ledger: Ledger, input: BillInput & { lastEntry?: number }, today: Day): Change[] {
+  const entryId = read(input).optionalId('lastEntry')
+  const last = entryId === null ? null : find(ledger, 'transactions', entryId)
+  const kept = last?.category_id ? { category_id: last.category_id } : undefined
+  return [insert('bills', { ...billIn(ledger, input, kept), ...startOn(last && last.happened_on >= today ? addDays(last.happened_on, 1) : today) })]
 }
 export const editBill = (ledger: Ledger, input: BillInput & { opened: Bill }): Change[] => {
-  find(ledger, 'bills', input.opened?.id)
-  return [edit('bills', input.opened, billIn(ledger, input, input.opened))]
+  const bill = find(ledger, 'bills', input.opened?.id)
+  const values = billIn(ledger, input, input.opened)
+  // another day does not move it to a month before the first one it was due in
+  const firstMonth = firstOfMonth(firstBillDay(bill))
+  const isEarlier = values.due_day !== bill.due_day && firstMonth > todayInThailand(new Date(bill.created_at))
+  return [edit('bills', input.opened, { ...values, ...(isEarlier && startOn(firstMonth)) })]
 }
 /** Takes it off the calendar. What was paid stays spending. */
 export const removeBill = (ledger: Ledger, input: { id: number }): Change[] => [remove('bills', find(ledger, 'bills', input.id).id)]

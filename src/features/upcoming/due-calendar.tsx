@@ -59,7 +59,7 @@ export function DueCalendar({ range, dues, late, group, onGroup, picked, onPick,
       {late.length > 0 && (
         <ul className="late-dues" aria-label={t('Overdue')}>
           {late.map((due) => (
-            <li key={`${due.kind} ${due.id} ${due.day}`}>
+            <li key={`${due.kind} ${due.id} ${due.day} ${due.entry_id}`}>
               <button type="button" className="pill is-near" aria-pressed={due.day === picked} onClick={() => onPick(due.day)}>{t('{name}, due {date}', { name: dueText(due).name, date: dates.short(due.day) })}</button>
             </li>
           ))}
@@ -83,7 +83,7 @@ export function DueCalendar({ range, dues, late, group, onGroup, picked, onPick,
             >
               <span className={cx('note', isMarked && 'is-marked')}>{day === today ? t('Today, {date}', { date: String(dayOfMonth(day)) }) : dayOfMonth(day) === 1 ? dates.short(day) : dayOfMonth(day)}</span>
               {own.map((due) => (
-                <span key={`${due.kind} ${due.id} ${due.status}`} className={cx('due', `is-${groupOf(due)}`, due.status === 'paid' && due.kind !== 'payday' && 'is-paid')}>
+                <span key={`${due.kind} ${due.id} ${due.status} ${due.entry_id}`} className={cx('due', `is-${groupOf(due)}`, due.status === 'paid' && due.kind !== 'payday' && 'is-paid')}>
                   <span>{dueText(due).name}</span>
                   {due.amount !== null && <span>{state(due)}</span>}
                 </span>

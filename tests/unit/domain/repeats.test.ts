@@ -36,6 +36,12 @@ test('GES-23 a cost that has stopped is not suggested', () => {
 })
 describe('GES-24 what the site already knows is left out', () => {
   test.each(['Rent', 'Phone bill', 'Laptop', 'Video plan', 'Video plan, your share'])('%s', (name) => expect(found(name, GYM)).toEqual([]))
+  test('also when the bill got another name', () => {
+    const [bill] = nov.bills
+    const fitness = { ...bill!, name: 'Fitness', amount: 500 * B, due_day: 5, category_id: CATEGORY.Health! }
+    expect(found('Gym', GYM, TODAY, { bills: [fitness] })).toEqual([])
+    expect(found('Gym', GYM, TODAY, { bills: [{ ...fitness, category_id: CATEGORY.Food! }] })).toHaveLength(1)
+  })
   test('but not something that only starts with the same letters', () => expect(found('Rental car', GYM)).toHaveLength(1))
 })
 test('GES-26 what was marked as not regular stays away', () => {

@@ -22,11 +22,13 @@ const PLANS = { subscription: 'subscriptions', installment: 'installments', bill
 /** Asks when and from where something was paid, and says what that changes. Nothing is paid before it is confirmed. */
 export function PayDialog({ due, onClose }: { due: Due; onClose: () => void }) {
   const { t, dates } = useI18n()
-  const { ledger, today } = useSite()
+  const site = useSite()
   const { save, isSaving, wrong, problem } = useSave()
-  // stays as it was opened, also when it is paid on another device in the meantime
+  // stays as it was opened, also when it is paid or removed on another device in the meantime
+  const [{ ledger, today }] = useState(site)
   const [{ kind, id, day: dueOn, amount: asked, isIncome }] = useState(due)
-  const { name } = useDueText()(due)
+  const dueText = useDueText()
+  const [{ name }] = useState(() => dueText(due))
   const [day, setDay] = useState<Day>(today)
   const [amount, setAmount] = useState(bahtTyped(asked!))
   const plan = kind in PLANS ? ledger[PLANS[kind as keyof typeof PLANS]].find((p) => p.id === id) : undefined

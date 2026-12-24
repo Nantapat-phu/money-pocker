@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { mainAccount } from '@/domain/accounts'
+import { holdsMoney, mainAccount } from '@/domain/accounts'
 import { loanStates } from '@/domain/loans'
 import { bahtTyped, sum } from '@/domain/money'
-import { membersOf, splitOf } from '@/domain/plans'
+import { membersOf, sharedPlanOf, splitOf } from '@/domain/plans'
+import { lastRound } from '@/domain/rounds'
 import { ownShare } from '@/domain/schedule'
 import type { Subscription } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
@@ -58,13 +59,13 @@ function FriendShares({ plan }: { plan: Subscription }) {
   const { t } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, problem } = useSave()
-  const payments = ledger.transactions.filter((e) => e.subscription_id === plan.id)
   const shares = loanStates(ledger).filter(({ loan }) => loan.subscription_id === plan.id)
-  const round = [...payments.map((e) => e.due_on!), ...shares.map((s) => s.loan.subscription_due_on!)].sort().at(-1)
-  const own = payments.find((e) => e.due_on === round)
-  // they paid their part themselves when less than the price was paid and nobody owes anything
-  const paidThemselves = own !== undefined && own.amount < plan.price && !shares.some((s) => s.loan.subscription_due_on === round)
-  const account = ledger.accounts.find((a) => a.id === plan.account_id && !a.removed_at) ?? mainAccount(ledger.accounts)!
+  const round = lastRound(ledger, plan.id)
+  const own = ledger.transactions.find((e) => e.subscription_id === plan.id && e.due_on === round)
+  // they paid their part themselves when only the user's share was paid and nobody owes anything
+  const paidThemselves = own !== undefined && sharedPlanOf(own.name) !== null && !shares.some((s) => s.loan.subscription_due_on === round)
+  // friends do not pay into a credit card
+  const account = ledger.accounts.find((a) => a.id === plan.account_id && !a.removed_at && holdsMoney(a)) ?? mainAccount(ledger.accounts)!
 
   return (
     <span className="friend-shares">

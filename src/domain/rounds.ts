@@ -3,6 +3,11 @@ import { msg, refuseIf } from './errors'
 import { loanStates } from './loans'
 import type { Day, Ledger } from './types'
 
+/** The due date of the last payment of a subscription. */
+export const lastRound = ({ transactions, loans }: Pick<Ledger, 'transactions' | 'loans'>, id: number): Day | null =>
+  [...transactions.filter((e) => e.subscription_id === id).map((e) => e.due_on), ...loans.filter((l) => l.subscription_id === id).map((l) => l.subscription_due_on)]
+    .filter((day) => day !== null).sort().at(-1) ?? null // prettier-ignore
+
 /** Takes back one payment of a subscription: the user's own share, what friends owe for it, and the next due date when it was the last one. */
 export function undoRound(ledger: Ledger, id: number, dueOn: Day): Change[] {
   const entries = ledger.transactions.filter((e) => e.subscription_id === id)
@@ -11,7 +16,7 @@ export function undoRound(ledger: Ledger, id: number, dueOn: Day): Change[] {
   const repaid = inRound.find(({ repayments }) => repayments.length > 0)
   refuseIf(Boolean(repaid), msg('{person} already paid back a share of this. Delete that repayment first.'), { person: repaid?.loan.person ?? '' })
 
-  const isLast = [...entries.map((e) => e.due_on), ...shares.map(({ loan }) => loan.subscription_due_on)].every((day) => day === null || day <= dueOn)
+  const isLast = (lastRound(ledger, id) ?? dueOn) <= dueOn
   const plan = ledger.subscriptions.find((s) => s.id === id)
   return [
     ...entries.filter((e) => e.due_on === dueOn).map((e): Change => ({ op: 'delete', table: 'transactions', match: { id: e.id }, count: 1 })),

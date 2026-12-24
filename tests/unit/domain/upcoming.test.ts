@@ -4,7 +4,7 @@ import { payCreditCard } from '@/domain/commands/accounts'
 import { repayLoan } from '@/domain/commands/loans'
 import { calendarIn, unpaidUntil } from '@/domain/schedule'
 import { fiveWeeks, groupOf, leavingSoon, type DueGroup } from '@/domain/upcoming'
-import { B, november, TODAY } from '../../support/november'
+import { B, entry, november, TODAY } from '../../support/november'
 
 const nov = november()
 
@@ -38,6 +38,20 @@ test('what leaves soon', () => {
 test('only the oldest unpaid date of a plan can be paid', () => {
   const rent = unpaidUntil(nov, '2027-02-10', TODAY).filter((due) => due.name === 'Rent')
   expect(rent.map((due) => due.isNext)).toEqual([true, false, false])
+})
+test('SUB-23 after a late payment the round starts again, so a late plan is overdue once', () => {
+  const cloud = { ...nov, bills: [], loans: [], installments: [], transactions: [], subscriptions: nov.subscriptions.filter((s) => s.name === 'Cloud storage') }
+  const dues = unpaidUntil(cloud, '2027-02-28', '2026-12-28')
+  expect(dues.map((due) => [due.day, due.status])).toEqual([['2026-11-25', 'overdue'], ['2027-01-28', 'due'], ['2027-02-28', 'due']])
+  expect(leavingSoon(dues, '2026-12-28', '2027-01-31').amount).toBe(35 * B)
+})
+test('a card that is paid twice before its bill day shows both payments', () => {
+  const paidOnce = applyChanges(nov, payCreditCard(nov, { id: 4, owed: 640 * B, from: 1 }, TODAY))
+  const more = { ...paidOnce, transactions: [...paidOnce.transactions, entry({ id: 901, amount: 100 * B, account_id: 4, happened_on: TODAY })] }
+  const twice = applyChanges(more, payCreditCard(more, { id: 4, owed: 100 * B, from: 1 }, '2026-12-01'))
+  const card = calendarIn(twice, { start: '2026-12-01', end: '2026-12-31' }, TODAY).filter((due) => due.kind === 'card')
+  expect(card.map((due) => due.amount! / B)).toEqual([640, 100])
+  expect(new Set(card.map((due) => due.entry_id)).size).toBe(2)
 })
 test('a loan that is settled and a card that is paid stay on their day, as paid', () => {
   const settled = applyChanges(nov, repayLoan(nov, { id: 1, amount: '300', accountId: 1, day: TODAY }, TODAY))

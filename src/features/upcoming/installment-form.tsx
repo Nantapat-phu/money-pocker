@@ -19,8 +19,9 @@ export function InstallmentForm({ plan, onDone }: { plan?: Installment; onDone: 
   const { ledger, today } = useSite()
   const { save, isSaving, wrong, problem } = useSave()
   const [opened] = useState(plan)
+  const [openedPaid] = useState(plan ? paymentsMade(plan, ledger) : 0)
   const [name, setName] = useState(plan?.name ?? '')
-  const [form, setForm] = useState({ amount: plan ? bahtTyped(plan.payment_amount) : '', count: String(plan?.payment_count ?? ''), paid: String(plan ? paymentsMade(plan, ledger) : 0), dueDay: String(plan?.due_day ?? '') })
+  const [form, setForm] = useState({ amount: plan ? bahtTyped(plan.payment_amount) : '', count: String(plan?.payment_count ?? ''), paid: String(openedPaid), dueDay: String(plan?.due_day ?? '') })
   const paidFrom = usePaidFrom(plan)
   const [categoryId, setCategoryId] = useState(plan?.category_id ?? firstCategory(ledger, 'Installments', ledger.installments))
   const [isRemoving, setRemoving] = useState(false)
@@ -36,7 +37,7 @@ export function InstallmentForm({ plan, onDone }: { plan?: Installment; onDone: 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     const input = { ...form, name, accountId: paidFrom.accountId, categoryId: categoryId! }
-    if (opened ? await save('editInstallment', { ...input, opened }) : await save('addInstallment', input)) onDone()
+    if (opened ? await save('editInstallment', { ...input, opened, openedPaid }) : await save('addInstallment', input)) onDone()
   }
   return (
     <form className="form" onSubmit={submit} noValidate>

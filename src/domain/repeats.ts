@@ -15,12 +15,15 @@ export const nameKey = (name: string) => name.trim().toLowerCase()
 export function repeatingCosts(ledger: Pick<Ledger, 'transactions' | 'subscriptions' | 'installments' | 'bills' | 'dismissed_suggestions'>, today: Day): RepeatingCost[] {
   const known = [...ledger.subscriptions, ...ledger.installments, ...ledger.bills].map((plan) => nameKey(plan.name))
   const isKnown = (key: string) => known.some((name) => key === name || key.startsWith(`${name} `) || key.startsWith(`${name},`))
+  // a bill that was renamed after it was added here is still the same cost
+  const isBill = ({ entry, day, amount }: RepeatingCost) => ledger.bills.some((b) => b.category_id === entry.category_id && b.due_day === day && b.amount === amount)
   const dismissed = new Set(ledger.dismissed_suggestions.map((d) => d.name_key))
   const expenses = ledger.transactions.filter((t) => t.kind === 'expense' && t.subscription_id === null && t.installment_id === null && t.bill_id === null)
 
   return [...Map.groupBy(expenses, (t) => nameKey(t.name))]
     .filter(([key]) => !dismissed.has(key) && !isKnown(key))
     .flatMap(([, entries]) => repeating(entries, today) ?? [])
+    .filter((cost) => !isBill(cost))
     .sort((a, b) => b.amount - a.amount)
 }
 
