@@ -1,0 +1,28 @@
+import { test as base, expect, type Page } from '@playwright/test'
+
+/** Every test runs on Sunday 22 November 2026, in Thailand. */
+export const test = base.extend({
+  page: async ({ page }, runTest) => {
+    await page.clock.install({ time: new Date('2026-11-22T12:00:00+07:00') })
+    const problems: string[] = []
+    page.on('pageerror', (error) => problems.push(error.message))
+    page.on('console', (message) => message.type() === 'error' && /hydrat|React|key/i.test(message.text()) && problems.push(message.text()))
+    await runTest(page)
+    expect(problems).toEqual([])
+  },
+})
+export { expect }
+
+/** The pages that are in the menu so far, by their address. */
+export const SECTIONS = ['overview']
+
+export async function openDemo(page: Page, section = 'overview') {
+  await page.goto(`/demo/${section}`)
+  await expect(page.locator('main h1')).toBeVisible()
+}
+/** Signs in as somebody new. */
+export async function signIn(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await page.waitForURL('**/overview')
+}

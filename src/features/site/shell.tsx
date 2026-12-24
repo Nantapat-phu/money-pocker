@@ -1,0 +1,57 @@
+'use client'
+
+import { MotionConfig } from 'motion/react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import { useEffect, type ReactNode } from 'react'
+import { useT } from '@/i18n/provider'
+import { Brand } from '@/ui/brand'
+import { Icon } from '@/ui/icon'
+import { MainNav } from './main-nav'
+import { isReady } from './pages'
+import { SECTIONS, type Section } from './sections'
+import { useSite } from './site-provider'
+import { TabBar } from './tab-bar'
+import { UserMenu } from './user-menu'
+import './shell.css'
+
+/** The frame around every page: the bar on top, and the bar at the bottom on a phone. */
+export function Shell({ children }: { children: ReactNode }) {
+  const t = useT()
+  const { base, mode } = useSite()
+  const { section } = useParams<{ section: Section }>()
+  const title = SECTIONS[section]?.title
+
+  // the server names the page in English, this follows the chosen language
+  useEffect(() => {
+    if (title) document.title = `${t(title)} | Money Pocker`
+  }, [t, title])
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="page">
+        <a className="skip-link" href="#content">{t('Skip to the content')}</a>
+        {mode === 'demo' && (
+          <div className="demo-bar on-dark">
+            <p><strong>{t('You are in the demo.')}</strong> {t('Try anything. The data is made up and nothing is saved.')}</p>
+            <Link className="button" href="/">{t('Sign in with Google')}</Link>
+          </div>
+        )}
+        <header className="top-bar">
+          <Link href={`${base}/overview`} className="top-brand" aria-label={t('Money Pocker, back to Overview')}><Brand /></Link>
+          <MainNav current={section} />
+          <div className="top-end">
+            {isReady('add') && (
+              <Link className="button is-primary top-add" href={`${base}/add`} aria-label={t('Add transaction')}>
+                <Icon name="plus" /><span>{t('Add transaction')}</span>
+              </Link>
+            )}
+            <UserMenu />
+          </div>
+        </header>
+        <main id="content" tabIndex={-1} key={section}>{children}</main>
+        <TabBar current={section} />
+      </div>
+    </MotionConfig>
+  )
+}

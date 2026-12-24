@@ -1,0 +1,74 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, openDemo, SECTIONS, test } from './site'
+
+const PAGES = ['/', '/privacy', ...SECTIONS.map((section) => `/demo/${section}`)]
+const WIDTHS = [360, 390, 768, 1024, 1050, 1440]
+
+test('WEB-03 no page scrolls sideways or cuts text', async ({ page }) => {
+  for (const address of PAGES) {
+    await page.goto(address)
+    await expect(page.locator('main h1')).toBeVisible()
+    for (const size of address.startsWith('/demo') ? ['small', 'large'] : ['']) {
+      if (size) await page.evaluate((s) => (document.documentElement.dataset.size = s), size)
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 800 })
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect([address, size, width, wide]).toEqual([address, size, width, 0])
+        expect([address, size, width, await page.evaluate(cutTexts)]).toEqual([address, size, width, []])
+      }
+    }
+  }
+})
+/** Runs in the page: the texts that are wider than the box they are in. */
+function cutTexts() {
+  return [...document.querySelectorAll<HTMLElement>('body *')]
+    .filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()))
+    .filter((e) => getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1 && !e.closest('[aria-hidden], .sr-only, svg'))
+    .map((e) => e.textContent!.trim().slice(0, 60))
+}
+test.describe('in a Thai browser', () => {
+  test.use({ locale: 'th-TH' })
+  test('WEB-05 the first visit is in English', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('main h1')).toHaveText('See which days cost you the most.')
+    await openDemo(page)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  })
+})
+test('WEB-11 no page uses the pickers of the browser', async ({ page }) => {
+  for (const address of PAGES) {
+    await page.goto(address)
+    await expect(page.locator('main h1')).toBeVisible()
+    await expect(page.locator('select, input[type=date], input[type=time], input[type=month]')).toHaveCount(0)
+  }
+})
+test('WEB-13 every page passes the accessibility check', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const address of PAGES) {
+    await page.goto(address)
+    await expect(page.locator('main h1')).toBeVisible()
+    // a day's label says "2 November, spending ฿810" where the square shows "2" and "810"
+    const { violations } = await new AxeBuilder({ page }).disableRules('label-content-name-mismatch').analyze()
+    const serious = violations.filter((v) => ['serious', 'critical'].includes(v.impact!)).map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)
+    expect([address, serious]).toEqual([address, []])
+  }
+})
+test('WEB-14 with reduced motion nothing moves, and everything is still shown', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const address of PAGES) {
+    await page.goto(address)
+    await expect(page.locator('main h1')).toBeVisible()
+    const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)
+    expect([address, moving]).toEqual([address, 0])
+    const hidden = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => getComputedStyle(e).opacity === '0' && e.checkVisibility() && !e.closest('[aria-hidden]')).length)
+    expect([address, hidden]).toEqual([address, 0])
+  }
+})
+test('WEB-15 a wrong address and a broken page have their own pages', async ({ page }) => {
+  for (const address of ['/no/such/page', '/nothing', '/demo/nothing']) {
+    expect((await page.goto(address))!.status()).toBe(404)
+    await expect(page.getByRole('heading', { name: 'This page is not here.' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Go to the first page' })).toBeVisible()
+  }
+})

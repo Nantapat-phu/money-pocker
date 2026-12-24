@@ -1,0 +1,9 @@
+import dynamic from 'next/dynamic'
+import type { ComponentType } from 'react'
+import type { Section } from './sections'
+
+/** The screen of each page, loaded when it is opened. A page without one is not in the menu yet. */
+export const PAGES: Partial<Record<Section, ComponentType>> = {
+  overview: dynamic(() => import('../dashboard/overview-page').then((m) => m.OverviewPage)),
+}
+export const isReady = (section: Section) => section in PAGES

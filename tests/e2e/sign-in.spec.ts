@@ -1,0 +1,84 @@
+import { expect, openDemo, SECTIONS, signIn, test } from './site'
+
+const EVERY_ADDRESS = ['overview', 'transactions', 'accounts', 'goals', 'upcoming', 'loans', 'add', 'import', 'profile', 'settings']
+
+test('AUT-01 AUT-03 anyone can sign up, stays signed in, and Back shows nothing after signing out', async ({ page, context }) => {
+  await signIn(page)
+  await expect(page.locator('main h1')).toBeVisible()
+  const again = await context.newPage()
+  await again.goto('/')
+  await expect(again).toHaveURL(/\/overview$/)
+  await again.close()
+
+  await page.getByRole('button', { name: 'Your profile and settings' }).click()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
+test('AUT-02 cancelling at Google returns to Sign in with a message', async ({ page }) => {
+  await page.route('**/auth/v1/authorize*', (route) => {
+    const back = new URL(new URL(route.request().url()).searchParams.get('redirect_to')!)
+    back.searchParams.set('error', 'access_denied')
+    return route.fulfill({ status: 302, headers: { location: back.href } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await expect(page.getByText('You stopped at Google, so nothing was made.')).toBeVisible()
+  await expect(page).toHaveURL(/\?problem=cancelled$/)
+})
+test('AUT-04 every page sends a signed-out visitor to Sign in', async ({ request }) => {
+  for (const section of EVERY_ADDRESS) {
+    const answer = await request.get(`/${section}`, { maxRedirects: 0 })
+    expect([section, answer.status(), answer.headers().location]).toEqual([section, 307, `/?next=%2F${section}`])
+    expect(await answer.text()).not.toMatch(/ledger|฿/)
+  }
+})
+test('AUT-05 a server action refuses a signed-out visitor', async ({ page, request }) => {
+  await signIn(page)
+  const called = page.waitForRequest((r) => Boolean(r.headers()['next-action']))
+  await page.evaluate(() => {
+    // the visitor went away for a while, so the site asks for the newest data
+    const go = (hidden: boolean) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: hidden })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
+    go(true)
+    const now = Date.now
+    Date.now = () => now() + 3_600_000
+    go(false)
+  })
+  const sent = await called
+  const again = { headers: { 'next-action': sent.headers()['next-action']!, 'content-type': 'text/plain;charset=UTF-8' }, data: sent.postData() ?? '[]' }
+  const answer = await request.post('/overview', again)
+  expect(answer.status()).toBe(401)
+  expect(await answer.text()).not.toMatch(/saving_goal|Everyday/)
+})
+test('AUT-07 AUT-08 the demo opens every page without signing in, and says it is a demo', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Watch demo' }).click()
+  await expect(page).toHaveURL(/\/demo\/overview$/)
+  for (const section of SECTIONS) {
+    await openDemo(page, section)
+    await expect(page.getByText('You are in the demo.')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Sign in with Google' })).toBeVisible()
+  }
+})
+test('AUT-19 the privacy page is open to everyone and says what is kept', async ({ page }) => {
+  await page.goto('/privacy')
+  for (const words of ['What we store', 'Who can', 'delete']) await expect(page.getByText(words, { exact: false }).first()).toBeVisible()
+})
+test('AUT-20 the slides move by themselves, stop, and can be turned by hand', async ({ page }) => {
+  await page.goto('/')
+  const heading = page.locator('main h1')
+  await expect(heading).toHaveText('See which days cost you the most.')
+  await page.clock.runFor(3100)
+  await expect(heading).toHaveText('See how much you log each day.')
+  await page.getByRole('button', { name: 'Stop moving on its own' }).click()
+  await page.clock.runFor(6100)
+  await expect(heading).toHaveText('See how much you log each day.')
+  await page.getByRole('button', { name: 'Next feature' }).click()
+  await expect(heading).toHaveText('Every card and account in one place.')
+  await page.getByRole('button', { name: 'Previous feature' }).click()
+  await expect(heading).toHaveText('See how much you log each day.')
+})
