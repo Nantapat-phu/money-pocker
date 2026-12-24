@@ -1,4 +1,4 @@
-import { addDays, firstOfMonth } from './dates'
+import { addDays } from './dates'
 import { outlook } from './forecast'
 import { limitsIn, spendingUse, type LimitUse } from './limits'
 import { sum } from './money'
@@ -6,7 +6,7 @@ import { periodOf } from './periods'
 import { unpaidUntil, type Due } from './schedule'
 import type { Category, Day, Ledger, Satang } from './types'
 
-/** What an alert is about. Together these three are told once, by mail and in the site. `period_on` is the first day of the month. */
+/** What an alert is about. Together these three are told once, by mail and in the site. `period_on` is the first day of the month, or the day a payment is due. */
 export type AlertKey = { topic: 'limit_near' | 'limit_over' | 'wants_forecast' | 'payment_due' | 'loan_due'; subject: string; period_on: Day }
 export type Alert =
   /** `name` is the category, or null for the limit for all spending. */
@@ -44,7 +44,7 @@ export function alertsOf(ledger: Ledger, today: Day): Alert[] {
 
   const dues = unpaidUntil(ledger, addDays(today, DAYS_BEFORE), today)
     .filter((due) => due.day >= addDays(today, -LATE_DAYS) && (due.kind !== 'loan' || due.day <= today))
-    .map((due): Alert => ({ topic: due.kind === 'loan' ? 'loan_due' : 'payment_due', subject: `${due.kind}:${due.id}`, period_on: firstOfMonth(due.day), due }))
+    .map((due): Alert => ({ topic: due.kind === 'loan' ? 'loan_due' : 'payment_due', subject: `${due.kind}:${due.id}`, period_on: due.day, due }))
 
   const byTopic = (topic: Alert['topic']) => used.filter((a) => a.topic === topic)
   return [...byTopic('limit_over'), ...forecast, ...byTopic('limit_near'), ...dues]

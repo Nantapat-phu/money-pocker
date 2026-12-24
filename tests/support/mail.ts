@@ -11,6 +11,7 @@ export const at = (day: Day, time: string) => new Date(`${day}T${time}:00+07:00`
 export function postOffice(ledgers: Record<string, Ledger>, fails: (to: string) => boolean = () => false) {
   const posts: Post[] = []
   let id = 0
+  const claims = new Map<number, Date>()
   const store: MailStore = {
     people: async (now) =>
       Object.entries(ledgers).map(([name, ledger]): MailPerson => {
@@ -27,23 +28,29 @@ export function postOffice(ledgers: Record<string, Ledger>, fails: (to: string) 
       const same = (a: Pick<Notification, 'topic' | 'subject' | 'period_on'>, b: typeof a) => a.topic === b.topic && a.subject === b.subject && a.period_on === b.period_on
       const added = keys.filter((key) => !ledger.notifications.some((n) => same(n, key as AlertKey))).map((key) => ({ ...key, id: ++id, emailed_at: null, dismissed_at: null }))
       const claimed: number[] = []
-      const notifications = [...ledger.notifications, ...added].map((n) => {
-        if (n.emailed_at || n.dismissed_at || !keys.some((key) => same(n, key))) return n
+      const notifications = [...ledger.notifications, ...added]
+      for (const n of notifications) {
+        const last = claims.get(n.id)
+        if (n.emailed_at || n.dismissed_at || (last && now.getTime() - last.getTime() < 9 * 60_000) || !keys.some((key) => same(n, key))) continue
         claimed.push(n.id)
-        return { ...n, emailed_at: now.toISOString() }
-      })
+        claims.set(n.id, now)
+      }
       ledgers[name] = { ...ledger, notifications }
       return claimed
     },
+    confirm: async (ids) => {
+      const mark = (n: Notification) => (ids.includes(n.id) ? { ...n, emailed_at: claims.get(n.id)!.toISOString() } : n)
+      for (const [name, ledger] of Object.entries(ledgers)) ledgers[name] = { ...ledger, notifications: ledger.notifications.map(mark) }
+    },
     release: async (ids) => {
-      for (const [name, ledger] of Object.entries(ledgers)) ledgers[name] = { ...ledger, notifications: ledger.notifications.map((n) => (ids.includes(n.id) ? { ...n, emailed_at: null } : n)) }
+      for (const id of ids) claims.delete(id)
     },
   }
   const send = async (post: Post) => {
     if (fails(post.to)) throw new Error('Gmail is not there')
     posts.push(post)
   }
-  return { posts, tools: (now: Date) => ({ store, send, now, site: 'https://money-pocker.example' }) }
+  return { posts, tools: (now: Date) => ({ store, send, now, site: 'https://money-pocker.example', hasTime: () => true }) }
 }
 /** What a reader sees of a mail. */
 export const textOf = (html: string) =>

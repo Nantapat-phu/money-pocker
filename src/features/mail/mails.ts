@@ -73,7 +73,7 @@ export function backupMail({ transactions }: Ledger, { words: { t, dates }, site
     body:
       heading(t('Here is your backup')) +
       paragraph(days.length === 1 ? t('The Excel file has your one entry, from {first}. Keep it somewhere safe.', about) : t('The Excel file has all {count} entries, from {first} to {last}. Keep it somewhere safe.', about)) +
-      paragraph(t('Everything you logged is in it, so send it on only to people you trust. Import can read it back into the site.')) +
+      paragraph(t('Everything you logged is in it, so send it on only to people you trust. Import can read spending and income back into the site, up to 5,000 rows at a time. Transfers, loans and balance corrections are in the file, but you would add those again yourself.')) +
       buttons({ label: t('Open Overview'), href: `${site}/overview` }),
   }
 }

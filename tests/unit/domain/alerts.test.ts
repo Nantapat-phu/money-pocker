@@ -68,7 +68,7 @@ describe('payments', () => {
   test('NOT-07, NOT-08 every kind of payment is announced from 2 days before, once', () => {
     expect(payments(due, '2026-11-22')).toEqual([])
     const first = names(payments(due, '2026-11-23'))
-    expect(first.sort()).toEqual(['payment_due bill:1 2026-11-01', 'payment_due card:4 2026-11-01', 'payment_due installment:1 2026-11-01', 'payment_due subscription:3 2026-11-01'])
+    expect(first.sort()).toEqual(['bill:1', 'card:4', 'installment:1', 'subscription:3'].map((subject) => `payment_due ${subject} 2026-11-25`))
     expect(names(payments(due, '2026-11-24')).sort()).toEqual(first)
   })
   test('NOT-09 a bill on day 31 is announced for the last day of a short month', () => {
@@ -85,7 +85,13 @@ describe('payments', () => {
   test('a payment that is late stays, but not for ever', () => {
     const ledger = { ...bare, installments: due.installments }
     expect(payments(ledger, '2026-12-05')).toHaveLength(1)
-    expect(names(payments(ledger, '2026-12-24'))).toEqual(['payment_due installment:1 2026-12-01'])
+    expect(names(payments(ledger, '2026-12-24'))).toEqual(['payment_due installment:1 2026-12-25'])
+  })
+  test('a payment that is due twice in one month is announced twice', () => {
+    const ledger = { ...bare, subscriptions: due.subscriptions }
+    const [first] = payments(ledger, '2026-11-24')
+    const moved = { ...ledger, subscriptions: [{ ...ledger.subscriptions[0]!, next_due_on: '2026-11-30' }] }
+    expect(names(payments(moved, '2026-11-30'))).not.toContain(keyOf(first!))
   })
 })
 

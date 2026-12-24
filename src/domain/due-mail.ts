@@ -16,16 +16,17 @@ export type MailPerson = {
 
 /** The scheduler calls every 5 minutes. After a longer stop, a mail this late is still better than none. */
 const LATEST = 30 * 60_000
+/** A time in the night is still about the day before, for somebody who is up that late. */
+const NIGHT_ENDS = '05:00'
 
 /** The day whose `time` came just now, or null. A time just before midnight can belong to yesterday. */
 function dayAt(time: string, now: Date, joined_at: string): Day | null {
   const today = todayInThailand(now)
-  return (
-    [today, addDays(today, -1)].find((day) => {
-      const at = Date.parse(`${day}T${time.slice(0, 5)}:00+07:00`)
-      return now.getTime() >= at && now.getTime() - at < LATEST && Date.parse(joined_at) <= at
-    }) ?? null
-  )
+  const came = [today, addDays(today, -1)].find((day) => {
+    const at = Date.parse(`${day}T${time.slice(0, 5)}:00+07:00`)
+    return now.getTime() >= at && now.getTime() - at < LATEST && Date.parse(joined_at) <= at
+  })
+  return came && time < NIGHT_ENDS ? addDays(came, -1) : (came ?? null)
 }
 const wasSent = ({ sent }: MailPerson, topic: string, day: Day) => sent.some((s) => s.topic === topic && s.day === day)
 

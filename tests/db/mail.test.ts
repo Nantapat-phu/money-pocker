@@ -12,6 +12,7 @@ const FUNCTIONS: Record<string, string> = {
   mail_people: 'public.mail_people(since => $1)',
   ledger_of: 'public.ledger_of(owner => $1)',
   claim_mail: 'public.claim_mail(owner => $1, alerts => $2, sent_at => $3)',
+  confirm_mail: 'public.confirm_mail(ids => $1)',
   release_mail: 'public.release_mail(ids => $1)',
 }
 const call: Call = async (name, input) => {
@@ -26,7 +27,7 @@ async function mailUser() {
   const posts: Post[] = []
   const store = mailStore(call)
   const onlyThis = { ...store, people: async (now: Date) => (await store.people(now)).filter((person) => person.id === user) }
-  const tools = (now: Date, send = async (post: Post) => void posts.push(post)) => ({ store: onlyThis, send, site: 'https://money-pocker.example', now })
+  const tools = (now: Date, send = async (post: Post) => void posts.push(post)) => ({ store: onlyThis, send, site: 'https://money-pocker.example', now, hasTime: () => true })
   return { user, id: await idsOf(user), posts, tools, store }
 }
 const spend = (user: string, id: Record<string, number>, amount: string, day: string) =>
@@ -64,6 +65,21 @@ describe('scheduled mail', () => {
     expect(await dailyRound(tools(at('2026-11-23', '19:00')))).toEqual({ sent: 0, failed: 0 })
     expect(posts).toEqual([])
   })
+  test('NOT-18 a claim of a round that stopped halfway runs out', async () => {
+    const { user, posts, tools, store } = await mailUser()
+    const keys = [{ topic: 'log_reminder' as const, subject: '', period_on: '2026-11-22' }]
+    const [id] = await store.claim(user, keys, at('2026-11-22', '20:30'))
+    expect(await store.claim(user, keys, at('2026-11-22', '20:35'))).toEqual([])
+    expect(await store.claim(user, keys, at('2026-11-22', '20:40'))).toEqual([id])
+    await store.confirm([id!])
+    // too late to take back
+    await store.release([id!])
+    expect(await store.claim(user, keys, at('2026-11-23', '20:30'))).toEqual([])
+    expect((await load(user)).notifications).toMatchObject([{ id: Number(id), emailed_at: expect.any(String) }])
+    await asAdmin(`update public.profiles set email_log_reminder = true, log_reminder_at = '20:30' where user_id = $1`, [user])
+    await eveningRound(tools(at('2026-11-22', '20:45')))
+    expect(posts).toEqual([])
+  })
   test('NOT-39 the backup is claimed like the alerts, and holds what is saved', async () => {
     const { user, id, posts, tools } = await mailUser()
     await spend(user, id, '690', '2026-11-20')
@@ -95,7 +111,7 @@ describe('scheduled mail', () => {
   })
   test('NOT-22 users and visitors cannot reach the functions or the secret', async () => {
     const user = await newUser()
-    const inputs = [`public.is_job('x')`, `public.mail_people('2026-11-22')`, `public.ledger_of('${user}')`, `public.claim_mail('${user}', '[]', now())`, `public.release_mail('{1}')`]
+    const inputs = [`public.is_job('x')`, `public.mail_people('2026-11-22')`, `public.ledger_of('${user}')`, `public.claim_mail('${user}', '[]', now())`, `public.confirm_mail('{1}')`, `public.release_mail('{1}')`]
     for (const who of [user, null]) {
       for (const input of inputs) await expect(as(who, `select ${input}`)).rejects.toThrow('permission denied')
       await expect(as(who, 'select * from private.job_secret')).rejects.toThrow('permission denied')

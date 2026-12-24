@@ -11,6 +11,8 @@ const JOBS = new Map([
 ])
 /** Mail goes out one by one, so many users take a while. */
 export const maxDuration = 300
+/** After this no new mail is started, so that the last one is not cut off. */
+const TIME_TO_SEND = 200_000
 
 const call: Call = async (name, input) => {
   const { data, error } = await adminClient().rpc(name, input)
@@ -25,5 +27,6 @@ export async function POST(request: NextRequest, { params }: RouteContext<'/api/
 
   const round = JOBS.get((await params).job)
   if (!round) return new Response(null, { status: 404 })
-  return Response.json(await withGmail((send) => round({ store: mailStore(call), send, site: request.nextUrl.origin, now: serverNow() })))
+  const stopAt = Date.now() + TIME_TO_SEND
+  return Response.json(await withGmail((send) => round({ store: mailStore(call), send, site: request.nextUrl.origin, now: serverNow(), hasTime: () => Date.now() < stopAt })))
 }

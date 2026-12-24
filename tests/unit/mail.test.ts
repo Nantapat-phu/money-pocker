@@ -58,6 +58,23 @@ describe('money alerts', () => {
     expect(posts.map((p) => p.to)).toEqual(['one@example.com', 'three@example.com'])
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('@')
   })
+  test('a round that runs out of time leaves the rest to the next one', async () => {
+    const { posts, tools } = postOffice({ one: nov, two: nov, three: nov })
+    const short = { ...tools(evening), hasTime: () => posts.length < 2 }
+    expect(await dailyRound(short)).toEqual({ sent: 2, failed: 0 })
+    expect(await dailyRound(tools(at('2026-11-23', '19:10')))).toEqual({ sent: 1, failed: 0 })
+    expect(posts.map((p) => p.to)).toEqual(['one@example.com', 'two@example.com', 'three@example.com'])
+  })
+  test('NOT-18 a round that was cut off while sending does not lose the mail', async () => {
+    const people = { pocker: nov }
+    const { posts, tools } = postOffice(people)
+    const cutOff = { ...tools(evening), send: () => new Promise<void>(() => {}) }
+    void dailyRound(cutOff)
+    await vi.waitFor(() => expect(people.pocker.notifications).not.toEqual(nov.notifications))
+    expect(await dailyRound(tools(at('2026-11-23', '19:05')))).toEqual({ sent: 0, failed: 0 })
+    expect(await dailyRound(tools(at('2026-11-23', '19:10')))).toEqual({ sent: 1, failed: 0 })
+    expect(posts).toHaveLength(1)
+  })
   test('NOT-20, NOT-36 the language of the mail', async () => {
     const languages = { a: with_({}), b: with_({ language: 'th' }), c: with_({ email_language: 'th' }), d: with_({ language: 'th', email_language: 'en' }) }
     const { posts, tools } = postOffice(languages)
@@ -122,6 +139,11 @@ describe('reminder to log', () => {
     expect(sent).toEqual(['2026-11-23 00:00', '2026-11-24 00:00'])
     expect(textOf(posts[0]!.html)).toContain('Sunday 22 November')
   })
+  test('NOT-29 a time in the night is about the day that ended', async () => {
+    const { sent, posts } = await round(with_({ ...only, log_reminder_at: '00:30:00' }, none), ['2026-11-22', '00:30'], ['2026-11-23', '00:30'], ['2026-11-23', '00:35'])
+    expect(sent).toEqual(['2026-11-23 00:30'])
+    expect(textOf(posts[0]!.html)).toContain('Sunday 22 November')
+  })
   test('somebody who joined after that time is not reminded on the first day', async () => {
     const { posts, tools } = postOffice({ pocker: with_(only, none) })
     const now = tools(at('2026-11-22', '20:40'))
@@ -141,6 +163,12 @@ describe('summary', () => {
     expect(posts.map((p) => p.subject)).toEqual(['Your money today, Sunday 22 November'])
     const text = textOf(posts[0]!.html)
     for (const part of ['You logged 3 entries on Sunday 22 November.', '฿224', 'Transport, Everyday', '฿114', '฿9,499', '1 to 22 November', '฿838', 'Goal ฿1,000', '฿162 more and you reach your saving goal.']) expect(text).toContain(part)
+  })
+  test('NOT-33 a time in the night is about the day that ended', async () => {
+    const { posts, tools } = postOffice({ pocker: with_({ ...only, summary_at: '00:15:00' }) })
+    await eveningRound(tools(at('2026-11-23', '00:15')))
+    expect(posts.map((p) => p.subject)).toEqual(['Your money today, Sunday 22 November'])
+    expect(textOf(posts[0]!.html)).toContain('฿224')
   })
   test('NOT-34 on the last day of the week', async () => {
     const { posts, tools } = postOffice({ pocker: with_({ ...only, summary_every: 'weekly' }) })
@@ -209,10 +237,19 @@ describe('backup', () => {
     await dailyRound(tools(at('2027-01-01', '19:00')))
     expect(posts.map((p) => [p.to, p.subject])).toEqual([['pocker@example.com', 'Your Money Pocker backup']])
     expect(textOf(posts[0]!.html)).toContain(`all ${nov.transactions.length} entries, from 1 November 2026 to 22 November 2026`)
+    expect(textOf(posts[0]!.html)).toContain('Import can read spending and income back into the site, up to 5,000 rows at a time.')
     const [file] = posts[0]!.attachments!
     expect(file!.filename).toBe('money-pocker-backup-2027-01-01.xlsx')
     const [sheet] = await readExcel(file!.content)
     expect(sheet!.data).toHaveLength(nov.transactions.length + 1)
+  })
+  test('NOT-38 the file is in the language of the site, whatever the mail is in', async () => {
+    const heads = await Promise.all([{ language: 'th', email_language: 'en' } as const, { language: 'en', email_language: 'th' } as const].map(async (languages) => {
+      const { posts, tools } = postOffice({ pocker: with_({ ...only, ...languages, backup_every: 1 }) })
+      await dailyRound(tools(at('2027-01-01', '19:00')))
+      return (await readExcel(posts[0]!.attachments![0]!.content))[0]!.data[0]![0]
+    })) // prettier-ignore
+    expect(heads).toEqual(['วันที่', 'Date'])
   })
   test('NOT-39 one that failed is sent on a later day, once', async () => {
     let isDown = true

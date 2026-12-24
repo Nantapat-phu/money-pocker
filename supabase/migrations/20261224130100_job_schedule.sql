@@ -14,6 +14,7 @@ do $$ begin
   $f$;
 
   perform cron.schedule('evening mail', '*/5 * * * *', $c$ select private.call_job('evening') $c$);
-  perform cron.schedule('daily mail', '0 12 * * *', $c$ select private.call_job('daily') $c$); -- 19:00
+  -- 19:00, and again until 19:50 for what did not go out the first time. A mail that went out does not go out twice.
+  perform cron.schedule('daily mail', '*/10 12 * * *', $c$ select private.call_job('daily') $c$);
   perform cron.schedule('tidy the log', '30 20 * * *', $c$ delete from cron.job_run_details where end_time < now() - interval '7 days' $c$);
 end $$;

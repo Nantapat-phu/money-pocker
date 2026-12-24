@@ -1018,7 +1018,7 @@ export const th: Record<string, string> = {
   "Here is your backup": "ไฟล์สำรองมาแล้ว",
   "The Excel file has your one entry, from {first}. Keep it somewhere safe.": "ไฟล์ Excel มีรายการเดียวของคุณ จากวันที่ {first} เก็บไว้ในที่ปลอดภัยนะ",
   "The Excel file has all {count} entries, from {first} to {last}. Keep it somewhere safe.": "ไฟล์ Excel มีครบทั้ง {count} รายการ ตั้งแต่ {first} ถึง {last} เก็บไว้ในที่ปลอดภัยนะ",
-  "Everything you logged is in it, so send it on only to people you trust. Import can read it back into the site.": "ในไฟล์มีทุกอย่างที่คุณจด ส่งต่อให้เฉพาะคนที่ไว้ใจ และถ้าต้องการก็นำเข้ากลับมาในเว็บได้",
+  "Everything you logged is in it, so send it on only to people you trust. Import can read spending and income back into the site, up to 5,000 rows at a time. Transfers, loans and balance corrections are in the file, but you would add those again yourself.": "ในไฟล์มีทุกอย่างที่คุณจด ส่งต่อให้เฉพาะคนที่ไว้ใจนะ หน้านำเข้าอ่านรายรับกับรายจ่ายกลับเข้าเว็บได้ครั้งละไม่เกิน 5,000 แถว ส่วนรายการโอน ยืมเงิน และปรับยอดมีอยู่ในไฟล์ แต่ต้องเพิ่มเองอีกครั้ง",
   "Open Overview": "เปิดหน้าภาพรวม",
   "{percent}% of the total": "{percent}% ของทั้งหมด",
   "Goal {amount}": "เป้า {amount}",

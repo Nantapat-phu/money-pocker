@@ -18,5 +18,6 @@ export const mailStore = (call: Call): MailStore => ({
     return ledger.profile ? ledgerToSatang(ledger) : null
   },
   claim: async (user, keys, now) => (await call('claim_mail', { owner: user, alerts: keys, sent_at: now.toISOString() })) as number[],
+  confirm: async (ids) => void (await call('confirm_mail', { ids })),
   release: async (ids) => void (await call('release_mail', { ids })),
 })
