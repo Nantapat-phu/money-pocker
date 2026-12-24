@@ -65,12 +65,17 @@ export const missingFields = (fields: Field[]): ('day' | 'amount')[] => [
   ...(['amount', 'moneyIn', 'moneyOut'] as const).some((field) => fields.includes(field)) ? [] : (['amount'] as const),
 ] // prettier-ignore
 
+/** With this many amounts below zero, or fewer, they are refunds and not the spending. */
+const FEW = 0.2
 /** True when nothing says of some amounts whether they came in or went out. A few with a minus sign, such as refunds, do not say it of the rest. */
 export function hasPlainAmounts({ rows }: Table, fields: Field[]): boolean {
   const [at, kind] = [fields.indexOf('amount'), fields.indexOf('kind')]
   if (at < 0) return false
+  // spending that is written with a minus sign says what the others are
+  if (kind >= 0 && rows.some((row) => isExpenseWord(row[kind]) && (amountOf(row[at]) ?? 0) < 0)) return false
   const unsaid = rows.filter((row) => kind < 0 || textOf(row[kind]) === '').map((row) => amountOf(row[at]) ?? 0)
-  return unsaid.filter((amount) => amount > 0).length > unsaid.filter((amount) => amount < 0).length
+  const below = unsaid.filter((amount) => amount < 0).length
+  return unsaid.some((amount) => amount > 0) && below <= unsaid.length * FEW
 }
 
 const HEADER_WITHIN = 20

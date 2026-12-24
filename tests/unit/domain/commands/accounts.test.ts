@@ -129,6 +129,11 @@ describe('paying a credit card', () => {
     expect(refusal(() => commands.payCreditCard(nov, { ...PAY, owed: 500 * B }, TODAY))).toBe(GONE)
     expect(refusal(() => commands.payCreditCard(nov, { ...PAY, from: Wallet }, TODAY))).toBe(GONE)
   })
+  test('CAL-15 pays only what is late, when that is what the button said', () => {
+    const more = { ...nov, transactions: [...nov.transactions, entry({ id: 900, amount: 1000 * B, happened_on: '2026-12-10', account_id: CARD })] }
+    expect(balance(applyChanges(more, commands.payCreditCard(more, PAY, '2026-12-11')), CARD)).toBe(-1000)
+    expect(balance(applyChanges(more, commands.payCreditCard(more, { ...PAY, owed: 1640 * B }, '2026-12-11')), CARD)).toBe(0)
+  })
   test('can be undone', () => {
     const undone = applyChanges(paid, commands.undoCardPayment(paid, { id: paid.transactions.at(-1)!.id }))
     expect(balance(undone, CARD)).toBe(-640)

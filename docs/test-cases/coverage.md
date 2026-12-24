@@ -15,7 +15,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | B3 | Accounts and cards | LED-12, ACC-01, ACC-02, ACC-27, DBS-05 |
 | B4 | Accounts and cards | ACC-17, ACC-18, ACC-19, ACC-20, ACC-21, ACC-22, ACC-23, ACC-24, ACC-25, ACC-26, ACC-27, ACC-31, SUB-22, DBS-08, ACC-34 |
 | B5 | Accounts and cards | LED-03, ACC-28, ACC-29, ACC-30, ACC-31 |
-| B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09, CAL-13 |
+| B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09, CAL-13, CAL-15 |
 | B7 | Accounts and cards | ACC-15, ACC-16, DBS-07 |
 | C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10 |
 | C2 | Income and spending | LED-18, TXN-01, TXN-02, TXN-03, TXN-04, TXN-05, TXN-11, TXN-12, TXN-15, TXN-16, TXN-17, TXN-18 |
@@ -44,7 +44,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | F4 | Subscriptions | SUB-16, SUB-17, SUB-18, SUB-19, SUB-20, SUB-23 |
 | G1 | Installments | CAT-12, INS-01, INS-02, INS-10 |
 | G2 | Installments | LED-07, INS-03, INS-04, INS-05, INS-06, INS-07, INS-08, INS-09, DBS-08, CAL-12 |
-| H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10, CAL-13 |
+| H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10, CAL-13, CAL-15 |
 | H2 | Calendar | CAL-07, NOT-09, CAL-12, CAL-14 |
 | H3 | Calendar | CAL-08, CAL-10 |
 | I1 | Borrow and lend | LED-08, SUB-09, CAL-11, LON-01, LON-02, LON-03 |

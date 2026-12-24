@@ -1,6 +1,6 @@
 # Test cases
 
-513 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+514 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
@@ -15,7 +15,7 @@
 | [Goals and limits](goals.md) | GOL | 28 |
 | [Subscriptions](subscriptions.md) | SUB | 24 |
 | [Installments](installments.md) | INS | 10 |
-| [Upcoming page](calendar.md) | CAL | 14 |
+| [Upcoming page](calendar.md) | CAL | 15 |
 | [Borrow and lend](loans.md) | LON | 13 |
 | [Notifications and reminders](notifications.md) | NOT | 41 |
 | [Reports](reports.md) | RPT | 17 |
@@ -36,7 +36,7 @@
 
 | Level | Runs with | Cases | Needs Supabase or Vercel |
 |---|---|---:|---|
-| unit | Vitest on `src/domain` and on server code with the outside service replaced | 278 | No |
+| unit | Vitest on `src/domain` and on server code with the outside service replaced | 279 | No |
 | py | pytest on `ml/` and `api/` | 7 | No |
 | db | A local PostgreSQL 16 with the project's schema | 39 | No |
 | demo | Playwright on the demo, plus the signed-in pages with a local database | 155 | No |

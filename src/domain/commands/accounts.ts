@@ -2,6 +2,7 @@ import { CARD_PAYMENT, holdsMoney, isCardPayment, mainAccount, whyNotRemovable }
 import type { Change } from '../changes'
 import { msg, refuseIf } from '../errors'
 import { accountBalances } from '../ledger'
+import { cardDues } from '../schedule'
 import type { Account, Card, Day, Ledger, Satang } from '../types'
 import { activeAccount, checkBalance, edit, find, GONE, insert, remove } from './find'
 import { read } from './read'
@@ -97,11 +98,11 @@ export function payCreditCard(ledger: Ledger, input: { id: number; owed: Satang;
   const owed = -balanceOf(ledger, card.id)
   refuseIf(holdsMoney(card) || owed <= 0, msg('Nothing to pay.'))
   const from = mainAccount(ledger.accounts)!
-  // the button said how much and from where, and that is what the user agreed to
-  refuseIf(owed !== input.owed || from.id !== input.from, GONE)
+  // the button said how much and from where, and that is what the user agreed to: all of it, or what is due first
+  refuseIf(![owed, cardDues(card, ledger, today)[0]?.amount].includes(input.owed) || from.id !== input.from, GONE)
   return [
     checkBalance(card.id, -owed),
-    insert('transactions', { happened_on: today, name: CARD_PAYMENT, kind: 'transfer', amount: owed, account_id: from.id, to_account_id: card.id }),
+    insert('transactions', { happened_on: today, name: CARD_PAYMENT, kind: 'transfer', amount: input.owed, account_id: from.id, to_account_id: card.id }),
   ]
 }
 export function undoCardPayment(ledger: Ledger, input: { id: number }): Change[] {

@@ -137,6 +137,10 @@ describe('amounts', () => {
     expect(preview(mostly).map((row) => row.kind)).toEqual(['expense', 'expense', 'expense', 'expense', 'income'])
     expect(preview(mostly, { plainKind: 'income' }).map((row) => row.kind)).toEqual(['income', 'income', 'income', 'income', 'expense'])
     expect(preview(bank).map((row) => row.kind)).toEqual(['expense', 'expense', 'income'])
+    // more money in than out, and every sign is right
+    expect(preview(rowsOf(500, 300, 200, -65, -45)).map((row) => row.kind)).toEqual(['income', 'income', 'income', 'expense', 'expense'])
+    const typed = { header: ['Date', 'Type', 'Amount'], rows: [['1/11/2026', 'Expense', -65], ['1/11/2026', 'Expense', -45], ['1/11/2026', '', 500]] as Cell[][] }
+    expect(preview([], { table: typed, fields: ['day', 'kind', 'amount'] }).map((row) => row.kind)).toEqual(['expense', 'expense', 'income'])
   })
   test('IMP-30 income below zero is money out', () => {
     const rows = preview([], { table: { header: ['Date', 'Type', 'Amount'], rows: [['1/11/2026', 'Income', -500], ['1/11/2026', 'Expense', -65]] }, fields: ['day', 'kind', 'amount'] })

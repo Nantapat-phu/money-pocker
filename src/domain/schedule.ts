@@ -1,5 +1,5 @@
 import { isCardPayment, movesOf } from './accounts'
-import { addMonths, dayIn, dayOfMonth, firstOfMonth, todayInThailand } from './dates'
+import { addDays, addMonths, dayIn, dayOfMonth, firstOfMonth, todayInThailand } from './dates'
 import { accountBalances } from './ledger'
 import { loanStates } from './loans'
 import { sum } from './money'
@@ -92,14 +92,9 @@ export function unpaidUntil(ledger: Ledger, until: Day, today: Day): Due[] {
   }
   for (const bill of ledger.bills)
     for (const [i, day] of billDaysDue(bill, ledger, until).entries()) add({ kind: 'bill', id: bill.id, day, name: bill.name, amount: bill.amount, category_id: bill.category_id, isNext: i === 0 })
-  const balances = accountBalances(ledger)
-  for (const card of ledger.accounts) {
-    const owed = -(balances.get(card.id) ?? 0)
-    if (card.kind !== 'credit_card' || !card.bill_day || owed <= 0) continue
-    const { next, last, isUnpaid } = cardBills(card, card.bill_day, ledger).around(today)
-    const day = isUnpaid ? last : next
-    if (day <= until) add({ kind: 'card', id: card.id, day, name: card.name, amount: owed, category_id: null })
-  }
+  for (const card of ledger.accounts)
+    for (const [i, { day, amount }] of cardDues(card, ledger, today).entries())
+      if (day <= until) add({ kind: 'card', id: card.id, day, name: card.name, amount, category_id: null, isNext: i === 0 })
   for (const { loan, left } of loanStates(ledger))
     if (left > 0 && loan.due_on && loan.due_on <= until)
       add({ kind: 'loan', id: loan.id, day: loan.due_on, name: loan.person, amount: left, isIncome: loan.direction === 'lent', category_id: null })
@@ -114,22 +109,39 @@ export function nextOn(day: number, today: Day): Day {
   return thisMonth >= today ? thisMonth : dayIn(addMonths(firstOfMonth(today), 1), day)
 }
 
-/** Which bill of a credit card each payment was for. One after a bill day is for that day, when nothing was paid for it yet and something was owed. */
+/** A bill is made up some days before it is due. The site only knows the due day, so what is bought in the last days before it is for the next bill. */
+const CLOSED_DAYS = 10
+/** What is not paid yet of a credit card, by the bill it is on, and the bill each payment was for. A payment goes to what was bought first. */
 function cardBills(card: Account, billDay: number, { transactions }: Pick<Ledger, 'transactions'>) {
   const moves = movesOf(transactions, card.id).sort((a, b) => (a.entry.happened_on < b.entry.happened_on ? -1 : a.entry.happened_on > b.entry.happened_on ? 1 : a.entry.id - b.entry.id))
-  const owedOn = (day: Day) => -card.opening_balance - sum(moves, (m) => (m.entry.happened_on <= day ? m.amount : 0))
+  const unpaid: { bill: Day; amount: Satang }[] = []
   const paidFor = new Map<number, Day>()
-  const around = (day: Day) => {
-    const next = nextOn(billDay, day)
-    const last = dayIn(addMonths(firstOfMonth(next), -1), billDay)
-    return { next, last, isUnpaid: ![...paidFor.values()].includes(last) && owedOn(last) > 0 }
+  let credit = Math.max(0, card.opening_balance)
+  for (const { entry, amount } of moves) {
+    const day = entry.happened_on
+    if (amount < 0) unpaid.push({ bill: nextOn(billDay, addDays(day, CLOSED_DAYS)), amount: -amount })
+    else {
+      const oldest = unpaid[0]?.bill
+      paidFor.set(entry.id, oldest && oldest < day ? oldest : nextOn(billDay, day))
+      credit += amount
+    }
+    while (credit > 0 && unpaid.length) {
+      const part = Math.min(credit, unpaid[0]!.amount)
+      credit -= part
+      unpaid[0]!.amount -= part
+      if (!unpaid[0]!.amount) unpaid.shift()
+    }
   }
-  for (const { entry } of moves) {
-    if (entry.to_account_id !== card.id) continue
-    const { next, last, isUnpaid } = around(entry.happened_on)
-    paidFor.set(entry.id, isUnpaid ? last : next)
-  }
-  return { paidFor, around }
+  return { unpaid, paidFor }
+}
+/** What has to be paid for a credit card: what is late, on the day it was due first, and the rest on the next bill day. */
+export function cardDues(card: Account, ledger: Pick<Ledger, 'accounts' | 'transactions'>, today: Day): { day: Day; amount: Satang }[] {
+  const owed = -(accountBalances(ledger).get(card.id) ?? 0)
+  if (card.kind !== 'credit_card' || !card.bill_day || owed <= 0) return []
+  const late = cardBills(card, card.bill_day, ledger).unpaid.filter(({ bill }) => bill < today)
+  const lateAmount = sum(late, (l) => l.amount)
+  const rest = owed - lateAmount
+  return [...(late.length ? [{ day: late[0]!.bill, amount: lateAmount }] : []), ...(rest > 0 ? [{ day: nextOn(card.bill_day, today), amount: rest }] : [])]
 }
 
 function paidIn(ledger: Payable & Pick<Ledger, 'subscriptions' | 'installments' | 'bills' | 'accounts'>, range: Range): Due[] {

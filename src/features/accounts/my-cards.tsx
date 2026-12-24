@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { activeAccounts } from '@/domain/accounts'
-import { nextOn } from '@/domain/schedule'
+import { cardDues, nextOn } from '@/domain/schedule'
 import type { Account, Card } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { Icon } from '@/ui/icon'
@@ -24,7 +24,7 @@ export function useCards(): OwnCard[] {
   })
   const credit = accounts.filter((a) => a.kind === 'credit_card').map((account) => ({
     id: `account-${account.id}`, name: tName(account.name), last4: account.last4!, colour: 'orange' as const, account,
-    fact: { label: t('Pay by'), value: dates.short(nextOn(account.bill_day!, today)) },
+    fact: { label: t('Pay by'), value: dates.short(cardDues(account, ledger, today)[0]?.day ?? nextOn(account.bill_day!, today)) },
   })) // prettier-ignore
   return [...linked, ...credit]
 }

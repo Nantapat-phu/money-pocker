@@ -55,7 +55,7 @@ function OneDue({ due, onPay, onEdit }: { due: Due; onPay: () => void; onEdit?: 
   const { name, detail } = useDueText()(due)
   const { kind, id, day, amount, isIncome, status } = due
   const pay = async (button: HTMLElement) => {
-    // the bill of a card is always all of it, from the main account
+    // the bill of a card is paid at once, from the main account
     if (kind !== 'card') return onPay()
     const coins = coinsFrom(button)
     if (await save('payCreditCard', { id, owed: amount!, from: mainAccount(ledger.accounts)!.id })) coins(12)

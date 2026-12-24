@@ -57,8 +57,24 @@ describe('CAL-13 a credit card bill that nobody paid', () => {
     const paid = with_(pay('2026-12-06'), buy('2026-12-10', 100))
     expect(cardIn(paid, JAN, '2026-12-10')).toEqual([['2027-01-05', 100, 'due']])
     expect(cardIn(paid, JAN, '2027-01-06')).toEqual([['2027-01-05', 100, 'overdue']])
+    // on the bill day itself, and just before it
+    expect(cardIn(with_(pay('2026-12-03'), buy('2026-12-05', 45)), JAN, '2026-12-06')).toEqual([['2027-01-05', 45, 'due']])
     expect(cardIn(with_(pay('2026-12-03'), buy('2026-12-04', 45)), { ...DEC, end: JAN.end }, '2026-12-06')).toEqual([['2026-12-05', 640, 'paid'], ['2027-01-05', 45, 'due']])
   })
+})
+test('CAL-15 a part of a credit card bill that is not paid stays late', () => {
+  const YEAR = { start: '2026-12-01', end: '2027-02-28' }
+  const cardIn = (ledger: typeof nov, today: string) => calendarIn(ledger, YEAR, today).filter((d) => d.kind === 'card').map((d) => [d.day, d.amount! / B, d.status, d.isNext ?? null])
+  const of = (kind: 'transfer' | 'expense' | 'adjustment', happened_on: string, amount: number) =>
+    entry({ id: 900 + Number(happened_on.slice(8)), kind, amount: amount * B, happened_on, account_id: kind === 'transfer' ? 1 : 4, category_id: null, ...(kind === 'transfer' && { name: 'Credit card payment', to_account_id: 4 }) })
+  const with_ = (...more: ReturnType<typeof entry>[]) => ({ ...nov, transactions: [...nov.transactions, ...more] })
+  expect(cardIn(with_(of('transfer', '2026-12-03', 100)), '2026-12-07')).toEqual([['2026-12-05', 100, 'paid', null], ['2026-12-05', 540, 'overdue', true]])
+  // what was bought later is not late, and a bill of two months ago keeps its day
+  const more = with_(of('expense', '2026-12-10', 1000))
+  expect(cardIn(more, '2026-12-11')).toEqual([['2026-12-05', 640, 'overdue', true], ['2027-01-05', 1000, 'due', false]])
+  expect(cardIn(more, '2027-01-06')).toEqual([['2026-12-05', 1640, 'overdue', true]])
+  // set to 0 by hand
+  expect(cardIn(with_(of('adjustment', '2026-12-06', 640), of('expense', '2026-12-10', 100)), '2026-12-11')).toEqual([['2027-01-05', 100, 'due', true]])
 })
 test('CAL-10 paydays on the 30th and 31st show once in a 30-day month', () => {
   const ledger = { ...nov, paydays: [{ day: 30 }, { day: 31 }] }
