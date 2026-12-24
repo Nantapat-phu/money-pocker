@@ -94,6 +94,11 @@ test('AUT-23 the button in the demo opens Google at once', async ({ page }) => {
   expect(new URL((await google).url()).searchParams.get('redirect_uri')).toMatch(/\/auth\/google$/)
   await expect(page).toHaveURL(/\/overview$/)
   await expect(page.getByText('You are in the demo.')).toBeHidden()
+  // somebody who is signed in already goes straight to their own pages
+  await openDemo(page)
+  await page.route('**/google?*', (route) => route.abort())
+  await page.getByRole('button', { name: 'Sign in with Google' }).click()
+  await expect(page).toHaveURL(/\d\/overview$/)
 })
 test('AUT-24 the terms are open to everyone and one press away', async ({ page }) => {
   await page.goto('/')
