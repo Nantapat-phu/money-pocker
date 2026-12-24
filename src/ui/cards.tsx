@@ -16,6 +16,8 @@ export function Cards({ className, children }: { className?: string; children: R
           watch.unobserve(target)
         } else
           for (const animation of animations) {
+            // stopped for good, for example on paper
+            if (animation.playState === 'idle') continue
             animation.pause()
             // a card shows at once, the parts of a chart still follow each other
             animation.currentTime = target.parentElement === box.current ? Number(animation.effect!.getTiming().delay) : 0

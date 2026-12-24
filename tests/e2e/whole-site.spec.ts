@@ -82,6 +82,16 @@ test('WEB-17 Cancel goes back to where the visitor came from', async ({ page, co
   await expect(page).toHaveURL(/\/demo\/accounts/)
   await expect(page.locator('.account-panel h2')).toHaveText('Wallet')
 
+  // the + of a phone is there on the form too. The same page twice in a row counts as one step
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/demo/accounts')
+  await page.getByRole('link', { name: 'Transfer money' }).click()
+  await expect(page).toHaveURL(/kind=transfer/)
+  await page.locator('.tab-add').click()
+  await expect(page).not.toHaveURL(/kind=transfer/)
+  await page.getByRole('link', { name: 'Cancel' }).click()
+  await expect(page).toHaveURL(/\/demo\/accounts/)
+
   const direct = await context.newPage()
   await openDemo(direct, 'add')
   await direct.getByRole('link', { name: 'Cancel' }).click()
@@ -108,6 +118,7 @@ test('WEB-18 coins come out of what was pressed', async ({ page }) => {
       expect(part).toBeGreaterThan(0)
       expect(part).toBeLessThan(1)
     }
+    expect(await page.locator('.coin:popover-open').count()).toBeGreaterThan(0)
     await expect(page.locator('.coin')).toHaveCount(0)
   }
   await openDemo(page)
@@ -117,4 +128,9 @@ test('WEB-18 coins come out of what was pressed', async ({ page }) => {
   await openDemo(page, 'upcoming')
   await page.getByRole('button', { name: /Credit card/ }).first().click()
   await throwFrom(page.getByRole('button', { name: 'Mark as paid: Credit card' }))
+})
+test('WEB-19 printing shows the cards that were never scrolled to', async ({ page }) => {
+  await openDemo(page)
+  await page.emulateMedia({ media: 'print' })
+  for (const card of await page.locator('.cards > *').all()) await expect(card).toHaveCSS('opacity', '1')
 })

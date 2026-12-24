@@ -1,6 +1,6 @@
 'use client'
 
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { activeAccounts, haveAndOwe, mainAccount } from '@/domain/accounts'
 import { baht } from '@/i18n/format'
@@ -19,7 +19,11 @@ export function AccountsPage() {
   const { ledger } = useSite()
   // in the address, so the same account is open after going back from a transfer
   const chosen = Number(useSearchParams().get('account'))
-  const setChosen = (id: number) => window.history.replaceState(null, '', `?account=${id}`)
+  const page = usePathname()
+  const setChosen = (id: number) => {
+    // a slow save can end when the visitor is already on another page
+    if (window.location.pathname === page) window.history.replaceState(null, '', `?account=${id}`)
+  }
   const [isAddingCard, setAddingCard] = useState(false)
   const accounts = activeAccounts(ledger.accounts)
   // the chosen one can be gone, removed here or on another device

@@ -18,3 +18,8 @@
   @keyframes grow-bar { from { transform: scaleX(0); } }
   @keyframes fade-in { from { opacity: 0; } }
 }
+
+/* paper shows everything, also the cards that were not scrolled to yet */
+@media print {
+  * { animation: none !important; }
+}

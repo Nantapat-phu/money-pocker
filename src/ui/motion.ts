@@ -21,8 +21,10 @@ export function hop(element: HTMLElement, height: number) {
 function throwCoins(x: number, y: number, count: number, floor = innerHeight) {
   if (isCalm()) return
   for (let i = 0; i < count; i++) {
-    const coin = Object.assign(document.createElement('div'), { className: 'coin', textContent: '฿', ariaHidden: 'true' })
+    const coin = Object.assign(document.createElement('div'), { className: 'coin', textContent: '฿', ariaHidden: 'true', popover: 'manual' })
     document.body.append(coin)
+    // above an open window too
+    coin.showPopover?.()
     const angle = -Math.PI / 2 + (i / (count - 1 || 1) - 0.5) * 2.2
     const reach = 120 + ((i * 37) % 90)
     const side = Math.max(24 - x, Math.min(innerWidth - 24 - x, Math.cos(angle) * reach * 1.3)) / 1.3

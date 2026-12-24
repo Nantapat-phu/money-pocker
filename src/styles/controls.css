@@ -49,7 +49,7 @@
 
 @layer components {
   .icon { flex: none; width: 1.125rem; height: 1.125rem; }
-  .coin { position: fixed; z-index: 60; left: 0; top: 0; width: 2rem; height: 2rem; margin: -1rem; border: 3px solid #eda32a; border-radius: 50%; background: #ffc94d; color: #7a4a00; font: 700 1.0625rem/1.625rem var(--font-sans); text-align: center; pointer-events: none; }
+  .coin { position: fixed; inset: 0 auto auto 0; width: 2rem; height: 2rem; margin: -1rem; padding: 0; overflow: visible; border: 3px solid #eda32a; border-radius: 50%; background: #ffc94d; color: #7a4a00; font: 700 1.0625rem/1.625rem var(--font-sans); text-align: center; pointer-events: none; }
 }
 
 @layer components {
