@@ -70,15 +70,15 @@ function DeleteAccount() {
       <p className="sub">{t('Removes your profile, accounts and every entry. This cannot be undone, so download a copy first.')}</p>
       <div className="card-end">
         {isReady('import') && <Link className="button" href={`${base}/import#export`}>{t('Download a copy')}</Link>}
-        <button type="button" className="button warns" aria-expanded={isAsking} onClick={() => ask(!isAsking)}>{t('Delete account')}</button>
+        <button type="button" className="button warns" aria-expanded={isAsking} disabled={isDeleting} onClick={() => ask(!isAsking)}>{t('Delete account')}</button>
       </div>
       {isAsking && (
         <div className="form delete-form" role="group" aria-label={t('Delete everything for good?')}>
           <p>{t('Delete everything for good?')}</p>
           <FormError>{message}</FormError>
           <div className="form-end">
-            <button type="button" className="button" onClick={() => ask(false)} autoFocus>{t('Keep my account')}</button>
-            <button type="button" className="button is-danger" disabled={isDeleting} onClick={remove}>{t('Yes, delete')}</button>
+            <button type="button" className="button" disabled={isDeleting} onClick={() => ask(false)} autoFocus>{t('Keep my account')}</button>
+            <button type="button" className="button is-danger" disabled={isDeleting} onClick={remove}>{isDeleting ? t('Deleting…') : t('Yes, delete')}</button>
           </div>
         </div>
       )}

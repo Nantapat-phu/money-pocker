@@ -73,9 +73,13 @@ test('SET-12 several paydays can be set', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add day' })).toBeDisabled()
   await day.fill('32')
   await expect(page.getByText('Choose a day from 1 to 31.')).toBeVisible()
+  await page.getByRole('button', { name: 'Save profile' }).click()
+  await expect(day).toBeFocused()
+  // a day that was typed but not added counts as well
+  await day.fill('25')
   await save(page)
   await page.reload()
-  await expect(page.locator('.payday')).toHaveText(['Day 15', 'Day 20'])
+  await expect(page.locator('.payday')).toHaveText(['Day 15', 'Day 20', 'Day 25'])
 })
 test('AUT-18 deleting the account needs a clear confirmation', async ({ page }) => {
   await openDemo(page, 'profile')
@@ -86,6 +90,20 @@ test('AUT-18 deleting the account needs a clear confirmation', async ({ page }) 
   await page.getByRole('button', { name: 'Delete account' }).click()
   await page.getByRole('button', { name: 'Yes, delete' }).click()
   await expect(page.getByText('This is a sample account, so nothing was deleted.')).toBeVisible()
+})
+test('what was typed stays when it could not be saved', async ({ page, context }) => {
+  await signIn(page)
+  await page.goto('/profile')
+  const name = page.getByLabel('Name shown in the app')
+  await name.fill('Pim')
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Save profile' }).click()
+  await expect(page.getByText('Not saved. Check your connection and try again.')).toBeVisible()
+  await expect(name).toHaveValue('Pim')
+  await context.setOffline(false)
+  await save(page)
+  await page.reload()
+  await expect(name).toHaveValue('Pim')
 })
 test('SET-06 AUT-17 a photo is kept for its owner, and goes with the account', async ({ page, browser }) => {
   await signIn(page)
@@ -108,9 +126,17 @@ test('SET-06 AUT-17 a photo is kept for its owner, and goes with the account', a
   // the old one is not kept
   expect((await page.request.get(`${address}&again`)).status()).toBe(404)
 
+  const phone = await (await browser.newContext({ storageState: await page.context().storageState() })).newPage()
+  await phone.goto('/overview')
+  await expect(phone).toHaveURL('/overview')
+
   await page.getByRole('button', { name: 'Delete account' }).click()
   await page.getByRole('button', { name: 'Yes, delete' }).click()
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
   await page.goto('/profile')
   await expect(page).toHaveURL('/?next=%2Fprofile')
+  // another device that was still signed in
+  await phone.goto('/accounts')
+  await expect(phone.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+  await phone.context().close()
 })

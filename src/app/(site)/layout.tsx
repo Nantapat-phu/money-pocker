@@ -14,6 +14,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const user = await currentUser()
   if (!user) redirect('/')
   const ledger = await loadLedger()
+  if (!ledger) redirect('/auth/gone')
   const { language, ui_size } = ledger.profile
   return (
     <RootDocument language={language} size={ui_size}>

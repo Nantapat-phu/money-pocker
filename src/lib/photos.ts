@@ -1,7 +1,7 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { userClient } from './supabase/server'
-import { saveChanges, type User } from './user-ledger'
+import { loadLedger, saveChanges, type User } from './user-ledger'
 
 const BUCKET = 'avatars'
 const JPG = /^data:image\/jpeg;base64,([\w+/]+=*)$/
@@ -18,19 +18,19 @@ export async function replacePhoto(user: User, photo: string | null): Promise<st
     const { error } = await files.upload(path, bytes, { contentType: 'image/jpeg' })
     if (error) throw error
   }
+  const old = (await loadLedger())?.profile.photo_path
   await saveChanges([{ op: 'update', table: 'profiles', match: {}, set: { photo_path: path }, count: 1 }])
-  await removePhotos(files, user, path)
+  // the change is saved by now, and a file that stays behind goes with the account
+  if (old) await files.remove([old])
   return path
 }
 
-type Files = ReturnType<SupabaseClient['storage']['from']>
-/** Removes every file of a user, except the one to keep. */
-export async function removePhotos(files: Files, user: User, keep: string | null = null) {
+export async function removeAllPhotos(admin: SupabaseClient, user: User) {
+  const files = admin.storage.from(BUCKET)
   const { data, error } = await files.list(user.id)
   if (error) throw error
-  const old = data.map((file) => `${user.id}/${file.name}`).filter((path) => path !== keep)
-  if (!old.length) return
-  const removed = await files.remove(old)
+  if (!data.length) return
+  const removed = await files.remove(data.map((file) => `${user.id}/${file.name}`))
   if (removed.error) throw removed.error
 }
 

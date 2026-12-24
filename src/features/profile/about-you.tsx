@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { msg } from '@/domain/errors'
 import { outlook } from '@/domain/forecast'
 import { baht, bahtTyped, parseAmount } from '@/domain/money'
@@ -26,26 +26,32 @@ export function AboutYou() {
   const { t } = useI18n()
   const { ledger, today } = useSite()
   const { profile, paydays } = ledger
-  const { form, change, submit, isSaving, isSaved, wrong, problem } = useDraft({
+  const { form, changed, setChanged, change, submit, isSaving, isSaved, wrong, problem } = useDraft({
     name: profile.display_name,
     occupation: profile.occupation as string,
     goal: bahtTyped(profile.saving_goal),
     paydays: paydays.map((p) => p.day),
   })
   const [day, setDay] = useState('')
+  const dayBox = useRef<HTMLInputElement>(null)
   const days = [...form.paydays].sort((a, b) => a - b)
   const newDay = Number(day)
   const isDay = Number.isInteger(newDay) && newDay >= 1 && newDay <= 31
   const isThere = days.includes(newDay)
+  const withNewDay = isDay && !isThere ? { ...changed, paydays: [...days, newDay] } : changed
   const addDay = () => {
     if (!isDay || isThere) return
-    change({ paydays: [...days, newDay] })
+    setChanged(withNewDay)
     setDay('')
   }
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const button = event.currentTarget.querySelector('.is-primary')!
-    if (await submit('saveProfile')) throwCoinsFrom(button, 12)
+    // what is wrong with a day stands under it
+    if (day && !isDay) return dayBox.current?.focus()
+    if (!(await submit('saveProfile', { input: withNewDay }))) return
+    setDay('')
+    throwCoinsFrom(button, 12)
   }
   const goal = amountIn(form.goal)
   const saving = Math.round(outlook(ledger, today).saving)
@@ -69,6 +75,7 @@ export function AboutYou() {
           </span>
         ))}
         <input
+          ref={dayBox}
           className="field-box"
           aria-label={t('Day of the month')}
           placeholder={t('Day 1 to 31')}

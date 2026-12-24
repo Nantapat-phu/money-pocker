@@ -546,6 +546,7 @@ export const th: Record<string, string> = {
   "Download a copy": "ดาวน์โหลดสำเนา",
   "Delete everything for good?": "ลบทุกอย่างถาวรใช่ไหม",
   "Keep my account": "เก็บบัญชีไว้",
+  "Deleting…": "กำลังลบ",
   "Yes, delete": "ลบเลย",
   "What you spent and what is left, every day.": "ใช้ไปเท่าไรและเหลือเท่าไร ทุกวัน",
   "What you spent and what is left, at the end of each week.": "ใช้ไปเท่าไรและเหลือเท่าไร ทุกสิ้นสัปดาห์",

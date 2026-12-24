@@ -20,9 +20,10 @@ export function useDraft<T extends object>(saved: T) {
     setChanged,
     change: (part: Partial<T>) => setChanged({ ...changed, ...part }),
     isSaved: hasSaved && Object.keys(changed).length === 0,
-    async submit<N extends CommandName>(name: N, input = changed as CommandInput<N>): Promise<Ledger | null> {
+    /** `goBack` shows what is saved again when it fails, for a form of switches. What somebody typed stays. */
+    async submit<N extends CommandName>(name: N, { input = changed as CommandInput<N>, goBack = false } = {}): Promise<Ledger | null> {
       setSaved(false)
-      const ledger = await save(name, input, () => setChanged({}))
+      const ledger = await save(name, input, goBack ? () => setChanged({}) : undefined)
       if (!ledger) return null
       // unless something was changed while it was being saved
       setChanged((now) => (now === changed ? {} : now))

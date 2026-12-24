@@ -16,7 +16,9 @@ export async function runCommand(name: string, input: object): Promise<Outcome> 
   if (!(await currentUser())) unauthorized()
   try {
     if (!isCommand(name)) throw new RuleError(msg('Something went wrong. Please try again.'))
-    const changes = plan(name, await loadLedger(), Object(input), serverToday())
+    const ledger = await loadLedger()
+    if (!ledger) unauthorized()
+    const changes = plan(name, ledger, Object(input), serverToday())
     return { ok: true, changes, rows: changes.length ? await saveChanges(changes) : [] }
   } catch (error) {
     if (error instanceof RuleError) return { ok: false, refusal: { message: error.message, params: error.params, field: error.field } }
@@ -26,5 +28,5 @@ export async function runCommand(name: string, input: object): Promise<Outcome> 
 
 export async function reloadLedger(): Promise<Ledger> {
   if (!(await currentUser())) unauthorized()
-  return loadLedger()
+  return (await loadLedger()) ?? unauthorized()
 }

@@ -15,10 +15,11 @@ export async function currentUser(): Promise<User | null> {
   return data?.claims ? { id: data.claims.sub, email: String(data.claims.email ?? '') } : null
 }
 
-export async function loadLedger(): Promise<Ledger> {
+/** Everything of the signed-in user, or null when the account was deleted on another device. */
+export async function loadLedger(): Promise<Ledger | null> {
   const { data, error } = await (await userClient()).rpc('load_ledger')
   if (error) throw new Error(`load_ledger: ${error.message}`)
-  return ledgerToSatang(data as Ledger)
+  return data.profile ? ledgerToSatang(data as Ledger) : null
 }
 
 const REFUSALS: Record<string, string> = {

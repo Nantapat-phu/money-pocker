@@ -51,7 +51,7 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
   )
 
   return (
-    <form className="card is-roomy email-alerts" style={{ '--span': 7 }} onSubmit={(e) => { e.preventDefault(); void submit('saveEmailAlerts') }} noValidate>
+    <form className="card is-roomy email-alerts" style={{ '--span': 7 }} onSubmit={(e) => { e.preventDefault(); void submit('saveEmailAlerts', { goBack: true }) }} noValidate>
       <h2>{t('Email alerts')}</h2>
       <p className="sub">{t('Sent to {email}, the Google address you sign in with.', { email: user.email })}</p>
       <div className="row alert-language">
