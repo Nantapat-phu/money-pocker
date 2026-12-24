@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, type PointerEvent } from 'react'
 import { dayOfMonth, daysBetween } from '@/domain/dates'
 import { balanceLine } from '@/domain/forecast'
 import { belowZero } from '@/domain/ledger'
@@ -41,6 +41,13 @@ export function BalanceCard({ now, period }: ShownMonth) {
   const zero = y(0)
   const below = belowZero(days).map((d) => d.day)
 
+  /** A finger that slides over the line stays on the button it started on, so the day comes from the place. */
+  const pickUnder = (event: PointerEvent<HTMLElement>) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect()
+    const i = Math.floor(((event.clientX - left) / width) * all.length)
+    setPicked(all[Math.min(all.length - 1, Math.max(0, i))]!.day)
+  }
+
   return (
     <section className="card is-roomy balance-card" style={{ '--span': 7 }}>
       <HowTitle title={t('Balance')}>
@@ -62,7 +69,7 @@ export function BalanceCard({ now, period }: ShownMonth) {
           {estimate.length > 0 && <path className="is-estimate" d={smoothPath(points.slice(days.length - 1))} strokeDasharray="2 8" />}
         </svg>
         <span className={cx('balance-pin', balance < 0 ? 'is-below' : isEstimate && 'is-estimate')} aria-hidden style={{ '--at': x(at) / WIDTH, '--top': `${(y(balance) / HEIGHT) * 100}%` }} />
-        <div role="group" aria-label={t('Balance on each day')} onKeyDown={(e) => moveInGrid(e, 7)} onPointerLeave={(e) => e.pointerType === 'mouse' && setPicked(null)}>
+        <div role="group" aria-label={t('Balance on each day')} onKeyDown={(e) => moveInGrid(e, 7)} onPointerMove={pickUnder} onPointerLeave={(e) => e.pointerType === 'mouse' && setPicked(null)}>
           {all.map((d, i) => (
             <button
               key={d.day}
@@ -70,7 +77,6 @@ export function BalanceCard({ now, period }: ShownMonth) {
               tabIndex={i === at ? 0 : -1}
               aria-label={`${dates.long(d.day)}, ${i < days.length ? baht(d.balance) : t('{amount} estimated', { amount: baht(d.balance) })}`}
               aria-pressed={i === at}
-              onPointerEnter={() => setPicked(d.day)}
               onFocus={() => setPicked(d.day)}
               onClick={() => setPicked(d.day)}
             />

@@ -16,3 +16,4 @@
 | CAL-09 | B6, H1 | unit | A credit card bill is on its bill day with what is owed | Bill day 5, card at -640. Then a card at 0 | 5 Dec for 640. No event when nothing is owed |
 | CAL-10 | N5, H3 | unit | Paydays on the 30th and 31st show once in a 30-day month | Paydays 30 and 31, November then December | One payday on 30 Nov. Two in December |
 | CAL-11 | I1, H1 | unit | A loan is on the calendar only if it has a date | Mint's 300 is due 24 Nov, Ploy's 300 on 30 Nov, Mint's 219 has no date | 24 Nov and 30 Nov are shown. The 219 is only in Borrow and lend |
+| CAL-12 | G2, H2 | demo | A plan can be changed from the day it is due on | Choose 25 November and press Edit on Cloud storage, then save 45. Choose 5 December and open Edit on Laptop, then remove it | The same form as in the card of the plan opens in a window. The day, the card and the total show 45. Laptop leaves the calendar and its payments stay in Transactions |

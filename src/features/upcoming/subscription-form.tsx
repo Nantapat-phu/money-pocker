@@ -8,6 +8,7 @@ import { splitPrice } from '@/domain/shares'
 import type { Day, Subscription } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { cx } from '@/ui/cx'
 import { Field, FormError } from '@/ui/field'
 import { useTyped } from '@/ui/row-opener'
 import { useSite } from '../site/site-provider'
@@ -19,7 +20,7 @@ import { firstCategory, usePaidFrom } from './use-plan-form'
 /** Names with commas between them. */
 const peopleIn = (typed: string) => typed.split(',').map((name) => name.trim()).filter(Boolean)
 
-export function SubscriptionForm({ plan, onDone }: { plan?: Subscription; onDone: () => void }) {
+export function SubscriptionForm({ plan, onDone, isInWindow }: { plan?: Subscription; onDone: () => void; /** The window has the title and the edges. */ isInWindow?: boolean }) {
   const { t } = useI18n()
   const { ledger } = useSite()
   const { save, isSaving, wrong, problem } = useSave()
@@ -43,8 +44,8 @@ export function SubscriptionForm({ plan, onDone }: { plan?: Subscription; onDone
     if (opened ? await save('editSubscription', { ...input, opened, openedMembers }) : await save('addSubscription', input)) onDone()
   }
   return (
-    <form className="form" {...typed} onSubmit={submit} noValidate>
-      <h3>{opened ? t('Edit {name}', { name: opened.name }) : t('New subscription')}</h3>
+    <form className={cx(!isInWindow && 'form')} {...typed} onSubmit={submit} noValidate>
+      {!isInWindow && <h3>{opened ? t('Edit {name}', { name: opened.name }) : t('New subscription')}</h3>}
       <div className="form-grid">
         <Field label={t('Name')} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Music plan')} maxLength={PLAN_NAME_LENGTH} error={wrong('name')} autoFocus />
         <Field label={t('Price a month, baht')} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" maxLength={20} error={wrong('price')} />
@@ -63,7 +64,7 @@ export function SubscriptionForm({ plan, onDone }: { plan?: Subscription; onDone
       )}
       <ShareNow price={price} members={members} />
       <FormError>{problem('name', 'price', 'nextDueOn', 'accountId', 'categoryId', 'members', 'person')}</FormError>
-      <FormEnd remove={opened && { label: t('Remove subscription'), onClick: () => setRemoving(true) }} onCancel={onDone} isSaving={isSaving}>{t('Save subscription')}</FormEnd>
+      <FormEnd remove={opened && { label: isInWindow ? t('Remove') : t('Remove subscription'), onClick: () => setRemoving(true) }} onCancel={onDone} isSaving={isSaving}>{isInWindow ? t('Save changes') : t('Save subscription')}</FormEnd>
       {opened && isRemoving && <RemovePlan command="removeSubscription" plan={opened} onClose={() => setRemoving(false)} onRemoved={onDone} />}
     </form>
   )

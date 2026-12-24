@@ -187,16 +187,39 @@ test('WEB-24 every number that is worked out says how, and it fits on a phone', 
   expect(found).toEqual({ overview: 8, goals: 4, upcoming: 3, loans: 2, accounts: 1, add: 1 })
 })
 test('WEB-25 Pocker stays with the thought, and a tick box with its first line', async ({ page }) => {
-  for (const width of [1920, 1280, 820, 390]) {
+  for (const width of [1920, 1280, 820, 390, 360]) {
     await page.setViewportSize({ width, height: 900 })
     await openDemo(page)
     const [card, pocker, cloud] = await Promise.all(['.greeting', '.pocker img', '.pocker-cloud'].map(async (part) => (await page.locator(part).boundingBox())!))
     expect(cloud!.x - (pocker!.x + pocker!.width), `at ${width}`).toBeLessThan(cloud!.width / 3)
+    expect(cloud!.x, `at ${width}`).toBeGreaterThanOrEqual(pocker!.x + pocker!.width)
     expect(cloud!.x + cloud!.width, `at ${width}`).toBeLessThanOrEqual(card!.x + card!.width)
   }
   await openDemo(page, 'settings')
   for (const line of await page.locator('.email-alerts .lines > li').all()) {
     const [tick, title] = [(await line.locator('.check').boundingBox())!, (await line.locator('label b').boundingBox())!]
-    expect(Math.abs(tick.y + tick.height / 2 - (title.y + title.height / 2))).toBeLessThan(2)
+    // the letters start a little below the top of their line
+    expect(tick.y - title.y).toBeGreaterThan(2)
+    expect(tick.y - title.y).toBeLessThan(title.height / 3)
   }
+})
+
+test('WEB-26 a chosen button keeps the color of its words under the mouse', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const color = async (button: Element) => {
+    await Promise.all(button.getAnimations().map((change) => change.finished))
+    return getComputedStyle(button).color
+  }
+  let found = 0
+  for (const section of SECTIONS) {
+    await openDemo(page, section)
+    for (const button of await page.locator('.segmented button[aria-pressed="true"]:enabled:visible').all()) {
+      await page.mouse.move(0, 0)
+      const before = await button.evaluate(color)
+      await button.hover()
+      expect(await button.evaluate(color), `${section}, ${await button.innerText()}`).toBe(before)
+      found += 1
+    }
+  }
+  expect(found).toBeGreaterThan(8)
 })

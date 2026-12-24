@@ -141,6 +141,26 @@ test('OVW-29 the balance is solid until today and dashed after it', async ({ pag
   await expect(card).toContainText('30 November, estimated')
   await expect(card.locator('path.is-estimate')).toHaveCount(1)
 })
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+  test('OVW-38 a finger that slides over the balance chooses the day', async ({ page }) => {
+    await openDemo(page)
+    const card = page.locator('.balance-card')
+    const place = async (name: RegExp) => {
+      const { x, y, width, height } = (await card.getByRole('button', { name }).boundingBox())!
+      return [{ x: x + width / 2, y: y + height / 2 }]
+    }
+    await card.getByRole('group').scrollIntoViewIfNeeded()
+    const finger = await page.context().newCDPSession(page)
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: await place(/^5 November/) })
+    for (const day of [8, 11, 15]) {
+      await finger.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: await place(new RegExp(`^${day} November`)) })
+      await expect(card).toContainText(`${day} November`)
+    }
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(card.getByRole('button', { name: /^15 November/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
 test('OVW-35 Pocker says something else when it is pressed', async ({ page }) => {
   await openDemo(page)
   const pocker = page.getByRole('button', { name: 'Hear something else' })

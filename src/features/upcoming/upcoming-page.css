@@ -1,6 +1,6 @@
 .upcoming-page .form { margin: 0.875rem 0; }
 .upcoming-page .form h3 { margin-bottom: 0.75rem; }
-.upcoming-page .form .is-below { margin-top: 0.875rem; }
+.upcoming-page form .is-below { margin-top: 0.875rem; }
 .upcoming-page .form-end > .warns { margin-right: auto; }
 .upcoming-page .lines small { display: block; font-size: var(--text-note); }
 .upcoming-page .lines b { font-weight: 600; }

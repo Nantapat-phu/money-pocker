@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { mainAccount } from '@/domain/accounts'
 import { lastRound } from '@/domain/rounds'
 import type { Due } from '@/domain/schedule'
-import type { Bill, Day, Satang } from '@/domain/types'
+import type { Day, Satang } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { FormError } from '@/ui/field'
@@ -13,8 +13,8 @@ import { coinsFrom } from '@/ui/motion'
 import { RollingNumber } from '@/ui/rolling-number'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
-import { BillDialog } from './bill-dialog'
 import { PayDialog } from './pay-dialog'
+import { planOf, PlanDialog, type PlanDue } from './plan-dialog'
 import { useDueText } from './use-due-text'
 
 type Props = { day: Day; dues: Due[]; until: Day; toPay: Satang }
@@ -24,16 +24,17 @@ export function DayDues({ day, dues, until, toPay }: Props) {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
   const [paying, setPaying] = useState<Due | null>(null)
-  const [bill, setBill] = useState<Bill | null>(null)
+  const [editing, setEditing] = useState<PlanDue | null>(null)
   const total = t('Still to pay by {date}', { date: dates.short(until) })
   return (
     <>
     <section className="card is-dark day-dues">
       <h2 className="sub" aria-live="polite">{day === today ? t('Today, {date}', { date: dates.long(day) }) : dates.long(day)}</h2>
       <div>
-        {dues.map((due) => (
-          <OneDue key={`${due.kind} ${due.id} ${due.status} ${due.entry_id}`} due={due} onPay={() => setPaying(due)} onEdit={due.kind === 'bill' ? () => setBill(ledger.bills.find((b) => b.id === due.id)!) : undefined} />
-        ))}
+        {dues.map((due) => {
+          const plan = planOf(due, ledger)
+          return <OneDue key={`${due.kind} ${due.id} ${due.status} ${due.entry_id}`} due={due} onPay={() => setPaying(due)} onEdit={plan && (() => setEditing(plan))} />
+        })}
         {!dues.length && <p className="lead">{t('Nothing due. Choose a marked day to see what it is for.')}</p>}
       </div>
       <div className="row card-total">
@@ -42,7 +43,7 @@ export function DayDues({ day, dues, until, toPay }: Props) {
       </div>
     </section>
       {paying && <PayDialog due={paying} onClose={() => setPaying(null)} />}
-      {bill && <BillDialog bill={bill} onClose={() => setBill(null)} />}
+      {editing && <PlanDialog due={editing} onClose={() => setEditing(null)} />}
     </>
   )
 }

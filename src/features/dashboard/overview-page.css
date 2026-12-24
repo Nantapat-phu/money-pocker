@@ -16,8 +16,8 @@
 .greeting ul a:hover i { transform: translateX(5px); }
 .greeting ul i { display: flex; flex: none; align-items: center; justify-content: center; width: 1.875rem; height: 1.875rem; border-radius: 0.625rem; background: var(--color-orange-pale); color: var(--color-orange-dark); }
 .greeting-picture { container-type: inline-size; position: relative; flex: 1; min-width: 0; }
-/* Pocker and the thought stay side by side, in the middle of whatever room there is */
-.greeting-picture > * { --tall: min(26.25rem, 64cqw); --cloud: min(16.5625rem, 40cqw); --apart: calc(var(--tall) * 0.85 + var(--cloud) * 0.18); --free: max(0px, (100cqw - var(--apart) - var(--cloud)) / 2); }
+/* Pocker and the thought stay side by side, in the middle of whatever room there is. Pocker is as tall as the thought leaves room for. */
+.greeting-picture > * { --most: 26.25rem; --cloud: min(16.5625rem, 40cqw); --tall: min(var(--most), (100cqw - var(--cloud) * 1.18) / 0.86); --apart: calc(var(--tall) * 0.85 + var(--cloud) * 0.18); --free: max(0px, (100cqw - var(--apart) - var(--cloud)) / 2); }
 .pocker { position: absolute; z-index: 1; left: var(--free); bottom: -0.75rem; height: var(--tall); border-radius: 1.875rem; }
 .pocker img { width: auto; height: 100%; max-width: none; transform-origin: 50% 100%; }
 .pocker-cloud { position: absolute; right: var(--free); top: -4.75rem; display: grid; width: var(--cloud); aspect-ratio: 1.738; }
@@ -51,7 +51,8 @@
 .balance-line .is-real { stroke: var(--color-ink); }
 .balance-line .is-real.is-below { stroke: var(--color-orange-deep); }
 .balance-line .is-estimate { stroke: #6f6f68; }
-.balance-line [role='group'] { position: absolute; inset: 0; display: flex; }
+/* sideways moves the day, up and down still scrolls the page */
+.balance-line [role='group'] { position: absolute; inset: 0; display: flex; touch-action: pan-y; }
 .balance-line button { flex: 1 1 0; min-width: 0; }
 .balance-pin { position: absolute; top: 0; bottom: 6%; left: 0; width: 1px; background: var(--color-field); transform: translateX(calc(var(--at) * 100cqw)); transition: transform 0.12s var(--ease-out); --tone: var(--color-ink); }
 .balance-pin.is-below { --tone: var(--color-orange-deep); }
@@ -160,10 +161,10 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
   .greeting > div:first-child { width: auto; }
   .greeting h2 { max-width: none; font-size: 1.625rem; }
   .greeting ul { grid-template-columns: 1fr 1fr; gap: 0 0.625rem; margin-top: 0.875rem; }
-  .greeting-picture { flex: none; height: 14.125rem; margin-top: 1.75rem; }
-  .greeting-picture > * { --tall: min(13.25rem, 64cqw); --cloud: 50cqw; }
+  .greeting-picture { flex: none; height: 13rem; margin-top: 1.75rem; }
+  .greeting-picture > * { --most: 12rem; --cloud: min(13.25rem, 47cqw); }
   .pocker { bottom: 0.875rem; }
-  .pocker-cloud { top: 0; }
+  .pocker-cloud { top: auto; bottom: calc(0.875rem + var(--tall) * 1.1 - var(--cloud) / 1.738); }
   .spent-card { display: flex; gap: 0; align-items: stretch; }
   .spent-card > div { margin: 0; }
   .spent-card dl { margin-top: 1rem; padding: 0.875rem 0 0; border-top: 1px solid var(--color-line); border-left: 0; }

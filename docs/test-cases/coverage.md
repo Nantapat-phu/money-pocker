@@ -43,9 +43,9 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | F3 | Subscriptions | SUB-14, SUB-15, SUB-21 |
 | F4 | Subscriptions | SUB-16, SUB-17, SUB-18, SUB-19, SUB-20, SUB-23 |
 | G1 | Installments | CAT-12, INS-01, INS-02, INS-10 |
-| G2 | Installments | LED-07, INS-03, INS-04, INS-05, INS-06, INS-07, INS-08, INS-09, DBS-08 |
+| G2 | Installments | LED-07, INS-03, INS-04, INS-05, INS-06, INS-07, INS-08, INS-09, DBS-08, CAL-12 |
 | H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10 |
-| H2 | Calendar | CAL-07, NOT-09 |
+| H2 | Calendar | CAL-07, NOT-09, CAL-12 |
 | H3 | Calendar | CAL-08, CAL-10 |
 | I1 | Borrow and lend | LED-08, SUB-09, CAL-11, LON-01, LON-02, LON-03 |
 | I2 | Borrow and lend | LED-09, SUB-20, LON-04, LON-05, LON-06, LON-07, LON-08, LON-11, LON-12, LON-13, DBS-06, DBS-08 |
@@ -60,7 +60,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J8 | Forecast, alerts and smart help | GES-16 |
 | J9 | Forecast, alerts and smart help | GES-17, GES-18, GES-19, GES-20, GES-21, GES-22, GES-23, GES-24, GES-25, GES-26 |
 | K1 | Whole site | WEB-01 |
-| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25 |
+| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26 |
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08 |
@@ -87,6 +87,6 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | P4 | Import data | IMP-25 |
 | P5 | Import data | IMP-26 |
 | Q1 | Feedback | FBK-01, FBK-02, FBK-06, FBK-07, DBS-04 |
-| Q2 | Feedback | FBK-03, FBK-04 |
+| Q2 | Feedback | FBK-03, FBK-04, FBK-09 |
 | Q3 | Feedback | FBK-05, FBK-08 |
 | Rules | Counting rules | LED-01, LED-02, LED-03, LED-04, LED-05, LED-06, LED-07, LED-08, LED-09, LED-10, LED-11 |

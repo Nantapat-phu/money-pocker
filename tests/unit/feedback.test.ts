@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { feedbackRow, type Feedback } from '@/features/feedback/feedback'
+import { feedbackNote, feedbackRow, type Feedback } from '@/features/feedback/feedback'
 
 const sent = (changes: object = {}) => feedbackRow({ kind: 'idea', message: 'A dark theme', section: 'transactions', screen: '1440x900', ...changes }, 'Firefox')
 const refusalOf = (changes: object) => {
@@ -25,4 +25,9 @@ test('FBK-04 what the browser claims is not taken on trust', () => {
   expect(refusalOf({ section: 'coffee' })).toBe('Choose one.')
   expect(sent({ screen: 'coffee' }).screen_size).toBeNull()
   expect(feedbackRow({ kind: 'idea', message: 'x', section: 'goals', screen: '1x1' } satisfies Feedback, 'x'.repeat(400)).browser).toHaveLength(300)
+})
+
+test('FBK-09 the mail about it holds what was sent and nobody\'s name', () => {
+  expect(feedbackNote(sent())).toEqual({ subject: 'Feedback: An idea, Transactions', text: 'A dark theme\n\nPage: Transactions\nScreen: 1440x900\nBrowser: Firefox' })
+  expect(feedbackNote(feedbackRow({ kind: 'problem', message: '<b>x</b>', section: 'goals' }, '')).text).toBe('<b>x</b>\n\nPage: Goals\nScreen: not known\nBrowser: not known')
 })

@@ -23,3 +23,9 @@ export function feedbackRow(input: object, browser: string) {
     browser: browser.slice(0, 300),
   }
 }
+
+/** Tells the person who runs the site. Plain text, so nothing that was typed can act as code, and nobody is named. */
+export function feedbackNote({ kind, message, page, screen_size, browser }: ReturnType<typeof feedbackRow>) {
+  const { label } = KINDS.find((k) => k.value === kind)!
+  return { subject: `Feedback: ${label}, ${page}`, text: [message, '', `Page: ${page}`, `Screen: ${screen_size ?? 'not known'}`, `Browser: ${browser || 'not known'}`].join('\n') }
+}

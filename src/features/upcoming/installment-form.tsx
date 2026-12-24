@@ -7,6 +7,7 @@ import { nextOn, paymentsMade } from '@/domain/schedule'
 import type { Installment } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { cx } from '@/ui/cx'
 import { Field, FormError } from '@/ui/field'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
@@ -14,7 +15,7 @@ import { CategoryField, FormEnd, PaidFromField } from './plan-fields'
 import { RemovePlan } from './remove-plan'
 import { firstCategory, usePaidFrom } from './use-plan-form'
 
-export function InstallmentForm({ plan, onDone }: { plan?: Installment; onDone: () => void }) {
+export function InstallmentForm({ plan, onDone, isInWindow }: { plan?: Installment; onDone: () => void; /** The window has the title and the edges. */ isInWindow?: boolean }) {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, wrong, problem } = useSave()
@@ -40,8 +41,8 @@ export function InstallmentForm({ plan, onDone }: { plan?: Installment; onDone: 
     if (opened ? await save('editInstallment', { ...input, opened, openedPaid }) : await save('addInstallment', input)) onDone()
   }
   return (
-    <form className="form" onSubmit={submit} noValidate>
-      <h3>{opened ? t('Edit {name}', { name: opened.name }) : t('New installment')}</h3>
+    <form className={cx(!isInWindow && 'form')} onSubmit={submit} noValidate>
+      {!isInWindow && <h3>{opened ? t('Edit {name}', { name: opened.name }) : t('New installment')}</h3>}
       <div className="form-grid">
         <Field label={t('Name')} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Phone')} maxLength={PLAN_NAME_LENGTH} error={wrong('name')} autoFocus />
         <Field label={t('Each payment, baht')} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} inputMode="decimal" maxLength={20} error={wrong('amount')} />
@@ -56,7 +57,7 @@ export function InstallmentForm({ plan, onDone }: { plan?: Installment; onDone: 
         {!opened && day >= 1 && day <= 31 && ` ${t('The next one is on {date}.', { date: dates.long(nextOn(day, today)) })}`}
       </p>
       <FormError>{problem('name', 'amount', 'count', 'paid', 'dueDay', 'accountId', 'categoryId')}</FormError>
-      <FormEnd remove={opened && { label: t('Remove installment'), onClick: () => setRemoving(true) }} onCancel={onDone} isSaving={isSaving}>{t('Save installment')}</FormEnd>
+      <FormEnd remove={opened && { label: isInWindow ? t('Remove') : t('Remove installment'), onClick: () => setRemoving(true) }} onCancel={onDone} isSaving={isSaving}>{isInWindow ? t('Save changes') : t('Save installment')}</FormEnd>
       {opened && isRemoving && <RemovePlan command="removeInstallment" plan={opened} onClose={() => setRemoving(false)} onRemoved={onDone} />}
     </form>
   )
