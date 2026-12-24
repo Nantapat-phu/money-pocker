@@ -4,6 +4,7 @@ import type { IconName } from '@/ui/icon'
 /** Every page of the site, by its address. The demo uses the same ones under /demo. */
 export const SECTIONS = {
   overview: { title: msg('Overview'), nav: true, icon: 'home' },
+  insights: { title: msg('Insights'), nav: true },
   transactions: { title: msg('Transactions'), nav: true, icon: 'list' },
   accounts: { title: msg('Accounts'), nav: true },
   goals: { title: msg('Goals'), nav: true, icon: 'target' },

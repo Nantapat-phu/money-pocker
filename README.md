@@ -21,7 +21,8 @@ Each page of the site answers one of them.
 
 | Page | What it is for |
 |---|---|
-| Overview | Saving forecast, balance day by day, this month against the last, spending by category. It can be exported as Excel, CSV or PDF, and shared as pictures with the amounts hidden |
+| Overview | What there is, how much of it can be spent a day, spending by week, the saving forecast, what is due, and a calendar with the entries of each day. It can be exported as Excel, CSV or PDF, and shared as pictures with the amounts hidden |
+| Insights | What to do first, and the answers to three questions: will the money last, is spending going down, was every day logged. Below them where to cut, the balance day by day with its forecast, six months of spending and the entries per day |
 | Transactions | Everything logged, with search and filters |
 | Add transaction | Typing `iced tea 45` fills in the form and guesses the category. English and Thai both work |
 | Accounts | Banks, e-wallets, cash and credit cards, with transfers and balance corrections |
@@ -109,7 +110,7 @@ Emails and the nightly forecast only run on the deployed site, because the sched
 
 ## Tests
 
-The site was built test cases first. [docs/test-cases](docs/test-cases/README.md) has 514 of them, with the expected values worked out by hand, and the tests carry the ID of their case.
+The site was built test cases first. [docs/test-cases](docs/test-cases/README.md) has 523 of them, with the expected values worked out by hand, and the tests carry the ID of their case.
 
 | Command | What it checks | What it needs |
 |---|---|---|

@@ -32,7 +32,7 @@ test('AUT-10 the demo never talks to the database', async ({ page, baseURL }) =>
 for (const day of ['2026-11-01', '2026-11-30', '2027-02-28'])
   test(`AUT-12 every card of the demo has something to show on ${day}`, async ({ page }) => {
     await page.clock.setSystemTime(new Date(`${day}T09:00:00+07:00`))
-    for (const section of ['overview', 'goals', 'upcoming']) {
+    for (const section of ['overview', 'insights', 'goals', 'upcoming']) {
       await openDemo(page, section)
       // what a card says when it has too little to show
       const empty = /Nothing to compare|second month of entries|No cards|Nothing is due|on wants yet|No goal yet|Log something you want|No spending/

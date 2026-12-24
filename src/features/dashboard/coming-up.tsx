@@ -12,7 +12,7 @@ import { isReady } from '../site/pages'
 import { useSite } from '../site/site-provider'
 import { useDueText } from '../upcoming/use-due-text'
 
-const SHOWN = 5
+const SHOWN = 4
 
 /** What has to be paid next, and money that friends still have to pay back. */
 export function ComingUp() {
@@ -21,7 +21,7 @@ export function ComingUp() {
   const dueText = useDueText()
   const dues = useMemo(() => unpaidUntil(ledger, addMonths(today, 1), today).slice(0, SHOWN), [ledger, today])
   return (
-    <section className="card coming-up" style={{ '--span': 4 }}>
+    <section className="card is-roomy coming-up" style={{ '--span': 5 }}>
       <div className="row"><h2>{t('Coming up')}</h2>{isReady('upcoming') && <Link href={`${base}/upcoming`}>{t('Calendar')}</Link>}</div>
       {dues.length ? (
         <ul className="lines">

@@ -39,7 +39,7 @@ export function ForecastCard({ now, period, entries, isNow, onNow }: ShownMonth 
   const income = totalOf(entries, 'income')
   const parts = isNow ? savingParts(now) : savingParts({ income, spent: income - saving, moreWants: 0, moreNeeds: 0, saving })
   return (
-    <section className="card is-roomy is-orange on-dark forecast-card" style={{ '--span': 5 }}>
+    <section className="card is-roomy is-orange on-dark forecast-card" style={{ '--span': 7 }}>
       <HowTitle title={title}>
         <HowSum rows={[
           // until the last payday of the month, last month's income is the better guess

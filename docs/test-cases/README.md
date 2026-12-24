@@ -1,6 +1,6 @@
 # Test cases
 
-514 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+523 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
@@ -10,7 +10,7 @@
 | [Quick add](quick-add.md) | QCK | 26 |
 | [Guessing, odd amounts and repeating costs](smart-help.md) | GES | 26 |
 | [Categories](categories.md) | CAT | 15 |
-| [Overview page](overview.md) | OVW | 38 |
+| [Overview and Insights pages](overview.md) | OVW | 46 |
 | [Forecast](forecast.md) | FCT | 21 |
 | [Goals and limits](goals.md) | GOL | 28 |
 | [Subscriptions](subscriptions.md) | SUB | 24 |
@@ -23,7 +23,7 @@
 | [Feedback](feedback.md) | FBK | 9 |
 | [Sign in and demo](sign-in-and-demo.md) | AUT | 27 |
 | [Profile and settings](profile-and-settings.md) | SET | 19 |
-| [Whole site](whole-site.md) | WEB | 28 |
+| [Whole site](whole-site.md) | WEB | 29 |
 | [Database rules](database.md) | DBS | 10 |
 | [Thai inputs](thai-inputs.md) | THA | 20 |
 
@@ -36,10 +36,10 @@
 
 | Level | Runs with | Cases | Needs Supabase or Vercel |
 |---|---|---:|---|
-| unit | Vitest on `src/domain` and on server code with the outside service replaced | 279 | No |
+| unit | Vitest on `src/domain` and on server code with the outside service replaced | 293 | No |
 | py | pytest on `ml/` and `api/` | 7 | No |
 | db | A local PostgreSQL 16 with the project's schema | 39 | No |
-| demo | Playwright on the demo, plus the signed-in pages with a local database | 155 | No |
+| demo | Playwright on the demo, plus the signed-in pages with a local database | 168 | No |
 | check | A person or a script reads the result | 8 | Some |
 | live | The deployed site with real sign in | 8 | Yes, so these wait |
 

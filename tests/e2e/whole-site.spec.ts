@@ -171,7 +171,7 @@ test('WEB-19 printing shows the cards that were never scrolled to', async ({ pag
 test('WEB-24 every number that is worked out says how, and it fits on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   const found: Record<string, number> = {}
-  for (const section of ['overview', 'goals', 'upcoming', 'loans', 'accounts', 'add']) {
+  for (const section of ['overview', 'insights', 'goals', 'upcoming', 'loans', 'accounts', 'add']) {
     await openDemo(page, section)
     const buttons = page.getByRole('button', { name: /^How it is worked out: / })
     found[section] = await buttons.count()
@@ -184,15 +184,24 @@ test('WEB-24 every number that is worked out says how, and it fits on a phone', 
       await page.keyboard.press('Escape')
     }
   }
-  expect(found).toEqual({ overview: 8, goals: 4, upcoming: 3, loans: 2, accounts: 1, add: 1 })
+  expect(found).toEqual({ overview: 4, insights: 4, goals: 4, upcoming: 3, loans: 2, accounts: 1, add: 1 })
 })
 test('WEB-25 Pocker stays with the thought, and a tick box with its first line', async ({ page }) => {
   for (const width of [1920, 1280, 820, 390, 360]) {
     await page.setViewportSize({ width, height: 900 })
     await openDemo(page)
     const [card, pocker, cloud] = await Promise.all(['.greeting', '.pocker img', '.pocker-cloud'].map(async (part) => (await page.locator(part).boundingBox())!))
-    expect(cloud!.x - (pocker!.x + pocker!.width), `at ${width}`).toBeLessThan(cloud!.width / 3)
-    expect(cloud!.x, `at ${width}`).toBeGreaterThanOrEqual(pocker!.x + pocker!.width)
+    // beside Pocker on a phone, over its shoulder everywhere else, and never far or over the face
+    if (width <= 640) {
+      expect(cloud!.x - (pocker!.x + pocker!.width), `at ${width}`).toBeLessThan(cloud!.width / 3)
+      expect(cloud!.x, `at ${width}`).toBeGreaterThanOrEqual(pocker!.x + pocker!.width)
+    } else {
+      expect(cloud!.x, `at ${width}`).toBeGreaterThan(pocker!.x + pocker!.width / 2)
+      expect(cloud!.x, `at ${width}`).toBeLessThan(pocker!.x + pocker!.width)
+      expect(cloud!.y + cloud!.height, `at ${width}`).toBeLessThan(pocker!.y + pocker!.height / 4)
+      expect(cloud!.width / pocker!.width, `at ${width}`).toBeGreaterThan(0.8)
+      expect(cloud!.y, `at ${width}`).toBeGreaterThanOrEqual(card!.y)
+    }
     expect(cloud!.x + cloud!.width, `at ${width}`).toBeLessThanOrEqual(card!.x + card!.width)
   }
   await openDemo(page, 'settings')
@@ -227,9 +236,9 @@ test('WEB-26 a chosen button keeps the color of its words under the mouse', asyn
 test('WEB-27 a page that stays open past midnight shows the new day', async ({ page }) => {
   await page.clock.setSystemTime(new Date('2026-11-22T23:59:30+07:00'))
   await openDemo(page)
-  await expect(page.locator('.greeting')).toContainText('Sunday 22 November')
+  await expect(page.locator('.day-card h2')).toHaveText('Today, 22 November')
   await page.clock.runFor(61_000)
-  await expect(page.locator('.greeting')).toContainText('Monday 23 November')
+  await expect(page.locator('.day-card h2')).toHaveText('Yesterday, 22 November')
 })
 
 for (const [width, height] of [[1440, 900], [390, 844]] as const) {
@@ -238,7 +247,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     const footer = page.getByRole('contentinfo')
     const isAtTheEnd = async (address: string) => {
       await page.goto(address)
-      await expect(footer.getByRole('link')).toHaveText(['Privacy', 'Terms'])
+      await expect(footer.getByRole('link')).toHaveText(['Money Pocker', 'Privacy', 'Terms'])
       await expect(footer).toContainText('Free to use')
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
       // a covered link cannot be pressed, and on a short page the line is still at the bottom

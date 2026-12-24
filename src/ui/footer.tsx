@@ -5,11 +5,11 @@ import { useT } from '@/i18n/provider'
 import './footer.css'
 
 /** The last line of every page. */
-export function Footer() {
+export function Footer({ home = '/overview' }: { home?: string }) {
   const t = useT()
   return (
     <footer className="footer">
-      <p className="footer-name">Money Pocker</p>
+      <Link href={home} className="footer-name" prefetch={false} aria-label={t('Money Pocker, back to Overview')}>Money Pocker</Link>
       <nav aria-label={t('About the site')}>
         <Link href="/privacy" prefetch={false}>{t('Privacy')}</Link>
         <Link href="/terms" prefetch={false}>{t('Terms')}</Link>

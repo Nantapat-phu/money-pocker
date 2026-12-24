@@ -26,7 +26,7 @@ export function SixMonths() {
   const say = { month: dates.month(period.month), spent: baht(spent), total: baht(expected), day: dates.short(period.end), amount: baht(Math.abs(more)), before: before ? dates.month(before.period.month) : '' }
 
   return (
-    <section className="card half-on-tablet six-months" style={{ '--span': 4 }}>
+    <section id="six-months" tabIndex={-1} className="card is-roomy six-months" style={{ '--span': 5 }}>
       <div className="row at-top">
         <div>
           <HowTitle title={t('Six months of spending')}>

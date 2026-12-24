@@ -1,68 +1,51 @@
-.overview .lead { margin-top: 0.25rem; font-size: var(--text-lead); font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; }
-.overview .is-out { color: var(--color-link); }
-.overview .lines b { font-weight: 500; }
-.overview .lines small { display: block; font-size: var(--text-note); }
-:is(.spent-card, .activity) dt { order: 1; }
-.overview dl:not(.how-sum) > div { display: flex; flex-direction: column; }
-
-.greeting { flex-direction: row; min-height: 23.4375rem; padding: 2.5rem; }
-.greeting > div:first-child { display: flex; flex: none; flex-direction: column; width: 25.625rem; }
-.greeting h2 { max-width: 8em; font-size: 2.625rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; }
-.greeting .sub { max-width: 17em; margin-top: 0.625rem; }
+.greeting { flex-direction: row; padding: 2.25rem 2.5rem; }
+.greeting > div:first-child { display: flex; flex: none; flex-direction: column; width: 27rem; }
+.greeting h2 { margin-bottom: 1.75rem; font-size: var(--text-lead); font-weight: 500; }
+.greeting-balance { margin: 0.125rem 0 0.375rem; font-size: 6rem; font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; }
+/* millions have to fit too */
+.greeting-balance.is-long { font-size: 4rem; }
+.greeting-room { max-width: 25rem; margin: 1.5rem 0 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+.greeting-room .lead { font-size: var(--text-head); letter-spacing: -0.02em; text-wrap: balance; }
 .greeting ul { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0.3125rem 1.375rem; margin-top: auto; }
-.greeting ul a { display: flex; align-items: center; gap: 0.625rem; min-height: 3.125rem; color: var(--color-ink); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.greeting ul a { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--color-ink); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .greeting ul a:hover { text-decoration: underline; }
 .greeting ul i { transition: transform 0.22s var(--ease-spring); }
 .greeting ul a:hover i { transform: translateX(5px); }
 .greeting ul i { display: flex; flex: none; align-items: center; justify-content: center; width: 1.875rem; height: 1.875rem; border-radius: 0.625rem; background: var(--color-orange-pale); color: var(--color-orange-dark); }
-.greeting-picture { container-type: inline-size; position: relative; flex: 1; min-width: 0; }
-/* Pocker and the thought stay side by side, in the middle of whatever room there is. Pocker is as tall as the thought leaves room for. */
-.greeting-picture > * { --most: 26.25rem; --cloud: min(16.5625rem, 40cqw); --tall: min(var(--most), (100cqw - var(--cloud) * 1.18) / 0.86); --apart: calc(var(--tall) * 0.85 + var(--cloud) * 0.18); --free: max(0px, (100cqw - var(--apart) - var(--cloud)) / 2); }
+/* as tall as Pocker with the thought, also when there is little to say beside it */
+.greeting-picture { container-type: inline-size; position: relative; flex: 1; min-width: 0; min-height: 30.5rem; }
+/* The thought hangs over Pocker's shoulder. Both take the same part of the room, so they stay in balance at every width. */
+.greeting-picture > * { --scene: min(31rem, 100cqw); --tall: calc(var(--scene) * 0.73); --cloud: calc(var(--scene) * 0.6); --free: calc((100cqw - var(--scene)) / 2); }
 .pocker { position: absolute; z-index: 1; left: var(--free); bottom: -0.75rem; height: var(--tall); border-radius: 1.875rem; }
 .pocker img { width: auto; height: 100%; max-width: none; transform-origin: 50% 100%; }
-.pocker-cloud { position: absolute; right: var(--free); top: -4.75rem; display: grid; width: var(--cloud); aspect-ratio: 1.738; }
+.pocker-cloud { position: absolute; right: var(--free); bottom: calc(var(--tall) * 0.91 - 0.75rem); display: grid; width: var(--cloud); aspect-ratio: 1.738; }
 .pocker-cloud > * { grid-area: 1 / 1; }
 .pocker-cloud svg { width: 100%; height: 100%; fill: var(--color-orange-pale); }
 .pocker-cloud::before, .pocker-cloud::after { content: ''; position: absolute; border-radius: 50%; background: var(--color-orange-pale); }
-.pocker-cloud::before { left: -10%; top: 34%; width: 10%; aspect-ratio: 1; }
-.pocker-cloud::after { left: -20%; top: 50%; width: 5.6%; aspect-ratio: 1; }
-.pocker-says { align-self: center; justify-self: center; width: 76%; font-weight: 500; line-height: 1.35; text-align: center; text-wrap: balance; }
+.pocker-cloud::before { left: -7%; top: 62%; width: 10%; aspect-ratio: 1; }
+.pocker-cloud::after { left: -13%; top: 80%; width: 5.6%; aspect-ratio: 1; }
+.pocker-says { align-self: center; justify-self: center; width: 76%; font-size: var(--text-title); font-weight: 500; line-height: 1.35; text-align: center; text-wrap: balance; }
 
-.spent-card { padding: 2rem 2.1875rem; }
-.spent-card > div { margin-block: auto; padding-bottom: 1rem; }
-.spent-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.375rem 1rem; margin: 1.625rem 0; }
-.spent-bars i { width: calc(var(--share) * 100%); min-width: 3px; height: 2.25rem; border-radius: 0.625rem; background: #c9c9c4; transition: width 0.3s var(--ease-out); }
-.spent-bars i.is-shown { background: var(--color-orange-deep); }
-.spent-bars b { font-weight: 600; text-align: right; }
-.spent-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; padding-top: 1.125rem; border-top: 1px solid var(--color-line); }
+.week-card .big { margin-top: 0.5rem; }
+.week-bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex: 1; gap: 0.75rem; min-height: 10.5rem; margin: 1.25rem 0 1.125rem; }
+.week-bars li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.375rem; }
+.week-bars li > :not(i) { flex: none; white-space: nowrap; }
+.week-bars b { font-weight: 600; }
+.week-bars i { width: 100%; height: calc((100% - 3.75rem) * var(--height)); min-height: 3px; border-radius: 0.5rem; background: #d9d9d4; transform-origin: bottom; }
+.week-bars .is-now i { background: var(--color-orange-deep); }
+.week-card h3 { font-weight: 400; }
+.week-top { display: grid; gap: 0.625rem; margin: 0.625rem 0 1.25rem; }
+.week-top li { display: flex; align-items: center; gap: 1rem; min-height: 1.75rem; }
+.week-top li > :first-child { flex: 1; min-width: 0; }
+.week-top b { min-width: 3.5rem; font-weight: 600; text-align: right; }
+.week-advice { margin-top: auto; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+.week-advice b { margin-right: 0.25rem; font-weight: 600; }
 
 .forecast-card .huge { margin-top: 1.625rem; font-size: 4rem; }
 .forecast-advice { max-width: 25em; margin-top: 1.125rem; font-size: var(--text-title); text-wrap: balance; }
 .forecast-end { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 1.375rem; padding-top: 1.625rem; }
 .forecast-end .segments { --segment: 100%; flex: 1; min-height: 2.625rem; max-height: 8.625rem; }
 .forecast-card .button { border-color: #ffffff; color: var(--color-ink); }
-
-.balance-card .big { margin: 0.375rem 0 2px; }
-.balance-line { container-type: inline-size; position: relative; flex: 1; min-height: 13.75rem; margin-top: 1.875rem; }
-.balance-line svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.balance-line path { vector-effect: non-scaling-stroke; }
-.balance-line .is-area { fill: var(--color-fill); }
-.balance-line .is-zero { stroke: #b9b9b2; stroke-width: 1; }
-.balance-line .is-real { stroke: var(--color-ink); }
-.balance-line .is-real.is-below { stroke: var(--color-orange-deep); }
-.balance-line .is-estimate { stroke: #6f6f68; }
-/* sideways moves the day, up and down still scrolls the page */
-.balance-line [role='group'] { position: absolute; inset: 0; display: flex; touch-action: pan-y; }
-.balance-line button { flex: 1 1 0; min-width: 0; }
-.balance-pin { position: absolute; top: 0; bottom: 6%; left: 0; width: 1px; background: var(--color-field); transform: translateX(calc(var(--at) * 100cqw)); transition: transform 0.12s var(--ease-out); --tone: var(--color-ink); }
-.balance-pin.is-below { --tone: var(--color-orange-deep); }
-.balance-pin.is-estimate { --tone: #6f6f68; }
-.balance-pin::after { content: ''; position: absolute; top: calc(var(--top) / 0.94); left: -0.5625rem; width: 1.1875rem; height: 1.1875rem; margin-top: -0.5625rem; border: 0.25rem solid #ffffff; border-radius: 50%; background: var(--tone); }
-.balance-days { display: flex; margin: 0.5rem 0 0.875rem; }
-.balance-days span { display: flex; flex: 1 1 0; justify-content: center; min-width: 0; white-space: nowrap; }
-.balance-card .dot { width: 0.875rem; height: 0.3125rem; }
-.dot.is-over { background: var(--color-orange-deep); }
-.balance-card .dot.is-dotted { width: 1.125rem; height: 0; border-top: 0.25rem dotted #6f6f68; border-radius: 0; background: none; }
 
 .month-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1.375rem 0 1.5625rem; }
 .month-totals > div { padding: 0 1.875rem; border-left: 1px solid var(--color-edge); }
@@ -82,93 +65,69 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
 .month-calendar .day-tip { width: 21.25rem; }
 .month-calendar .day-tip.is-before { left: calc(var(--cell) * var(--column) - 21.25rem - var(--space)); }
 
-.day-card { min-height: 21rem; }
+/* As tall as its entries. A day with more is scrolled, and its last row is cut, so it shows that there is more. */
+.day-card { max-height: 22.5rem; }
 .day-card h2 { font-size: var(--text-lead); }
-.day-card ul { margin-top: 0.625rem; }
-.see-all { margin-top: auto; }
-.wants-card { flex: 1; }
-.wants-card ul { display: grid; gap: 1.125rem; margin: 1.125rem 0; }
-.wants-card li .row { margin-bottom: 0.3125rem; }
-.wants-card li b { font-weight: 500; }
-.wants-card > p:last-child { margin-top: auto; }
+.day-card .row a { white-space: nowrap; }
+.day-card ul { flex: 1; min-height: 0; margin: 0.625rem calc(var(--pad) * -1) calc(var(--pad) * -1); padding: 0 var(--pad) 0.5rem; overflow-y: auto; border-radius: 0 0 1.25rem 1.25rem; scrollbar-width: thin; scrollbar-color: #c9c9c4 transparent; }
+.day-card ul:focus-visible { outline-offset: -3px; }
 
-.activity-card .segmented { background: var(--color-dark-fill); }
-.activity-card .segmented button { color: var(--color-on-dark); }
-.activity-card .segmented button:hover { color: #ffffff; }
-.activity-card .segmented button[aria-pressed='true'] { color: var(--color-ink); }
-.activity-card .segmented i { background: #ffffff; }
-.activity { display: grid; grid-template-columns: 13.125rem minmax(0, 1fr); gap: 3.125rem; margin: 1.5625rem 0 1.375rem; }
-.activity > dl { display: grid; align-content: space-between; }
-.activity .heat { --square: 2rem; }
-
-.cards-card .card-deck { margin-top: 1.125rem; }
-.cards-card ul { margin-top: auto; padding-top: 1rem; }
-
-.month-bars { display: flex; flex: 1; gap: 0.5rem; min-height: 18.75rem; margin-top: 1.125rem; }
-.month-bars button { display: flex; flex: 1 1 0; flex-direction: column; gap: 0.375rem; min-width: 0; padding: 0.5rem 0; border-radius: 0.625rem; }
-.month-bars button:is(:hover, [aria-pressed='true']) { background: var(--color-page); }
-.month-bars button > span:first-child { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; }
-.month-bars b { font-weight: 600; margin-bottom: 0.3125rem; }
-.month-bars i { width: min(68%, 3.4375rem); height: calc((100% - 2rem) * var(--height)); min-height: 2px; border-radius: 0.5rem 0.5rem 0 0; background: linear-gradient(to top, var(--tone) calc(var(--sure) * 100%), transparent 0), repeating-linear-gradient(135deg, var(--tone) 0 3px, #ffffff 3px 0.4375rem); transform-origin: bottom; }
-.month-detail { min-height: 3em; margin: 0.875rem 0 0.5rem; }
-.six-months .dot { background: var(--tone); }
+/* takes the room that is left beside the calendar, the same for every row */
+.money-card { flex: 1; }
+.money-card .lines { display: flex; flex: auto; flex-direction: column; }
+.money-card .lines > li { flex: 1 0 auto; padding: 0.9375rem 0; }
+.money-loans { padding-top: 1rem; }
 
 .coming-up ul { display: flex; flex: 1; flex-direction: column; margin-top: 0.5rem; }
-.coming-up li { flex: 0 1 20%; }
+.coming-up li { flex: 0 1 25%; }
 
-@media (max-width: 1400px) and (min-width: 901px) {
-  .greeting > div:first-child { width: 21.875rem; }
+@media (max-width: 1400px) and (min-width: 1241px) {
+  .greeting > div:first-child { width: 24.5rem; }
+  .greeting-room .lead { font-size: 1.75rem; }
 }
-@media (max-width: 1180px) {
-  .overview > .greeting, .overview > .spent-card { grid-column: 1 / -1; }
-  .spent-card { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
-  .spent-card dl { padding: 0 0 0 2.5rem; border-top: 0; border-left: 1px solid var(--color-line); }
+@media (max-width: 1240px) {
+  .dashboard > .greeting { grid-column: 1 / -1; }
 }
-@media (max-width: 1180px) and (min-width: 901px) {
-  .overview > .forecast-card, .overview > .balance-card { --span: 6; }
+@media (max-width: 1240px) and (min-width: 901px) {
+  .dashboard > :is(.week-card, .forecast-card) { grid-column: span 6; }
+  .dashboard > .coming-up { grid-column: 1 / -1; }
 }
 @media (min-width: 641px) and (max-width: 900px) {
-  .overview-side { flex-direction: row; }
-  .overview-side > * { flex: 1 1 0; }
 }
 @media (max-width: 900px) {
-  .greeting { min-height: 18.75rem; padding: 1.75rem 1.5rem; }
-  .greeting > div:first-child { width: 18.125rem; }
-  .greeting h2 { font-size: 1.875rem; }
+  .greeting { padding: 1.75rem 1.5rem; }
+  .greeting > div:first-child { width: 21rem; }
+  .greeting h2 { margin-bottom: 1rem; }
+  .greeting-balance { font-size: 4rem; }
+  .greeting-balance.is-long { font-size: 2.75rem; }
+  .greeting-room { margin: 1rem 0 0.75rem; padding-top: 1rem; }
   .greeting ul { gap: 0.25rem 1.125rem; }
   .greeting ul a { gap: 0.5rem; min-height: 2.75rem; }
   .greeting ul i { width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; }
-  .greeting-picture > * { --cloud: min(13.25rem, 46cqw); }
-  .pocker-cloud { top: -1.25rem; }
-  .pocker-says { font-size: var(--text-note); }
-  .spent-card { padding: var(--pad); }
-  .spent-bars { gap: 0.625rem 0.875rem; margin: 0.875rem 0; }
-  .spent-bars i { height: 1.25rem; border-radius: 0.375rem; }
+  .greeting-picture { min-height: min(30.5rem, 100vw - 26rem); }
+  .pocker-says { font-size: var(--text-text); }
   .forecast-card .huge { font-size: 2.75rem; margin-top: 1rem; }
   .forecast-end .segments { --segment: 2.125rem; flex: none; }
-  .balance-line { min-height: 11.25rem; margin-top: 1.25rem; }
   .calendar-weekdays, .calendar-days { --space: 0.4375rem; }
   .calendar-day { min-height: 5rem; padding: 0.5rem 0.75rem; border-radius: 1rem; }
   .calendar-weekdays span { padding: 0 0.75rem; }
   .month-calendar .day-tip { width: 17rem; }
   .month-calendar .day-tip.is-before { left: calc(var(--cell) * var(--column) - 17rem - var(--space)); }
-  .activity { grid-template-columns: 9.375rem minmax(0, 1fr); gap: 1.75rem; }
-  .activity .heat { --square: 1.625rem; }
-  .month-bars { min-height: 15rem; }
 }
 @media (max-width: 640px) {
   .greeting { flex-direction: column; min-height: 0; padding: 1.25rem 1.125rem 0; overflow: hidden; }
   .greeting > div:first-child { width: auto; }
-  .greeting h2 { max-width: none; font-size: 1.625rem; }
-  .greeting ul { grid-template-columns: 1fr 1fr; gap: 0 0.625rem; margin-top: 0.875rem; }
-  .greeting-picture { flex: none; height: 13rem; margin-top: 1.75rem; }
-  .greeting-picture > * { --most: 12rem; --cloud: min(13.25rem, 47cqw); }
+  .greeting ul { grid-template-columns: 1fr 1fr; gap: 0 0.625rem; }
+  /* here they stand side by side, Pocker as tall as the thought leaves room for */
+  .greeting-picture { flex: none; height: 13rem; min-height: 0; margin-top: 1.75rem; }
+  .greeting-picture > * { --cloud: min(13.25rem, 47cqw); --tall: min(12rem, (100cqw - var(--cloud) * 1.18) / 0.86); --free: max(0px, (100cqw - var(--tall) * 0.85 - var(--cloud) * 1.18) / 2); }
   .pocker { bottom: 0.875rem; }
-  .pocker-cloud { top: auto; bottom: calc(0.875rem + var(--tall) * 1.1 - var(--cloud) / 1.738); }
-  .spent-card { display: flex; gap: 0; align-items: stretch; }
-  .spent-card > div { margin: 0; }
-  .spent-card dl { margin-top: 1rem; padding: 0.875rem 0 0; border-top: 1px solid var(--color-line); border-left: 0; }
+  .pocker-says { font-size: var(--text-note); }
+  .pocker-cloud::before { left: -10%; top: 34%; }
+  .pocker-cloud::after { left: -20%; top: 50%; }
+  .pocker-cloud { bottom: calc(0.875rem + var(--tall) * 1.1 - var(--cloud) / 1.738); }
   .month-calendar > .row { flex-direction: column; align-items: stretch; }
+  .month-totals { grid-template-columns: 1.5fr 1fr 1fr; }
   .month-totals > div { padding: 0 0 0 0.75rem; }
   .month-totals .big { font-size: 1.25rem; }
   .calendar-weekdays, .calendar-days { --space: 0.25rem; }
@@ -178,20 +137,12 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
   .calendar-day .is-today::before { width: 0.375rem; height: 0.375rem; margin-right: 0.25rem; }
   /* the list under the calendar says the same */
   .month-calendar .day-tip { display: none; }
-  .activity-card > .row { flex-wrap: wrap; }
-  .activity-card > .row .segmented { flex: 1 0 100%; }
-  .activity-card .segmented button { padding: 0 0.375rem; }
-  .activity { grid-template-columns: minmax(0, 1fr); gap: 1.125rem; }
-  .activity > dl { grid-template-columns: repeat(3, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .balance-line svg { animation: draw-line 0.8s cubic-bezier(0.2, 0, 0, 1) 0.1s backwards; }
-  .balance-pin { animation: fade-in 0.25s linear 0.65s backwards; }
-  .month-bars i { animation: grow-up 0.42s var(--ease-out) 0.08s backwards; }
+  /* one after the other, up to this week */
+  .week-bars i { transition: height 0.42s var(--ease-out); animation: grow-up 0.5s var(--ease-out) calc(0.08s + var(--place) * 0.07s) backwards; }
   .pocker-says span { animation: fade-in 0.25s linear; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spent-bars i, .balance-pin, button.calendar-day { transition: none; }
+  button.calendar-day { transition: none; }
 }
-@keyframes draw-line { from { clip-path: inset(-1rem 100% -1rem 0); } to { clip-path: inset(-1rem 0 -1rem 0); } }
-@keyframes grow-up { from { transform: scaleY(0); } }

@@ -7,14 +7,65 @@ const day = (page: Page, name: string) => calendar(page).getByRole('button', { n
 const shownMonth = (page: Page) => page.locator('.month-button')
 const NOV_20 = ['Part-time job', 'Cinema with friends', 'Top up wallet', 'Cash withdrawal']
 
-test('OVW-01 one page says whether money ran out, which limit was passed and whether the goal is reached', async ({ page }) => {
+test('OVW-01 one page says what there is, how much of it can be spent a day, where it went and what comes next', async ({ page }) => {
   await openDemo(page)
-  await expect(page.locator('.balance-card')).toContainText('Below zero, 18 and 19 Nov')
-  await expect(page.locator('.wants-card')).toContainText('Shopping is the only want past its limit.')
-  await expect(page.locator('.wants-card li').filter({ hasText: 'Shopping' })).toContainText('฿190 over')
+  const top = page.locator('.greeting')
+  await expect(top.locator('.greeting-balance')).toHaveText('฿3,481')
+  await expect(top).toContainText('In 3 accounts, after the card bill')
+  await expect(top).toContainText('฿245 a day until 30 November')
+  await expect(top).toContainText('and you still save your ฿1,000 goal, with ฿35 set aside for what is due.')
+  const week = page.locator('.week-card')
+  await expect(week).toContainText('฿1,999 spent')
+  await expect(week).toContainText('฿104 more than the week before')
+  await expect(week.locator('.week-top li')).toHaveText([/Food.*635/, /Shopping.*฿190 over its limit.*575/, /Entertainment.*270/])
   await expect(page.locator('.forecast-card .huge')).toHaveText('฿838')
   await expect(page.locator('.forecast-card')).toContainText('Your goal is ฿1,000. Spend ฿21 less a day on wants and you reach it.')
-  await expect(page.locator('.spent-card')).toContainText('฿270 more than October')
+  await expect(calendar(page).locator('.month-totals')).toContainText('฿432 a day, ฿270 more than by 22 October')
+  await expect(page.locator('.money-card li')).toHaveText([/Everyday.*3,330/, /Wallet.*411/, /Cash.*380/, /Credit card.*-฿640/, /Friends owe you.*\+฿519/, /You owe.*-฿300/])
+  // in the order of what people want to know first
+  await expect(page.locator('.dashboard h2')).toHaveText([/^Good /, 'This week', 'Forecast saving', 'Coming up', 'Calendar', 'Today, 22 November', 'My money', 'Borrow and lend'])
+})
+test('OVW-40 the suggestion of the week leads to the card that shows it', async ({ page }) => {
+  await openDemo(page)
+  await expect(page.locator('.week-advice')).toContainText('Leave Shopping until 1 December')
+  await page.getByRole('link', { name: 'See where to cut' }).click()
+  await expect(page).toHaveURL(/\/insights#where-to-cut$/)
+  await expect(page.locator('.wants-card')).toBeInViewport()
+})
+test('OVW-40 the bars of the weeks are as tall as their amounts', async ({ page }) => {
+  await openDemo(page)
+  await expect(page.locator('.week-bars i')).toHaveCount(5)
+  await page.waitForTimeout(1000) // they grow when the page opens
+  const heights = await page.locator('.week-bars i').evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().height))
+  for (const [i, amount] of [1965, 3211, 4105, 1895, 1999].entries()) expect(heights[i]! / heights[2]!).toBeCloseTo(amount / 4105, 1)
+})
+test('OVW-40 the bars grow one after the other, and change to those of another month', async ({ page }) => {
+  await openDemo(page)
+  const now = page.locator('.week-bars .is-now i')
+  const [first, last] = await page.locator('.week-bars i').evaluateAll((bars) => [bars[0]!, bars[4]!].map((bar) => { const [grow] = bar.getAnimations(); return grow ? Number(grow.effect!.getTiming().delay) : -1 }))
+  expect(first).toBeGreaterThan(0)
+  expect(last).toBeGreaterThan(first! + 200)
+  await now.evaluate((bar) => { (bar as HTMLElement).dataset.same = 'yes' })
+  await page.locator('.page-head').getByRole('button', { name: 'Previous month' }).click()
+  await expect(page.locator('.week-card')).toContainText('Last week of October')
+  // the bar stays, so its height can move
+  await expect(now).toHaveAttribute('data-same', 'yes')
+})
+test('OVW-41 before anything is logged today, the card has the last day with entries', async ({ page }) => {
+  await page.clock.setSystemTime(new Date('2026-11-23T09:00:00+07:00'))
+  await changeDemo(page, "ledger.transactions = ledger.transactions.filter((t) => t.happened_on < '2026-11-23'); ledger.no_spend_days = []")
+  await expect(page.locator('.day-card h2')).toHaveText('Yesterday, 22 November')
+  await expect(day(page, '22 November')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.day-card li').first()).toBeVisible()
+  await day(page, '23 November').click()
+  await expect(page.locator('.day-card')).toContainText('Nothing logged on this day.')
+  // on the first of a month that day is in the month before
+  await page.clock.setSystemTime(new Date('2026-12-01T09:00:00+07:00'))
+  await page.goto('/demo/overview')
+  await expect(day(page, '1 December')).toBeVisible()
+  await changeDemo(page, "ledger.transactions = ledger.transactions.filter((t) => t.happened_on < '2026-12-01'); ledger.no_spend_days = []")
+  await expect(page.locator('.day-card h2')).toHaveText('Yesterday, 30 November')
+  await expect(day(page, '1 December')).toHaveAttribute('tabindex', '0')
 })
 test('OVW-09 a month before the first entry has nothing in it, and the arrows still work', async ({ page }) => {
   await signIn(page)
@@ -33,16 +84,23 @@ test('OVW-10 changing the month changes what the cards show', async ({ page }) =
   await page.locator('.page-head').getByRole('button', { name: 'Previous month' }).click()
   await expect(shownMonth(page)).toHaveText('October 2026')
   await expect(calendar(page).locator('.month-totals')).toContainText('฿12,250')
-  await expect(page.locator('.spent-card')).toContainText('Spent in October')
-  await expect(page.locator('.spent-card')).toContainText('less than September')
+  await expect(calendar(page).locator('.month-totals')).toContainText('less than September')
+  await expect(page.locator('.week-card')).toContainText('Last week of October')
   await expect(page.locator('.forecast-card')).toContainText('Saved in October')
   await expect(page.locator('.forecast-card .huge')).toHaveText('฿250')
-  await expect(page.locator('.balance-card')).toContainText('31 October')
-  await expect(page.locator('.balance-card')).not.toContainText('Estimate')
   await expect(page.locator('.day-card h2')).toContainText('October')
-  await expect(page.locator('.wants-card')).toContainText('in October')
   await page.getByRole('button', { name: 'Back to this month' }).click()
   await expect(page.locator('.forecast-card')).toContainText('Forecast saving')
+  await openDemo(page, 'insights')
+  await page.locator('.page-head').getByRole('button', { name: 'Previous month' }).click()
+  await expect(page.locator('.answers')).toContainText('How October went')
+  await expect(page.locator('.answers')).toContainText('You saved ฿250')
+  await expect(page.locator('.answers li b')).toHaveText(['No, it was below zero on 17, 18 and 19 Oct', 'Yes, ฿550 less than September', 'No, nothing on 8, 13 and 21 Oct'])
+  await expect(page.locator('.balance-card')).toContainText('31 October')
+  await expect(page.locator('.balance-card')).not.toContainText(/Estimate|Forecast/)
+  await expect(page.locator('.wants-card')).toContainText('in October')
+  await page.getByRole('button', { name: 'Back to this month' }).click()
+  await expect(page.locator('.answers')).toContainText('Do this first')
 })
 test('OVW-16 only income leaves every other day blank', async ({ page }) => {
   await openDemo(page)
@@ -68,18 +126,19 @@ test('OVW-17 pointing at a day, tapping it and reaching it with the keyboard sho
   await page.setViewportSize({ width: 390, height: 844 })
   await day(page, '20 November').click()
   await expect(page.locator('.day-card h2')).toHaveText('20 November')
-  await expect(page.locator('.day-card li b')).toHaveText(NOV_20.slice(0, 3))
-  // the card keeps its height, and the rest is one press away
-  await page.locator('.day-card').getByRole('link', { name: 'See all 4' }).click()
-  await expect(page.locator('.list-weeks [aria-pressed=true]')).toContainText('Week 4')
-  for (const name of NOV_20) await expect(page.locator('.entry-days')).toContainText(name)
-  // the first day of a week with more entries than one page holds
-  await openDemo(page)
-  await day(page, '16 November').click()
-  await page.locator('.day-card').getByRole('link', { name: 'See all 4' }).click()
-  const monday = page.locator('.entry-day').filter({ hasText: 'Monday 16 November' })
-  await expect(monday.locator('.entry-line')).toHaveCount(4)
-  await expect(monday.locator('.entry-line').first()).toBeInViewport()
+  // all of them, in a list that scrolls inside the card
+  const list = page.locator('.day-card ul')
+  await expect(list.locator('li b')).toHaveText(NOV_20)
+  await day(page, '2 November').click()
+  await expect(list.locator('li')).toHaveCount(5)
+  await list.scrollIntoViewIfNeeded()
+  await expect(list.locator('li').last()).not.toBeInViewport({ ratio: 1 })
+  await list.evaluate((box) => box.scrollTo(0, box.scrollHeight))
+  await expect(list.locator('li').last()).toBeInViewport({ ratio: 1 })
+  // a day with less has no empty room under it
+  await day(page, '7 November').click()
+  const [card, last] = [(await page.locator('.day-card').boundingBox())!, (await list.locator('li').last().boundingBox())!]
+  expect(card.y + card.height - last.y - last.height).toBeLessThan(40)
 })
 test('OVW-36 a row can be pressed anywhere, and opens what it is about', async ({ page }) => {
   await openDemo(page)
@@ -114,7 +173,7 @@ test('OVW-37 the forecast shows what it is made of', async ({ page }) => {
   await expect(button).toBeFocused()
 })
 test('OVW-21 a day without spending is not a day that was forgotten', async ({ page }) => {
-  await openDemo(page)
+  await openDemo(page, 'insights')
   const grid = page.locator('.activity-card')
   await grid.getByRole('button', { name: '12 Oct, No spending' }).hover()
   await expect(grid.getByRole('tooltip')).toContainText('No spending')
@@ -122,7 +181,7 @@ test('OVW-21 a day without spending is not a day that was forgotten', async ({ p
   await expect(grid.getByRole('tooltip')).toContainText('Nothing logged')
 })
 test('OVW-20 the entries of 3, 6 or 12 months', async ({ page }) => {
-  await openDemo(page)
+  await openDemo(page, 'insights')
   const card = page.locator('.activity-card')
   await expect(card).toContainText('23 May to 22 November')
   await card.getByRole('button', { name: '3 months' }).click()
@@ -132,11 +191,12 @@ test('OVW-20 the entries of 3, 6 or 12 months', async ({ page }) => {
   await expect(card.locator('.heat-day')).toHaveCount(365)
 })
 test('OVW-29 the balance is solid until today and dashed after it', async ({ page }) => {
-  await openDemo(page)
+  await openDemo(page, 'insights')
   const card = page.locator('.balance-card')
-  await expect(card.locator('.big')).toHaveText('฿3,481')
+  const amount = card.locator('.big').first()
+  await expect(amount).toHaveText('฿3,481')
   await card.getByRole('button', { name: /^18 November/ }).hover()
-  await expect(card.locator('.big')).toHaveText('-฿100')
+  await expect(amount).toHaveText('-฿100')
   await card.getByRole('button', { name: /^30 November/ }).hover()
   await expect(card).toContainText('30 November, estimated')
   await expect(card.locator('path.is-estimate')).toHaveCount(1)
@@ -144,7 +204,7 @@ test('OVW-29 the balance is solid until today and dashed after it', async ({ pag
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
   test('OVW-38 a finger that slides over the balance chooses the day', async ({ page }) => {
-    await openDemo(page)
+    await openDemo(page, 'insights')
     const card = page.locator('.balance-card')
     const place = async (name: RegExp) => {
       const { x, y, width, height } = (await card.getByRole('button', { name }).boundingBox())!
@@ -179,7 +239,7 @@ test('OVW-35 Pocker says something else when it is pressed', async ({ page }) =>
   expect(await moves()).toBe(0)
 })
 /** The demo with something else in it. */
-async function changeDemo(page: Page, change: string) {
+async function changeDemo(page: Page, change: string, section = 'overview') {
   await openDemo(page)
   // the demo is kept after its first change
   await page.goto('/demo/settings')
@@ -190,7 +250,7 @@ async function changeDemo(page: Page, change: string) {
     new Function('ledger', code)(kept.ledger)
     sessionStorage.setItem('demo', JSON.stringify(kept))
   }, change)
-  await page.goto('/demo/overview')
+  await page.goto(`/demo/${section}`)
 }
 /** Everything Pocker can say. */
 async function allLines(page: Page) {
@@ -218,11 +278,11 @@ test('Pocker knows the limit for all spending', async ({ page }) => {
   expect(lines).not.toContain('No limit passed')
 })
 test('FCT-08 the page says where the forecast comes from', async ({ page }) => {
-  await changeDemo(page, "ledger.forecasts = [{ made_on: '2026-11-22', wants_to_come: 66100, method: 'ml', days_of_data: 145 }]")
+  await changeDemo(page, "ledger.forecasts = [{ made_on: '2026-11-22', wants_to_come: 66100, method: 'ml', days_of_data: 145 }]", 'insights')
   const card = page.locator('.wants-card')
   await expect(card).toContainText('ML expects ฿2,595 by 30 November, from 145 days of entries.')
   await expect(card).not.toContainText('daily average')
-  await changeDemo(page, "ledger.forecasts = []; ledger.transactions = ledger.transactions.filter((t) => t.happened_on >= '2026-10-01')")
+  await changeDemo(page, "ledger.forecasts = []; ledger.transactions = ledger.transactions.filter((t) => t.happened_on >= '2026-10-01')", 'insights')
   await expect(card).toContainText('Your daily average takes them to')
   await expect(card).toContainText('With 60 days of entries ML works it out, which is more exact.')
 })
@@ -235,13 +295,45 @@ test('OVW-34 somebody new meets a friendly Pocker and no warnings', async ({ pag
 })
 test('what is due next is listed with its date', async ({ page }) => {
   await openDemo(page)
-  await expect(page.locator('.coming-up li')).toHaveText([/24Nov.*Mint pays you back.*Lunch and tickets.*\+฿300/, /25Nov.*Cloud storage.*Subscription.*-฿35/, /30Nov.*Pay back Ploy.*Textbooks.*-฿300/, /1Dec.*Rent.*Every month.*-฿1,500/, /5Dec.*Laptop.*Payment 5 of 10.*-฿1,500/])
+  await expect(page.locator('.coming-up li')).toHaveText([/24Nov.*Mint pays you back.*Lunch and tickets.*\+฿300/, /25Nov.*Cloud storage.*Subscription.*-฿35/, /30Nov.*Pay back Ploy.*Textbooks.*-฿300/, /1Dec.*Rent.*Every month.*-฿1,500/])
 })
 test('six months of spending says how each month compares', async ({ page }) => {
-  await openDemo(page)
+  await openDemo(page, 'insights')
   const card = page.locator('.six-months')
   await expect(card.locator('.pill')).toHaveText('Going down')
   await expect(card).toContainText('November: ฿9,499 so far, about ฿11,662 by 30 Nov. ฿588 less than October.')
   await card.getByRole('button', { name: /^September/ }).hover()
   await expect(card).toContainText('September: ฿12,800. ฿900 more than August.')
+})
+test('OVW-45 Insights says what to do first and answers three questions, each with the way to its card', async ({ page }) => {
+  await openDemo(page, 'insights')
+  const answers = page.locator('.answers')
+  await expect(answers.locator('strong')).toHaveText('Leave Shopping until 1 December')
+  await expect(answers).toContainText('It is ฿190 over its limit. Spend ฿21 less a day on wants and you reach your ฿1,000 goal.')
+  await expect(answers.locator('li b')).toHaveText(['Yes, about ฿1,318 is left on 30 November', 'Yes, about ฿588 less than October', 'Yes, all 22 days of November so far'])
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const [question, card] of [['Will my money last?', '#balance'], ['Am I spending less than before?', '#six-months'], ['Did I log every day?', '#entries'], ['See where to cut', '#where-to-cut']] as const) {
+    await answers.getByRole('link', { name: question }).click()
+    await expect(page.locator(card)).toBeFocused()
+    await expect.poll(async () => Math.round((await page.locator(card).boundingBox())!.y)).toBeLessThan(40)
+  }
+  await page.getByRole('link', { name: 'Back to top' }).click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  await expect(page.locator('main')).toBeFocused()
+})
+test('OVW-46 the balance chart says its forecast in words', async ({ page }) => {
+  await openDemo(page, 'insights')
+  const guess = page.locator('.balance-guess')
+  await expect(guess).toContainText('Forecast for 30 November')
+  await expect(guess).toContainText('About ฿1,318')
+  await expect(guess).toContainText('If you go on at about ฿270 a day, bills included. It stays above zero.')
+  await changeDemo(page, "ledger.accounts[0].opening_balance -= 260000", 'insights')
+  await expect(guess).toContainText('It runs out around 26 November.')
+  await expect(page.locator('.answers strong')).toHaveText('Spend ฿161 less a day')
+})
+test('WEB-29 the name in the last line opens Overview', async ({ page }) => {
+  await openDemo(page, 'goals')
+  await page.locator('footer').getByRole('link', { name: 'Money Pocker' }).click()
+  await expect(page).toHaveURL(/\/demo\/overview$/)
+  await expect(page.locator('main h1')).toHaveText('Overview')
 })

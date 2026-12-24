@@ -26,12 +26,12 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | C7 | Income and spending | QCK-01, QCK-02, QCK-03, QCK-04, QCK-05, QCK-06, QCK-07, QCK-08, QCK-09, QCK-10, QCK-11, QCK-12, QCK-13, QCK-14, QCK-15, QCK-16, QCK-17, QCK-21, QCK-22, THA-01, THA-02, THA-03, THA-04, THA-05, THA-06, THA-07, THA-08, THA-09 |
 | C8 | Income and spending | QCK-09, QCK-10, QCK-18, QCK-19, QCK-20 |
 | C9 | Income and spending | QCK-23, QCK-24, QCK-25, QCK-26 |
-| D1 | Overview | LED-12, LED-13, LED-14, LED-15, LED-16, OVW-01, OVW-02, OVW-03, OVW-29, FCT-02 |
+| D1 | Overview | LED-12, LED-13, LED-14, LED-15, LED-16, OVW-01, OVW-02, OVW-03, OVW-29, OVW-38, OVW-39, OVW-40, OVW-42, OVW-44, OVW-45, OVW-46, FCT-02 |
 | D2 | Overview | OVW-04, OVW-05, OVW-06, OVW-07, OVW-08 |
 | D3 | Overview | OVW-06, OVW-09, OVW-10, OVW-11 |
 | D4 | Overview | LED-12, OVW-12, OVW-13, OVW-14 |
-| D5 | Overview | OVW-15, OVW-16, OVW-17, OVW-18, OVW-36 |
-| D6 | Overview | OVW-19, OVW-20, OVW-21 |
+| D5 | Overview | OVW-15, OVW-16, OVW-17, OVW-18, OVW-36, OVW-41 |
+| D6 | Overview | OVW-19, OVW-20, OVW-21, OVW-43 |
 | D7 | Overview | OVW-22, OVW-23, OVW-24, OVW-25, OVW-26, OVW-27, OVW-28 |
 | E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17, GOL-27, GOL-28 |
 | E2 | Goals and limits | GOL-05, GOL-06, GOL-07, NOT-01, NOT-02, NOT-03, NOT-06, NOT-12 |
@@ -60,7 +60,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J8 | Forecast, alerts and smart help | GES-16 |
 | J9 | Forecast, alerts and smart help | GES-17, GES-18, GES-19, GES-20, GES-21, GES-22, GES-23, GES-24, GES-25, GES-26 |
 | K1 | Whole site | WEB-01 |
-| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26, WEB-27, WEB-28 |
+| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26, WEB-27, WEB-28, WEB-29 |
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08 |

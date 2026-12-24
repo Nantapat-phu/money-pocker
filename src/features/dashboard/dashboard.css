@@ -1,0 +1,6 @@
+.dashboard .lead { font-size: var(--text-lead); font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; }
+.dashboard .is-out { color: var(--color-link); }
+.dashboard .lines b { font-weight: 500; }
+.dashboard .lines small { display: block; font-size: var(--text-note); }
+.dashboard dl:not(.how-sum) > div { display: flex; flex-direction: column; }
+@keyframes grow-up { from { transform: scaleY(0); } }

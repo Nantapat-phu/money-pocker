@@ -1,10 +1,12 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { dayOfMonth } from '@/domain/dates'
+import { compareMonths } from '@/domain/compare'
+import { addDays, dayOfMonth } from '@/domain/dates'
 import { calendarWeeks, dayTotals } from '@/domain/month-calendar'
 import { totalOf } from '@/domain/ledger'
-import { isWithin } from '@/domain/periods'
+import { BAHT } from '@/domain/money'
+import { isWithin, shiftPeriod } from '@/domain/periods'
 import type { Day } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
@@ -24,7 +26,7 @@ type Props = ShownMonth & { picked: Day; onPick: (day: Day) => void; view: Calen
 const plain = (satang: number) => baht(satang).replace('฿', '')
 
 /** Money in and out of every day. Pointing at a day lists its entries, choosing it keeps them beside the calendar. */
-export function MonthCalendar({ period, entries, picked, onPick, view, onView }: Props) {
+export function MonthCalendar({ period, entries, isNow, picked, onPick, view, onView }: Props) {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
   const entryAbout = useEntryAbout()
@@ -35,10 +37,21 @@ export function MonthCalendar({ period, entries, picked, onPick, view, onView }:
   const totals = useMemo(() => dayTotals(entries), [entries])
   const marked = new Set(ledger.no_spend_days.map((d) => d.day))
   const [income, spending] = [totalOf(entries, 'income'), totalOf(entries, 'expense')]
+  const last = useMemo(() => compareMonths(ledger, period, today), [ledger, period, today])
   const onOpen = entries.filter((entry) => entry.happened_on === open)
   const hasIncome = view !== 'spending'
   const hasSpending = view !== 'income'
 
+  const compared = () => {
+    const average = t('{amount} a day', { amount: baht(last.spent / last.days) })
+    if (!last.hasBefore) return average
+    const more = last.spent - last.before
+    const before = shiftPeriod(period, -1)
+    const say = { average, amount: baht(Math.abs(more)), before: isNow && last.days < before.days ? dates.long(addDays(before.start, last.days - 1)) : dates.month(before.month) }
+    if (Math.abs(more) < BAHT / 2) return average
+    if (say.before === dates.month(before.month)) return more > 0 ? t('{average}, {amount} more than {before}', say) : t('{average}, {amount} less than {before}', say)
+    return more > 0 ? t('{average}, {amount} more than by {before}', say) : t('{average}, {amount} less than by {before}', say)
+  }
   return (
     <section className="card is-roomy month-calendar" style={{ '--span': 8 }}>
       <div className="row">
@@ -49,7 +62,7 @@ export function MonthCalendar({ period, entries, picked, onPick, view, onView }:
         <Segmented label={t('Show on the calendar')} value={view} onChange={onView} options={[{ value: 'both', label: t('Both') }, { value: 'spending', label: t('Spending') }, { value: 'income', label: t('Income') }]} />
       </div>
       <dl className="month-totals">
-        <div><dt className="sub">{t('Spending')}</dt><dd className="big is-out"><RollingNumber value={spending} format={baht} /></dd></div>
+        <div><dt className="sub">{t('Spending')}</dt><dd className="big is-out"><RollingNumber value={spending} format={baht} /></dd><dd className="sub note">{compared()}</dd></div>
         <div><dt className="sub">{t('Income')}</dt><dd className="big is-in"><RollingNumber value={income} format={baht} /></dd></div>
         <div><dt className="sub">{t('Left over')}</dt><dd className="big"><RollingNumber value={income - spending} format={baht} /></dd></div>
       </dl>

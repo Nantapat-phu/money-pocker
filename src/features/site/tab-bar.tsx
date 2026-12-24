@@ -11,7 +11,7 @@ import { isReady } from './pages'
 import { SECTIONS, type Section } from './sections'
 import { useSite } from './site-provider'
 
-const MORE = (['accounts', 'upcoming', 'loans'] as const).filter(isReady)
+const MORE = (['insights', 'accounts', 'upcoming', 'loans'] as const).filter(isReady)
 
 /** The menu on a phone, within reach of a thumb. */
 export function TabBar({ current }: { current: Section }) {

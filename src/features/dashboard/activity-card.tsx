@@ -26,7 +26,7 @@ export function ActivityCard() {
   const text = yearOf(from) === yearOf(today) ? dates.long : dates.longYear
 
   return (
-    <section className="card is-roomy is-dark on-dark activity-card" style={{ '--span': 12 }}>
+    <section id="entries" tabIndex={-1} className="card is-roomy is-dark on-dark activity-card" style={{ '--span': 7 }}>
       <div className="row">
         <HowTitle title={t('Entries per day')}>
           <p>{t('Entries of every kind count. The three numbers use whole weeks only, so a week that is not over yet does not pull them down.')}</p>

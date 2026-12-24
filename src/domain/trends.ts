@@ -11,6 +11,8 @@ const ENOUGH_MONTHS = 3
 const SHOWN = 5
 /** With this many entries the rest of the month is likely to go on like before. */
 const HABIT = 4
+/** A month that is this little apart from the one before is about the same. */
+export const STEADY = 0.02
 
 /** The usual change a month: the middle one of the changes between every two months, so one unusual month does not decide it. */
 export const usualChange = (values: number[]) => median(values.flatMap((from, i) => values.slice(i + 1).map((to, n) => (to - from) / (n + 1))))
@@ -78,7 +80,7 @@ export function monthlySpending(ledger: Ledger, today: Day): MonthSpending[] {
   // the first month did not rise from nothing
   return months.map((month, i) => {
     const before = months[i - 1]
-    return { ...month, direction: before && i > first && first >= 0 ? directionOf(month.expected - before.expected, before.expected, 0.02) : 'steady' }
+    return { ...month, direction: before && i > first && first >= 0 ? directionOf(month.expected - before.expected, before.expected, STEADY) : 'steady' }
   })
 }
 

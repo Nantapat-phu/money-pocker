@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useMemo } from 'react'
+import { compareMonths } from '@/domain/compare'
 import { limitsIn } from '@/domain/limits'
 import { sum } from '@/domain/money'
 import { ENOUGH_DAYS } from '@/domain/wants-history'
@@ -17,8 +18,9 @@ const SHOWN = 4
 /** The wants that take the most, next to their limits. */
 export function WantsCard({ now, period, isNow }: ShownMonth) {
   const { t, tName, dates } = useI18n()
-  const { base, ledger } = useSite()
+  const { base, ledger, today } = useSite()
   const wants = useMemo(() => limitsIn(ledger, period).filter((l) => l.category.necessity === 'want' && (l.spent || l.limit)), [ledger, period])
+  const { days, daysWithoutWants } = useMemo(() => compareMonths(ledger, period, today), [ledger, period, today])
   const over = wants.filter((l) => l.state === 'over')
   const spent = sum(wants, (l) => l.spent)
   const say = { spent: baht(spent), limit: baht(sum(wants, (l) => l.limit ?? 0)), month: dates.month(period.month) }
@@ -27,7 +29,7 @@ export function WantsCard({ now, period, isNow }: ShownMonth) {
   const forecast = { amount: baht(now.wantsTotal), day: dates.long(now.period.end), days: now.daysOfData }
 
   return (
-    <section className="card wants-card">
+    <section id="where-to-cut" tabIndex={-1} className="card is-roomy wants-card" style={{ '--span': 5 }}>
       <div className="row"><HowTitle title={t('Where to cut')}>
           <p>{t('What you spent on each want in {month}, next to its limit. The mark gets a colour from 80% of it.', say)}</p>
           {isNow && now.daysLeft > 0 && <p>{now.method === 'ml' ? t('For the rest of the month ML looks at the days on which you usually spend more, such as weekends and after payday.') : t('The rest of the month goes on at your daily average, and payments still due are added.')}</p>}
@@ -55,6 +57,7 @@ export function WantsCard({ now, period, isNow }: ShownMonth) {
           {isNow && now.daysLeft > 0 && now.method === 'formula' && now.daysOfData <= ENOUGH_DAYS && t('With 60 days of entries ML works it out, which is more exact.')}
         </p>
       )}
+      <p className="wants-free"><b>{t('{n} of {count} days', { n: daysWithoutWants, count: days })}</b> <span className="sub note">{t('with no wants')}</span></p>
     </section>
   )
 }

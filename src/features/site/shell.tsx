@@ -54,7 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="content" tabIndex={-1} key={section}>{children}</main>
-      <Footer />
+      <Footer home={`${base}/overview`} />
       <TabBar current={section} />
     </div>
   )
