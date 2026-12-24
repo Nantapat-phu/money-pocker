@@ -83,6 +83,7 @@ test('AUT-04 every page sends a signed-out visitor to Sign in', async ({ request
   }
 })
 test('AUT-05 a server action refuses a signed-out visitor', async ({ page, request }) => {
+  await page.clock.setSystemTime(new Date('2026-11-22T15:00:00+07:00'))
   await signIn(page)
   // the greeting knows the hour once the page listens
   await expect(page.locator('main h2').first()).toContainText('Good afternoon')

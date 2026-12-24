@@ -24,6 +24,21 @@ export function hop(element: HTMLElement, height: number) {
   )
 }
 
+/** A light bounce that says "here it is", for something as large as a card. */
+export function nudge(element: HTMLElement) {
+  if (isCalm()) return
+  element.animate(
+    [
+      { transform: 'translateY(0)', easing: RISE },
+      { transform: 'translateY(-14px)', offset: 0.32, easing: FALL },
+      { transform: 'translateY(0)', offset: 0.62, easing: RISE },
+      { transform: 'translateY(-4px)', offset: 0.8, easing: FALL },
+      { transform: 'translateY(0)' },
+    ],
+    { duration: 640, id: 'nudge' },
+  )
+}
+
 /** Throws coins up from a point. They fall and fade before the bottom of the screen. */
 function throwCoins(x: number, y: number, count: number) {
   if (isCalm()) return

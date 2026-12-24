@@ -34,3 +34,6 @@
 | WEB-27 | K2 | demo | A page that stays open past midnight shows the new day | Open Overview at 23:59:30 and wait a minute | The day card goes from Today, 22 November to Yesterday, 22 November |
 | WEB-28 | K2 | demo | Every page ends with the same line | Open every page of the demo and the two pages about the site on a computer and a phone, scroll to the end, press Privacy, then Back | The name, Privacy, Terms and "Free to use" are at the bottom, also on a page with little on it, and nothing covers them. Back returns to the page the visitor came from |
 | WEB-29 | K2 | demo | The name in the last line opens Overview | Open Goals in the demo and press Money Pocker at the bottom | Overview of the demo |
+| WEB-30 | K2 | demo | Pressing beside the menu of a phone only closes it | On a phone, open Menu and press Previous month under it. Open it again and press Transactions | The menu closes and the month stays. Then Transactions opens and the menu is closed |
+| WEB-31 | K2 | demo | A phone does not zoom in on a field | Open every page on a phone and measure the letters in every field | 16 pixels or more. An iPhone zooms in on less |
+| WEB-32 | K2 | demo | The demo opens when its Thai words do not load | Choose Thai, block the file with the Thai words, then open Goals | The page opens in English instead of staying blank |

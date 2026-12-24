@@ -1,6 +1,6 @@
 # Test cases
 
-523 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+527 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
@@ -39,7 +39,7 @@
 | unit | Vitest on `src/domain` and on server code with the outside service replaced | 293 | No |
 | py | pytest on `ml/` and `api/` | 7 | No |
 | db | A local PostgreSQL 16 with the project's schema | 39 | No |
-| demo | Playwright on the demo, plus the signed-in pages with a local database | 168 | No |
+| demo | Playwright on the demo, plus the signed-in pages with a local database | 172 | No |
 | check | A person or a script reads the result | 8 | Some |
 | live | The deployed site with real sign in | 8 | Yes, so these wait |
 

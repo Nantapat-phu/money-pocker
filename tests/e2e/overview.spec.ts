@@ -51,10 +51,42 @@ test('OVW-40 the bars grow one after the other, and change to those of another m
   // the bar stays, so its height can move
   await expect(now).toHaveAttribute('data-same', 'yes')
 })
+for (const width of [1440, 390]) test(`OVW-47 each bar says where the most of its week went, ${width} wide`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 })
+  await openDemo(page)
+  const bars = page.locator('.week-bars button')
+  const tip = page.locator('.week-tip')
+  const card = (await page.locator('.week-card').boundingBox())!
+  for (const [i, days, amount] of [[0, '19 Oct to 25 Oct', '฿1,965'], [3, '9 Nov to 15 Nov', '฿1,895'], [4, '16 Nov to 22 Nov', '฿1,999']] as const) {
+    await bars.nth(i).hover()
+    await expect(tip.locator('.row')).toHaveText(`${days}${amount}`)
+    await expect(tip.locator('li')).toHaveCount(3)
+    await page.waitForTimeout(250) // it slides to the bar
+    const box = (await tip.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(card.x)
+    expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width)
+  }
+  await expect(tip.locator('li')).toHaveText([/Food.*635/, /Shopping.*575/, /Entertainment.*270/])
+  await page.locator('main h2').first().hover()
+  await expect(tip).toHaveCount(0)
+  await bars.nth(1).focus()
+  await expect(tip).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(tip).toHaveCount(0)
+})
+test('OVW-41 the demo ends yesterday until the evening', async ({ page }) => {
+  await page.clock.setSystemTime(new Date('2026-11-22T02:41:00+07:00'))
+  await openDemo(page)
+  await expect(page.locator('.day-card h2')).toHaveText('Yesterday, 21 November')
+  await expect(page.locator('.day-card li').first()).toBeVisible()
+})
 test('OVW-41 before anything is logged today, the card has the last day with entries', async ({ page }) => {
   await page.clock.setSystemTime(new Date('2026-11-23T09:00:00+07:00'))
-  await changeDemo(page, "ledger.transactions = ledger.transactions.filter((t) => t.happened_on < '2026-11-23'); ledger.no_spend_days = []")
+  await changeDemo(page, "ledger.transactions = ledger.transactions.filter((t) => t.happened_on < '2026-11-23'); ledger.no_spend_days = []; ledger.profile.week_start_day = 1")
   await expect(page.locator('.day-card h2')).toHaveText('Yesterday, 22 November')
+  // OVW-40 the week is new too, so it says where the one before went
+  await expect(page.locator('.week-card h3')).toHaveText('The week before, most of it went to')
+  await expect(page.locator('.week-top li')).toHaveText([/Food/, /Shopping/, /Entertainment/])
   await expect(day(page, '22 November')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.day-card li').first()).toBeVisible()
   await day(page, '23 November').click()
@@ -315,6 +347,8 @@ test('OVW-45 Insights says what to do first and answers three questions, each wi
   for (const [question, card] of [['Will my money last?', '#balance'], ['Am I spending less than before?', '#six-months'], ['Did I log every day?', '#entries'], ['See where to cut', '#where-to-cut']] as const) {
     await answers.getByRole('link', { name: question }).click()
     await expect(page.locator(card)).toBeFocused()
+    // a light bounce when it is there
+    await page.waitForFunction((id) => document.querySelector(id)!.getAnimations().some((a) => a.id === 'nudge'), card)
     await expect.poll(async () => Math.round((await page.locator(card).boundingBox())!.y)).toBeLessThan(40)
   }
   await page.getByRole('link', { name: 'Back to top' }).click()

@@ -1,9 +1,9 @@
 import { test as base, expect, type Page } from '@playwright/test'
 
-/** Every test runs on Sunday 22 November 2026, in Thailand. */
+/** Every test runs on the evening of Sunday 22 November 2026, in Thailand, when the demo has entries for that day. */
 export const test = base.extend({
   page: async ({ page }, runTest) => {
-    await page.clock.install({ time: new Date('2026-11-22T12:00:00+07:00') })
+    await page.clock.install({ time: new Date('2026-11-22T20:30:00+07:00') })
     const problems: string[] = []
     page.on('pageerror', (error) => problems.push(error.message))
     page.on('console', (message) => message.type() === 'error' && /hydrat|React|key/i.test(message.text()) && problems.push(message.text()))

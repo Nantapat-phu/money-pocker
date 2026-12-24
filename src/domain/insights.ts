@@ -35,21 +35,33 @@ export function roomADay(ledger: Ledger, now: Outlook, today: Day): Room {
   return { keeps: over(0) ? 'income' : 'nothing', aDay: over(0), due, days }
 }
 
-/** The spending of the week of a day and the four before it, and what most of it went to. */
+/** The spending of the week of a day and the four before it, and what most of each went to. */
 export function weekOf({ transactions, categories, profile }: Pick<Ledger, 'transactions' | 'categories' | 'profile'>, day: Day) {
   const start = startOfWeek(day, profile.week_start_day)
   const daysGone = daysBetween(start, day)
-  const spentIn = (from: Day, days: number) => totalOf(entriesIn(transactions, { start: from, end: addDays(from, days) }), 'expense')
-  const spending = spendingByCategory(entriesIn(transactions, { start, end: day }))
-  const weeks = Array.from({ length: WEEKS }, (_, i) => addDays(start, (i - WEEKS + 1) * 7)).map((from) => ({ start: from, spent: spentIn(from, from === start ? daysGone : 6) }))
+  const weekFrom = (from: Day, days: number) => {
+    const entries = entriesIn(transactions, { start: from, end: addDays(from, days) })
+    const spending = spendingByCategory(entries)
+    return {
+      start: from,
+      end: addDays(from, days),
+      spent: totalOf(entries, 'expense'),
+      top: categories.filter((c) => spending.get(c.id)).map((category) => ({ category, spent: spending.get(category.id)! })).sort((a, b) => b.spent - a.spent).slice(0, TOP),
+    }
+  }
+  const weeks = Array.from({ length: WEEKS }, (_, i) => addDays(start, (i - WEEKS + 1) * 7)).map((from) => weekFrom(from, from === start ? daysGone : 6))
+  const [last, now] = weeks.slice(-2) as [(typeof weeks)[0], (typeof weeks)[0]]
+  // on the first morning of a week there is only the one before to tell about
+  const topIsBefore = now.top.length === 0
   return {
     weeks,
-    spent: weeks.at(-1)!.spent,
+    spent: now.spent,
     /** On the same days of the week before. */
-    before: spentIn(addDays(start, -7), daysGone),
+    before: weekFrom(last.start, daysGone).spent,
     hasBefore: transactions.some((t) => t.happened_on <= addDays(day, -7)),
     isWhole: daysGone === 6,
-    top: categories.filter((c) => spending.get(c.id)).map((category) => ({ category, spent: spending.get(category.id)! })).sort((a, b) => b.spent - a.spent).slice(0, TOP),
+    top: topIsBefore ? last.top : now.top,
+    topIsBefore,
   } // prettier-ignore
 }
 

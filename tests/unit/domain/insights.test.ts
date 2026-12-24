@@ -62,9 +62,22 @@ describe('OVW-40 the spending by week', () => {
     const { spent, before, isWhole } = weekOf(nov, '2026-11-18')
     expect([spent / B, before / B, isWhole]).toEqual([1080, 1015, false])
   })
+  test('each week says where the most of it went', () => {
+    const { weeks } = weekOf(nov, TODAY)
+    expect(weeks[3]).toMatchObject({ start: '2026-11-09', end: '2026-11-15', spent: 1895 * B })
+    expect(weeks[3]!.top).toHaveLength(3)
+    expect(weeks.map((w) => w.top.every((c, i) => !i || c.spent <= w.top[i - 1]!.spent))).toEqual([true, true, true, true, true])
+  })
+  test('while nothing is spent this week, it says where the week before went', () => {
+    expect(weekOf(nov, TODAY).topIsBefore).toBe(false)
+    const { spent, top, topIsBefore } = weekOf(nov, '2026-11-23')
+    expect([spent, topIsBefore]).toEqual([0, true])
+    expect(top.map((c) => [c.category.name, c.spent / B])).toEqual([['Food', 635], ['Shopping', 575], ['Entertainment', 270]])
+    expect(weekOf(with_(on('2026-11-23', 40)), '2026-11-23')).toMatchObject({ topIsBefore: false, top: [{ spent: 40 * B }] })
+  })
   test('weeks can start on Sunday', () => {
     const sunday = { ...nov, profile: { ...nov.profile, week_start_day: 0 as const } }
-    expect(weekOf(sunday, TODAY).weeks.at(-1)).toEqual({ start: '2026-11-22', spent: 224 * B })
+    expect(weekOf(sunday, TODAY).weeks.at(-1)).toMatchObject({ start: '2026-11-22', spent: 224 * B })
   })
 })
 
