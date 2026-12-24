@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { calendarIn, nextBillDay, nextInstallment, paymentsLeft, unpaidUntil, type Due } from '@/domain/schedule'
+import { entriesIn, totalOf } from '@/domain/ledger'
 import { splitPrice } from '@/domain/shares'
 import { loanStates, owedTotals } from '@/domain/loans'
 import { B, entry, november, refusal, TODAY } from '../../support/november'
@@ -26,6 +27,12 @@ test('CAL-05 something overdue does not disappear', () => {
     const rent = unpaidUntil(nov, today, today).filter((d) => d.name === 'Rent')
     expect(rent[0]).toMatchObject({ day: '2026-12-01', status: 'overdue' })
   }
+})
+test('CAL-06 a due date is not spending until it is paid', () => {
+  const spentIn = (ledger: typeof nov) => totalOf(entriesIn(ledger.transactions, DEC), 'expense')
+  const paid = { ...nov, transactions: [...nov.transactions, entry({ amount: 1500 * B, happened_on: '2026-12-01' })] }
+  expect(calendarIn(nov, DEC, TODAY).filter((d) => d.name === 'Rent')).toHaveLength(1)
+  expect([spentIn(nov), spentIn(paid)]).toEqual([0, 1500 * B])
 })
 describe('CAL-09 a credit card bill', () => {
   const cards = (ledger: typeof nov) => short(unpaidUntil(ledger, '2027-03-01', TODAY).filter((d) => d.kind === 'card'))
