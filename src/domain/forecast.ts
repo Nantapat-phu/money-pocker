@@ -1,6 +1,6 @@
 import { dayIn, daysBetween } from './dates'
 import { entriesIn, totalOf, wantsAndNeeds } from './ledger'
-import { sum } from './money'
+import { BAHT, sum } from './money'
 import { periodOf, shiftPeriod, type Period } from './periods'
 import { unpaidUntil, type Due } from './schedule'
 import type { Day, Forecast, Ledger, Satang, Transaction } from './types'
@@ -16,6 +16,8 @@ export type Outlook = {
   /** Expected until the end of the month, in satang with fractions. Round when it is shown. */
   moreWants: number
   moreNeeds: number
+  /** The part of the wants that is for payments with a due date. */
+  dueWants: Satang
   wantsTotal: number
   /** What is likely to be left of this month's income. */
   saving: number
@@ -56,6 +58,7 @@ export function outlook(ledger: Ledger, today: Day): Outlook {
   const first = ledger.transactions.reduce((min, t) => (t.happened_on < min ? t.happened_on : min), today)
   return {
     period, daysGone, daysLeft, income, spent, wants, needs, moreWants, moreNeeds,
+    dueWants: total(dueWants),
     wantsTotal: wants + moreWants,
     saving: income - spent - moreWants - moreNeeds,
     method: usesModel ? 'ml' : 'formula',
@@ -72,3 +75,6 @@ function expectedIncome({ transactions, paydays }: Ledger, period: Period, today
   }))
   return stillToCome ? Math.max(income, totalOf(entriesIn(transactions, shiftPeriod(period, -1)), 'income')) : income
 }
+
+/** What to spend less each day to get there, in whole baht and never too little. null on the last day, when there is nothing left to divide. */
+export const lessADay = (missing: number, daysLeft: number): Satang | null => (daysLeft ? Math.max(0, Math.ceil(missing / daysLeft / BAHT - 1e-6)) * BAHT : null)

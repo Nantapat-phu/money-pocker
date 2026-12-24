@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { outlook } from '@/domain/forecast'
+import { lessADay, outlook } from '@/domain/forecast'
 import type { Ledger } from '@/domain/types'
 import { B, CATEGORY, entry, november, TODAY } from '../../support/november'
 
@@ -55,4 +55,9 @@ test('a bill or an installment among the wants is counted once, not every day', 
   expect(baht(outlook(plan, '2026-11-04').moreWants)).toBe(1500)
   const paid = { ...plan, transactions: [entry({ happened_on: '2026-11-05', amount: 1500 * B, category_id: CATEGORY.Shopping, installment_id: 1, due_on: '2026-11-05' })] }
   expect(outlook(paid, '2026-11-05')).toMatchObject({ moreWants: 0, wantsTotal: 1500 * B })
+})
+test('OVW-02 and OVW-03 how much less a day', () => {
+  const { saving, daysLeft } = outlook(nov, TODAY)
+  expect(lessADay(1000 * B - saving, daysLeft)).toBe(21 * B)
+  expect([lessADay(160 * B, 8), lessADay(-5, 8), lessADay(100, 0)]).toEqual([20 * B, 0, null])
 })
