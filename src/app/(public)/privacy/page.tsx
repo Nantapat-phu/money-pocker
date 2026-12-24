@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <h2>Where it is</h2>
       <p>In a database in Singapore. Your forecast is worked out by the site&apos;s own code. Nothing is sent to an outside AI service, and there are no ads or trackers.</p>
       <h2>How to delete it</h2>
-      <p>Open Settings and choose Delete my account. Your profile, photo, accounts and every entry are removed at once and cannot be brought back. You can download a copy first.</p>
+      <p>Open Profile and choose Delete account. Your profile, photo, accounts and every entry are removed at once and cannot be brought back. You can download a copy first.</p>
       <h2>The demo</h2>
       <p>Watch demo uses made-up data in your own browser. Nothing you do there is sent or kept.</p>
       <p className="privacy-back"><Link className="button" href="/">Back to Sign in</Link></p>

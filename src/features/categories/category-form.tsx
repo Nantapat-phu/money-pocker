@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { isUsed } from '@/domain/categories'
-import { BAHT } from '@/domain/money'
+import { bahtTyped } from '@/domain/money'
 import { limitIn } from '@/domain/limits'
 import { periodOf } from '@/domain/periods'
 import type { Category } from '@/domain/types'
@@ -26,7 +26,7 @@ export function CategoryForm({ category, onDone }: Props) {
   const name = useNameBox(category?.name ?? '')
   const description = useNameBox(category?.description ?? '')
   const [kind, setKind] = useState<string>(category ? (category.necessity ?? 'income') : 'want')
-  const [limit, setLimit] = useState(openedLimit ? String(openedLimit / BAHT) : '')
+  const [limit, setLimit] = useState(openedLimit ? bahtTyped(openedLimit) : '')
   const [isRemoving, setRemoving] = useState(false)
   const form = useRef<HTMLFormElement>(null)
   const title = category ? tName(category.name) : ''

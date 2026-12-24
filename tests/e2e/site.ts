@@ -14,7 +14,7 @@ export const test = base.extend({
 export { expect }
 
 /** The pages that are in the menu so far, by their address. */
-export const SECTIONS = ['overview', 'accounts', 'settings']
+export const SECTIONS = ['overview', 'accounts', 'profile', 'settings']
 
 export async function openDemo(page: Page, section = 'overview') {
   await page.goto(`/demo/${section}`)

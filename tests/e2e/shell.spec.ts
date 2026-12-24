@@ -7,7 +7,7 @@ test('the profile menu opens with the keyboard, and Escape closes it', async ({ 
   await page.keyboard.press('Enter')
   await expect(page.getByRole('link', { name: 'Leave demo' })).toBeVisible()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Settings' })).toBeFocused()
+  await expect(page.getByRole('link', { name: 'Profile' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(opener).toBeFocused()
   await expect(page.getByRole('link', { name: 'Leave demo' })).toBeHidden()

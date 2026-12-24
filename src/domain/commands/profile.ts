@@ -3,22 +3,26 @@ import { msg } from '../errors'
 import type { Ledger, Profile } from '../types'
 import { read } from './read'
 
-const change = (set: Record<string, unknown>): Change[] => [{ op: 'update', table: 'profiles', match: {}, set, count: 1 }]
+const change = (set: Record<string, unknown>): Change[] => (Object.keys(set).length ? [{ op: 'update', table: 'profiles', match: {}, set, count: 1 }] : [])
 
 export type ProfileInput = { name: string; occupation: string; goal: string; paydays: number[] }
 
-export function saveProfile(ledger: Ledger, input: ProfileInput): Change[] {
+/** Saves only what is given, like the email alerts below. */
+export function saveProfile(ledger: Ledger, input: Partial<ProfileInput>): Change[] {
   const form = read(input)
-  const paydays = new Set(form.list('paydays', 31, (_, i) => read({ day: input.paydays[i] }).whole('day', 1, 31)))
-  const had = new Set(ledger.paydays.map((p) => p.day))
-  const added = [...paydays].filter((day) => !had.has(day))
+  const has = (field: keyof ProfileInput) => input[field] !== undefined
+  const set = {
+    ...(has('name') && { display_name: form.text('name', 60, msg('Enter a name.')) }),
+    ...(has('occupation') && { occupation: form.oneOf('occupation', ['student', 'working', 'both']) }),
+    ...(has('goal') && { saving_goal: form.amount('goal', { allowZero: true }) }),
+  }
+  return [...change(set), ...(has('paydays') ? paydaysTo(ledger, form.list('paydays', 31, (_, i) => read({ day: input.paydays![i] }).whole('day', 1, 31))) : [])]
+}
+function paydaysTo(ledger: Ledger, days: number[]): Change[] {
+  const had = ledger.paydays.map((p) => p.day)
+  const added = [...new Set(days)].filter((day) => !had.includes(day))
   return [
-    ...change({
-      display_name: form.text('name', 60, msg('Enter a name.')),
-      occupation: form.oneOf('occupation', ['student', 'working', 'both']),
-      saving_goal: form.amount('goal', { allowZero: true }),
-    }),
-    ...[...had].filter((day) => !paydays.has(day)).map((day): Change => ({ op: 'delete', table: 'paydays', match: { day } })),
+    ...had.filter((day) => !days.includes(day)).map((day): Change => ({ op: 'delete', table: 'paydays', match: { day } })),
     ...(added.length ? [{ op: 'insert', table: 'paydays', rows: added.map((day) => ({ day })) } satisfies Change] : []),
   ]
 }
@@ -54,6 +58,5 @@ const EMAIL_FIELDS: { [K in keyof EmailInput]: (form: ReturnType<typeof read>) =
 /** Saves only what is given, so an older tab does not put the rest back. */
 export function saveEmailAlerts(_: Ledger, input: Partial<EmailInput>): Change[] {
   const form = read(input)
-  const set = Object.assign({}, ...Object.entries(EMAIL_FIELDS).filter(([field]) => field in input).map(([, get]) => get(form)))
-  return Object.keys(set).length ? change(set) : []
+  return change(Object.assign({}, ...Object.entries(EMAIL_FIELDS).filter(([field]) => field in input).map(([, get]) => get(form))))
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { EmailInput } from '@/domain/commands/profile'
 import { msg } from '@/domain/errors'
 import type { Profile } from '@/domain/types'
@@ -9,7 +9,7 @@ import { FormError } from '@/ui/field'
 import { Segmented } from '@/ui/segmented'
 import { TimeField } from '@/ui/time-field'
 import { useSite } from '../site/site-provider'
-import { useSave } from '../site/use-save'
+import { useDraft } from '../site/use-draft'
 
 const EVERY = {
   daily: msg('What you spent and what is left, every day.'),
@@ -25,20 +25,7 @@ const asForm = (p: Profile, language: string): EmailInput => ({
 export function EmailAlerts({ languages }: { languages: readonly { value: 'en' | 'th'; label: string }[] }) {
   const { t, language } = useI18n()
   const { ledger, user } = useSite()
-  const { save, isSaving, wrong, problem } = useSave()
-  const [changed, setChanged] = useState<Partial<EmailInput>>({})
-  const [hasSaved, setSaved] = useState(false)
-  const form = { ...asForm(ledger.profile, language), ...changed }
-  const isSaved = hasSaved && Object.keys(changed).length === 0
-  const change = (part: Partial<EmailInput>) => setChanged({ ...changed, ...part })
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setSaved(false)
-    if (!(await save('saveEmailAlerts', changed, () => setChanged({})))) return
-    // unless something was changed while it was being saved
-    setChanged((now) => (now === changed ? {} : now))
-    setSaved(true)
-  }
+  const { form, changed, setChanged, change, submit, isSaving, isSaved, wrong, problem } = useDraft(asForm(ledger.profile, language))
   const turn = (field: 'log' | 'summary' | 'limits' | 'payments' | 'loans', isOn: boolean) => {
     const next = { ...changed, [field]: isOn }
     // the box of a time goes grey with its alert, so a time that is not right could not be corrected
@@ -64,7 +51,7 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
   )
 
   return (
-    <form className="card is-roomy email-alerts" style={{ '--span': 7 }} onSubmit={submit} noValidate>
+    <form className="card is-roomy email-alerts" style={{ '--span': 7 }} onSubmit={(e) => { e.preventDefault(); void submit('saveEmailAlerts') }} noValidate>
       <h2>{t('Email alerts')}</h2>
       <p className="sub">{t('Sent to {email}, the Google address you sign in with.', { email: user.email })}</p>
       <div className="row alert-language">

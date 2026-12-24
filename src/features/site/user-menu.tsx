@@ -6,6 +6,7 @@ import { useT } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { useDismiss } from '@/ui/use-dismiss'
 import { signOut } from '../auth/actions'
+import { Avatar } from './avatar'
 import { isReady } from './pages'
 import { useSite } from './site-provider'
 
@@ -28,7 +29,7 @@ export function UserMenu() {
       onBlur={(e) => e.currentTarget.contains(e.relatedTarget) || close()}
     >
       <button type="button" aria-label={t('Your profile and settings')} aria-expanded={isOpen} onClick={() => setOpen(true)}>
-        <span className="avatar" aria-hidden>{[...name][0]?.toUpperCase()}</span>
+        <Avatar />
       </button>
       <div className="user-menu-list">
         <div>

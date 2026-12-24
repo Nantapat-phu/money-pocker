@@ -1,0 +1,88 @@
+'use client'
+
+import Link from 'next/link'
+import { useState, useTransition } from 'react'
+import { useI18n } from '@/i18n/provider'
+import { FormError } from '@/ui/field'
+import { signOut } from '../auth/actions'
+import { isReady } from '../site/pages'
+import { useSite } from '../site/site-provider'
+import { deleteAccount } from './actions'
+import { AboutYou } from './about-you'
+import { PhotoCard } from './photo-card'
+import './profile-page.css'
+
+export function ProfilePage() {
+  const { t } = useI18n()
+  return (
+    <>
+      <header className="page-head"><div><h1>{t('Profile')}</h1><p>{t('Who you are and what you are saving for')}</p></div></header>
+      <div className="cards arrive">
+        <PhotoCard />
+        <AboutYou />
+        <SignedIn />
+        <DeleteAccount />
+      </div>
+    </>
+  )
+}
+
+function SignedIn() {
+  const { t } = useI18n()
+  const { mode } = useSite()
+  return (
+    <section className="card is-roomy" style={{ '--span': 7 }}>
+      <h2>{t('Signed in with Google')}</h2>
+      <p className="sub">{t('There is no separate password for this app. To change your email or password, use your Google account.')}</p>
+      <div className="card-end">
+        {mode === 'demo' ? <Link className="button" href="/">{t('Leave demo')}</Link> : <form action={signOut}><button className="button">{t('Sign out')}</button></form>}
+      </div>
+    </section>
+  )
+}
+
+function DeleteAccount() {
+  const { t } = useI18n()
+  const { base, mode } = useSite()
+  const [isAsking, setAsking] = useState(false)
+  const [message, setMessage] = useState('')
+  const [isDeleting, startDeleting] = useTransition()
+  const ask = (asking: boolean) => {
+    setAsking(asking)
+    setMessage('')
+  }
+  const remove = () => {
+    if (mode === 'demo') {
+      ask(false)
+      return setMessage(t('This is a sample account, so nothing was deleted.'))
+    }
+    startDeleting(async () => {
+      // leaves for Sign in when it worked
+      await deleteAccount().catch((error) => {
+        if (String(error?.digest).startsWith('NEXT_REDIRECT')) throw error
+        setMessage(t('Not deleted. Check your connection and try again.'))
+      })
+    })
+  }
+  return (
+    <section className="card is-roomy" style={{ '--span': 5 }}>
+      <h2>{t('Delete account')}</h2>
+      <p className="sub">{t('Removes your profile, accounts and every entry. This cannot be undone, so download a copy first.')}</p>
+      <div className="card-end">
+        {isReady('import') && <Link className="button" href={`${base}/import#export`}>{t('Download a copy')}</Link>}
+        <button type="button" className="button warns" aria-expanded={isAsking} onClick={() => ask(!isAsking)}>{t('Delete account')}</button>
+      </div>
+      {isAsking && (
+        <div className="form delete-form" role="group" aria-label={t('Delete everything for good?')}>
+          <p>{t('Delete everything for good?')}</p>
+          <FormError>{message}</FormError>
+          <div className="form-end">
+            <button type="button" className="button" onClick={() => ask(false)} autoFocus>{t('Keep my account')}</button>
+            <button type="button" className="button is-danger" disabled={isDeleting} onClick={remove}>{t('Yes, delete')}</button>
+          </div>
+        </div>
+      )}
+      <p className="note" role="status">{!isAsking && message}</p>
+    </section>
+  )
+}

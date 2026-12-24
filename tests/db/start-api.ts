@@ -10,6 +10,7 @@ const NAME = 'money_pocker_e2e'
 const PORT = 54399
 const API_PORT = 54398
 const SECRET = 'a-secret-that-only-signs-tokens-in-tests'
+const ADMIN = 'local-test-secret'
 const YEAR = 365 * 86_400
 
 await createDatabase(NAME)
@@ -54,6 +55,21 @@ async function bodyOf(request: IncomingMessage) {
   return Buffer.concat(parts)
 }
 
+/** The photos, by path. Who may reach which one is tested on the database itself. */
+const photos = new Map<string, Buffer>()
+function storage(method: string, path: string, body: Buffer, token = ''): { status: number; body: object | Buffer } {
+  const isMine = (name: string) => token === ADMIN || name.startsWith(`${idIn(token)}/`)
+  const json = () => JSON.parse(body.toString()) as { prefix: string; prefixes: string[] }
+  const all = [...photos.keys()].filter(isMine)
+  if (path === 'list/avatars') return { status: 200, body: all.filter((name) => name.startsWith(json().prefix)).map((name) => ({ name: name.split('/')[1] })) }
+  if (method === 'DELETE') return { status: 200, body: json().prefixes.filter((name) => all.includes(name) && photos.delete(name)).map((name) => ({ name })) }
+  const name = path.replace('avatars/', '')
+  if (method === 'POST' && isMine(name)) photos.set(name, body)
+  const photo = isMine(name) && photos.get(name)
+  if (!photo) return { status: 400, body: { message: 'Object not found' } }
+  return { status: 200, body: method === 'POST' ? { Key: path, Id: name } : photo }
+}
+
 createServer(async (request, response) => {
   const url = new URL(request.url!, `http://localhost:${PORT}`)
   const token = request.headers.authorization?.replace('Bearer ', '')
@@ -72,6 +88,16 @@ createServer(async (request, response) => {
     })
     response.writeHead(result.status, { 'content-type': result.headers.get('content-type') ?? 'application/json' })
     return response.end(Buffer.from(await result.arrayBuffer()))
+  }
+  if (url.pathname.startsWith('/storage/v1/object/')) {
+    const result = storage(request.method!, url.pathname.slice('/storage/v1/object/'.length), body, token)
+    return Buffer.isBuffer(result.body) ? response.writeHead(result.status, { 'content-type': 'image/jpeg' }).end(result.body) : answer(result.status, result.body)
+  }
+  if (url.pathname.startsWith('/auth/v1/admin/users/') && token === ADMIN) {
+    const id = url.pathname.split('/').at(-1)!
+    const user = await userOf(id)
+    if (request.method === 'DELETE') await db.query('delete from auth.users where id = $1', [id])
+    return user ? answer(200, user) : answer(404, { error: 'no such user' })
   }
   switch (url.pathname.replace('/auth/v1/', '')) {
     case 'authorize': {

@@ -18,7 +18,7 @@ export function SettingsPage() {
   return (
     <>
       <header className="page-head"><div><h1>{t('Settings')}</h1><p>{t('Categories, alerts, language and your data')}</p></div></header>
-      <div className="cards arrive">
+      <div className="cards arrive settings">
         <CategoriesCard />
         <EmailAlerts languages={LANGUAGES} />
         <div className="stack settings-side" style={{ '--span': 5 }}>

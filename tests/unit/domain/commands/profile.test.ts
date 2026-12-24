@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import { chooseMonthStart, saveEmailAlerts, saveProfile, type EmailInput, type ProfileInput } from '@/domain/commands/profile'
-import { november, refusal } from '../../../support/november'
+import { B, november, refusal } from '../../../support/november'
 
 const nov = november()
 const form: ProfileInput = { name: 'Pocker', occupation: 'student', goal: '1,000', paydays: [1, 20] }
@@ -17,6 +17,10 @@ test('SET-03 the saving goal cannot be negative or text', () => {
 })
 test('SET-12 a payday added twice is there once', () => {
   expect(save({ paydays: [20, 15, 15] }).paydays.map((p) => p.day).sort()).toEqual([15, 20])
+})
+test('DBS-09 only what changed is saved', () => {
+  expect(saveProfile(nov, { goal: '800' })).toEqual([{ op: 'update', table: 'profiles', match: {}, set: { saving_goal: 800 * B }, count: 1 }])
+  expect(saveProfile(nov, {})).toEqual([])
 })
 test('SET-13 a payday is a day from 1 to 31', () => {
   expect([0, 1, 31, 32, 1.5].map((day) => refused({ paydays: [day] }))).toEqual([true, false, false, true, true])

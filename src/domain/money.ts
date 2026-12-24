@@ -27,6 +27,8 @@ export function baht(satang: number): string {
   const whole = Math.round(Math.abs(satang) / BAHT)
   return `${satang < 0 && whole ? '-' : ''}฿${group(whole, 0)}`
 }
+/** As it stands in a box to type in. */
+export const bahtTyped = (satang: Satang) => (satang / BAHT).toLocaleString('en-US')
 /** With satang. */
 export const bahtExact = (satang: number) => `${satang < 0 ? '-' : ''}฿${group(Math.abs(satang) / BAHT, 2)}`
 /** One entry: satang are shown only when there are some. */

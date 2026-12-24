@@ -8,6 +8,7 @@ import { msg, RuleError } from '@/domain/errors'
 import type { Day, Ledger } from '@/domain/types'
 import { I18nProvider } from '@/i18n/provider'
 import { loadDictionary, type Dictionary } from '@/i18n/translate'
+import { changePhoto } from '../profile/actions'
 import { reloadLedger, runCommand } from './actions'
 
 export type SiteUser = { email: string }
@@ -18,6 +19,8 @@ type Site = {
   user: SiteUser
   ledger: Ledger
   today: Day
+  /** Changes the photo, given as a data address, or removes it. */
+  setPhoto: (photo: string | null) => Promise<void>
   /** Saves something. Throws a RuleError when it is refused, and then nothing has changed. */
   run: <N extends CommandName>(name: N, input: CommandInput<N>) => Promise<Ledger>
 }
@@ -97,7 +100,12 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
     return latest.current
   }, [mode, show, today])
 
-  const site = useMemo<Site>(() => ({ mode, base: mode === 'demo' ? '/demo' : '', user, ledger, today, run }), [mode, user, ledger, today, run])
+  const setPhoto = useCallback<Site['setPhoto']>(async (photo) => {
+    const photo_path = mode === 'demo' ? photo : await changePhoto(photo)
+    show({ ...latest.current, profile: { ...latest.current.profile, photo_path } })
+  }, [mode, show])
+
+  const site = useMemo<Site>(() => ({ mode, base: mode === 'demo' ? '/demo' : '', user, ledger, today, run, setPhoto }), [mode, user, ledger, today, run, setPhoto])
   return (
     <I18nProvider {...words}>
       <Context value={site}>{children}</Context>
