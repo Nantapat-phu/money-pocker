@@ -27,15 +27,25 @@ test('AUT-25 a tab that was left open does not stay in after signing out in anot
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
 })
 test('AUT-02 cancelling at Google returns to Sign in with a message', async ({ page }) => {
-  await page.route('**/auth/v1/authorize*', (route) => {
-    const back = new URL(new URL(route.request().url()).searchParams.get('redirect_to')!)
-    back.searchParams.set('error', 'access_denied')
-    return route.fulfill({ status: 302, headers: { location: back.href } })
+  await page.route('**/google?*', (route) => {
+    const back = new URL(route.request().url()).searchParams.get('redirect_uri')
+    return route.fulfill({ contentType: 'text/html', body: `<form method="post" action="${back}"><input name="error" value="access_denied"></form><script>document.forms[0].submit()</script>` })
   })
   await page.goto('/')
   await page.getByRole('button', { name: 'Continue with Google' }).click()
   await expect(page.getByText('You stopped at Google, so nothing was made.')).toBeVisible()
   await expect(page).toHaveURL(/\?problem=cancelled$/)
+})
+test('AUT-22 a token that was made for another browser does not sign in', async ({ page, request }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await page.waitForURL('**/overview')
+  const id = (await page.context().cookies('http://localhost:54399')).find((c) => c.name === 'google')!.value
+  for (const cookie of ['', 'google-sign-in=another /overview']) {
+    const answer = await request.post('/auth/google', { form: { id_token: `${id} stolen` }, headers: { cookie }, maxRedirects: 0 })
+    expect([answer.status(), new URL(answer.headers().location!).search]).toEqual([303, '?problem=sign-in'])
+    expect(answer.headers()['set-cookie'] ?? '').not.toContain('auth-token=')
+  }
 })
 test('AUT-21 no script can read the session or call another site', async ({ page }) => {
   await signIn(page)
@@ -89,14 +99,14 @@ test('AUT-19 the privacy page is open to everyone and says what is kept', async 
 })
 test('AUT-23 the button in the demo opens Google at once', async ({ page }) => {
   await openDemo(page, 'accounts')
-  const google = page.waitForRequest('**/authorize?*')
+  const google = page.waitForRequest('**/google?*')
   await page.getByRole('button', { name: 'Sign in with Google' }).click()
-  await google
+  expect(new URL((await google).url()).searchParams.get('redirect_uri')).toMatch(/\/auth\/google$/)
   await expect(page).toHaveURL(/\/overview$/)
   await expect(page.getByText('You are in the demo.')).toBeHidden()
   // somebody who is signed in already goes straight to their own pages
   await openDemo(page)
-  await page.route('**/authorize?*', (route) => route.abort())
+  await page.route('**/google?*', (route) => route.abort())
   await page.getByRole('button', { name: 'Sign in with Google' }).click()
   await expect(page).toHaveURL(/\d\/overview$/)
 })

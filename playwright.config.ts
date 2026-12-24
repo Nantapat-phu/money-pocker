@@ -25,6 +25,7 @@ export default defineConfig({
         SUPABASE_SECRET_KEY: 'local-test-secret',
         GMAIL_USER: 'nobody@example.com',
         GMAIL_APP_PASSWORD: 'none',
+        GOOGLE_SIGN_IN_URL: `${LOCAL_API}/google`,
       },
     },
   ],
