@@ -72,6 +72,10 @@ describe('where to cut', () => {
   test('GOL-08 when the goal will be reached, nothing needs cutting', () => {
     expect(plan(800)).toMatchObject({ missing: 0, cuts: { Shopping: 0, Entertainment: 0, Drinks: 0 } })
   })
+  test('nothing is missing without a goal, or when it is less than half a baht', () => {
+    expect(plan(0).missing).toBe(0)
+    expect(plan(838)).toMatchObject({ missing: 0, cuts: { Shopping: 0 } })
+  })
   test('GOL-09 it cuts the most overspent want first, by half at most', () => {
     expect(plan(1000)).toMatchObject({ isReachable: true, cuts: { Shopping: 130, Entertainment: 40, Drinks: 0 }, saving: 1007.73 })
   })

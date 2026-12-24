@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { periodOf, shiftPeriod } from '@/domain/periods'
-import { categoryTrends, type Direction } from '@/domain/trends'
+import { biggest, categoryTrends, type Direction } from '@/domain/trends'
 import { msg } from '@/domain/errors'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
@@ -15,9 +15,11 @@ export const DIRECTION_NAMES: Record<Direction, string> = { up: msg('Going up'),
 export function CategoryTrends() {
   const { t, tName, dates } = useI18n()
   const { ledger, today } = useSite()
+  // the sentence is about every category, the list shows the biggest changes
   const trends = useMemo(() => categoryTrends(ledger, today), [ledger, today])
+  const shown = biggest(trends)
   const thisMonth = periodOf(today, ledger.profile.month_start_day)
-  const most = Math.max(1, ...trends.map((trend) => Math.abs(trend.change)))
+  const most = Math.max(1, ...shown.map((trend) => Math.abs(trend.change)))
   const up = trends.find((trend) => trend.direction === 'up')
   const down = trends.findLast((trend) => trend.direction === 'down')
   const about = ({ category, change }: { category: { name: string }; change: number }) => ({ category: tName(category.name), amount: baht(Math.abs(change)) })
@@ -38,7 +40,7 @@ export function CategoryTrends() {
         <>
           <p className="trend-sides sub note" aria-hidden><span>{t('Less each month')}</span><span>{t('More each month')}</span></p>
           <ul>
-            {trends.map(({ category, change, direction }) => (
+            {shown.map(({ category, change, direction }) => (
               <li key={category.id} className={`is-${direction}`}>
                 <b><span className="emoji" aria-hidden>{category.emoji}</span>{tName(category.name)}</b>
                 <span className={cx('trend-bar', change < 0 && 'is-less')} style={{ '--length': Math.abs(change) / most }}><i aria-hidden /><b className="note">{change >= 50 ? '+' : change <= -50 ? '−' : ''}{baht(Math.abs(change))}</b></span>

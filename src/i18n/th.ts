@@ -668,6 +668,7 @@ export const th: Record<string, string> = {
   "Set it to reach {goal}": "ปรับให้ถึง {goal}",
   "Out of reach this month": "เดือนนี้ไม่ทันแล้ว",
   "Save {amount} as my goal": "บันทึก {amount} เป็นเป้า",
+  "Choose a goal first. Then this shows what to spend less on.": "ตั้งเป้าก่อน แล้วตรงนี้จะบอกว่าควรลดอะไรบ้าง",
   "You are on track for {goal}. Nothing to cut.": "ตอนนี้ถึงเป้า {goal} อยู่แล้ว ไม่ต้องลดอะไร",
   "Even with nothing more on wants, you would save {amount}, which is {short} short.": "ถึงไม่ซื้อของอยากได้เพิ่มเลย ก็จะออมได้ {amount} ยังขาดอีก {short}",
   "Spend {cuts} to save {goal}.": "ลด{cuts} แล้วจะออมได้ {goal}",

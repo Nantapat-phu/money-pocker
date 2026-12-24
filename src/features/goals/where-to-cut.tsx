@@ -21,11 +21,13 @@ export function WhereToCut({ now, plan, left, onTry }: Trial) {
   const cuts = wants.filter((w) => w.cut >= BAHT / 2).sort((a, b) => b.cut - a.cut)
   const isUsed = left !== null && wants.every((w) => Math.abs(w.usual - w.cut - leftOf(w.category.id, w.usual)) < BAHT / 2)
   const lastDay = dates.short(now.period.end)
-  const text = !missing
-    ? t('You are on track for {goal}. Nothing to cut.', { goal })
-    : !isReachable
-      ? t('Even with nothing more on wants, you would save {amount}, which is {short} short.', { amount: baht(now.saving + free), short: baht(missing - free) })
-      : t('Spend {cuts} to save {goal}.', { cuts: joinList(t, cuts.map((w) => t('{amount} less on {category}', { amount: baht(w.cut), category: tName(w.category.name) }))), goal })
+  const text = !ledger.profile.saving_goal
+    ? t('Choose a goal first. Then this shows what to spend less on.')
+    : !missing
+      ? t('You are on track for {goal}. Nothing to cut.', { goal })
+      : !isReachable
+        ? t('Even with nothing more on wants, you would save {amount}, which is {short} short.', { amount: baht(now.saving + free), short: baht(missing - free) })
+        : t('Spend {cuts} to save {goal}.', { cuts: joinList(t, cuts.map((w) => t('{amount} less on {category}', { amount: baht(w.cut), category: tName(w.category.name) }))), goal })
 
   return (
     <section className="card is-roomy where-to-cut">

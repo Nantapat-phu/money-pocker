@@ -7,9 +7,10 @@ type Props = { label: string; value: number; min?: number; max: number; step: nu
 
 /** An amount to drag. The browser's own steps start at the lowest value, so they are worked out here. */
 export function Slider({ label, value, min = 0, max, step, from = 0, text, disabled, onChange }: Props) {
-  const move = (to: number) => onChange(Math.min(max, Math.max(min, from + Math.round((to - from) / step) * step)))
+  // both ends can be reached, also when they are not on a step
+  const move = (to: number) => onChange(to <= min ? min : to >= max ? max : Math.min(max, Math.max(min, from + Math.round((to - from) / step) * step)))
   const onKeyDown = (event: KeyboardEvent) => {
-    const steps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[event.key]
+    const steps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -Infinity, End: Infinity }[event.key]
     if (!steps) return
     event.preventDefault()
     move(value + steps * step)

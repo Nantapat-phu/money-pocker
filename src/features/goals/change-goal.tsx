@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import type { CutPlan } from '@/domain/cut-plan'
 import { lessADay, type Outlook } from '@/domain/forecast'
-import { bahtTyped, typedAmount } from '@/domain/money'
+import { BAHT, bahtTyped, typedAmount } from '@/domain/money'
 import { baht } from '@/i18n/format'
 import { useT } from '@/i18n/provider'
 import { Field, FormError } from '@/ui/field'
@@ -33,7 +33,7 @@ export function ChangeGoal({ now, plan, onDone }: { now: Outlook; plan: CutPlan;
         <p aria-live="polite">
           {!amount
             ? t('Enter how much you want to save.')
-            : missing <= 0
+            : missing < BAHT / 2
               ? t('You are on pace to save {saving}, so you reach this one.', { saving })
               : missing <= plan.free && perDay
                 ? t('You are on pace to save {saving}. This needs {amount} less a day on wants.', { saving, amount: baht(perDay) })

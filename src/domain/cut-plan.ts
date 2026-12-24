@@ -27,7 +27,9 @@ export function cutPlan({ profile, categories, transactions, spending_limits }: 
   const cuttable = categories.filter((c) => c.necessity === 'want' && chosen.has(c.id))
   const all = sum(cuttable, (c) => chosen.get(c.id)!)
   const free = all ? Math.max(0, now.moreWants - now.dueWants) : 0
-  const missing = Math.max(0, profile.saving_goal - now.saving)
+  // less than half a baht is shown as reached, and without a goal nothing is missing
+  const short = profile.saving_goal - now.saving
+  const missing = profile.saving_goal && short >= BAHT / 2 ? short : 0
 
   const used = (c: Category) => spent.get(c.id)! / (limitIn(spending_limits, c.id, now.period.month) ?? Infinity)
   const wants = cuttable.map((category) => ({ category, usual: (free * chosen.get(category.id)!) / all, cut: 0 })).sort((a, b) => used(b.category) - used(a.category))
@@ -39,7 +41,6 @@ export function cutPlan({ profile, categories, transactions, spending_limits }: 
     want.cut = Math.min(rest, part ? upTo(part)(want.usual) : want.usual)
     rest -= want.cut
   }
-  // half a baht is lost in rounding
   return { booked: now.moreWants - free, free, missing, isReachable: missing <= free + BAHT / 2, wants }
 }
 

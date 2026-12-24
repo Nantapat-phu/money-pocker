@@ -65,28 +65,44 @@ function LimitRow({ use, category, isPaid }: { use: LimitUse; category: Category
   )
 }
 
-/** Saves by itself a moment after the last change, so a few presses on + are saved once. */
+/** What is typed is saved when the user is done with it. A few presses on + are saved once, a moment after the last. */
 function LimitBox({ categoryId, name, limit }: { categoryId: number | null; name: string; limit: number | null }) {
   const { t } = useI18n()
   const { save, isSaving, clear, problem } = useSave()
   const [typed, setTyped] = useState<string | null>(null)
+  const [due, setDue] = useState<'now' | 'soon' | null>(null)
   const text = typed ?? bahtTyped(limit ?? 0)
   const wrong = problem()
 
-  const change = (value: string) => {
+  const change = (value: string, when: typeof due) => {
     clear()
     setTyped(value)
+    setDue(when)
   }
-  const isWaiting = typed !== null && !isSaving && !wrong
-  const saveNow = async () => {
-    if (isWaiting && (await save('setSpendingLimit', { categoryId, amount: typed, opened: limit }))) setTyped((now) => (now === typed ? null : now))
+  const step = (direction: 1 | -1) => {
+    // from what is saved, while the box has something that is not an amount
+    const from = typedAmount(text) || (Number(text) === 0 ? 0 : (limit ?? 0))
+    change(bahtTyped(Math.max(0, from + direction * STEP)), 'soon')
   }
-  const onPause = useEffectEvent(saveNow)
+  const saveNow = useEffectEvent(async () => {
+    if (typed === null || !due || isSaving) return
+    setDue(null)
+    if (await save('setSpendingLimit', { categoryId, amount: typed, opened: limit })) setTyped((now) => (now === typed ? null : now))
+  })
   useEffect(() => {
-    if (!isWaiting) return
-    const timer = setTimeout(onPause, PAUSE)
+    if (!due || isSaving) return
+    const timer = setTimeout(saveNow, due === 'now' ? 0 : PAUSE)
     return () => clearTimeout(timer)
-  }, [typed, isWaiting])
+  }, [typed, due, isSaving])
+  // nothing is lost by going somewhere else within that moment
+  useEffect(() => {
+    const onHide = () => document.hidden && void saveNow()
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      document.removeEventListener('visibilitychange', onHide)
+      void saveNow()
+    }
+  }, [])
 
   return (
     <>
@@ -96,9 +112,9 @@ function LimitBox({ categoryId, name, limit }: { categoryId: number | null; name
         raiseLabel={t('Raise the limit for {name}', { name })}
         value={text}
         isWrong={Boolean(wrong)}
-        onChange={change}
-        onStep={(direction) => change(bahtTyped(Math.max(0, typedAmount(text) + direction * STEP)))}
-        onDone={saveNow}
+        onChange={(value) => change(value, null)}
+        onStep={step}
+        onDone={() => typed !== null && setDue('now')}
       />
       <FormError>{wrong}</FormError>
     </>

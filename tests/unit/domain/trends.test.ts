@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { addMonths } from '@/domain/dates'
-import { categoryTrends } from '@/domain/trends'
+import { biggest, categoryTrends } from '@/domain/trends'
 import type { Ledger, Transaction } from '@/domain/types'
 import { B, CATEGORY, entry, november } from '../../support/november'
 
@@ -10,7 +10,7 @@ const END = '2026-11-30'
 const monthly = (name: string, amounts: number[]): Transaction[] =>
   amounts.map((amount, i) => entry({ happened_on: addMonths('2026-11-10', i - amounts.length + 1), amount: amount * B, category_id: CATEGORY[name] }))
 const trends = (transactions: Transaction[], today = END) =>
-  categoryTrends({ ...nov, transactions } as Ledger, today).map((t) => [t.category.name, Math.round(t.change) / B, t.direction])
+  biggest(categoryTrends({ ...nov, transactions } as Ledger, today)).map((t) => [t.category.name, Math.round(t.change) / B, t.direction])
 
 describe('trend by category', () => {
   test('GOL-18 the usual change per month', () => {
@@ -40,8 +40,18 @@ describe('trend by category', () => {
     const change = (name: string, by: number) => monthly(name, [1000, 1000 + by, 1000 + 2 * by])
     const found = trends([...change('Food', -5), ...change('Travel', 10), ...change('Shopping', 120), ...change('Drinks', -150), ...change('Health', 80), ...change('Home', -60)])
     expect(found.map(([, by]) => by)).toEqual([120, 80, 10, -60, -150])
+    // the smaller ones still count for what is said about all of them
+    const six = categoryTrends({ ...nov, transactions: ['Food', 'Travel', 'Shopping', 'Drinks', 'Health'].flatMap((name) => change(name, -200)).concat(change('Home', 60)) }, END)
+    expect([six.length, six[0]!.direction, biggest(six).some((t) => t.direction === 'up')]).toEqual([6, 'up', false])
   })
   test('a category without an entry this month yet is not going down for that', () => {
     expect(trends(monthly('Food', [500, 500, 500, 1]).slice(0, 3), '2026-11-02')).toEqual([['Food', 0, 'steady']])
+  })
+  test('the first days of a month are not a fall, and payments are not a habit', () => {
+    const before = monthly('Food', [2000, 2000, 2000, 1]).slice(0, 3)
+    expect(trends([...before, entry({ happened_on: '2026-11-02', amount: 60 * B, category_id: CATEGORY.Food })], '2026-11-02')).toEqual([['Food', 0, 'steady']])
+    const plans = [100, 200, 150, 150].map((amount) => entry({ happened_on: '2026-11-03', due_on: '2026-11-03', amount: amount * B, category_id: CATEGORY.Subscriptions }))
+    expect(trends([...monthly('Subscriptions', [600, 600, 600, 1]).slice(0, 3), ...plans], '2026-11-03')).toEqual([['Subscriptions', 0, 'steady']])
+    expect(trends([...monthly('Subscriptions', [600, 600, 600, 1]).slice(0, 3), ...plans], '2026-11-20')).toEqual([['Subscriptions', 0, 'steady']])
   })
 })

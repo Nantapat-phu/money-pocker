@@ -1,4 +1,4 @@
-import { median } from './money'
+import { median, sum } from './money'
 import { entriesIn } from './ledger'
 import { daysBetween } from './dates'
 import { periodOf, shiftPeriod, type Period } from './periods'
@@ -24,7 +24,13 @@ export const monthsUpTo = (period: Period, count = MONTHS) => Array.from({ lengt
 
 export type CategoryTrend = { category: Category; /** A month, in satang with fractions. */ change: number; direction: Direction }
 
-/** The categories that change the most over six months, from more to less. The current month counts as if it went on to its end. */
+/** The biggest changes, still from more to less. */
+export const biggest = (trends: CategoryTrend[]) => {
+  const least = trends.map((t) => Math.abs(t.change)).sort((a, b) => b - a)[SHOWN - 1] ?? 0
+  return trends.filter((t) => Math.abs(t.change) >= least).slice(0, SHOWN)
+}
+
+/** How every category changes over six months, from more to less. The current month counts as if it went on to its end. */
 export function categoryTrends({ transactions, categories, profile }: Ledger, today: Day): CategoryTrend[] {
   const thisMonth = periodOf(today, profile.month_start_day)
   const daysGone = daysBetween(thisMonth.start, today) + 1
@@ -32,16 +38,20 @@ export function categoryTrends({ transactions, categories, profile }: Ledger, to
 
   const trends = categories.flatMap((category): CategoryTrend[] => {
     const byMonth = months.map((entries) => entries.filter((t) => t.category_id === category.id))
+    // payments with a due date come once, so they do not go on like the rest
+    const chosen = byMonth.at(-1)!.filter((t) => t.due_on === null)
+    const isHabit = chosen.length >= HABIT
+    // a month that has only begun would look like a fall
+    const isTooEarly = byMonth.at(-1)!.length ? !isHabit && daysGone * 2 < thisMonth.days : daysGone < thisMonth.days
+    if (isTooEarly) byMonth.pop()
     if (byMonth.filter((entries) => entries.length).length < ENOUGH_MONTHS) return []
-    // nothing yet this month says nothing about the month
-    if (!byMonth.at(-1)!.length && daysGone < thisMonth.days) byMonth.pop()
     const totals = byMonth.map((entries, i) => {
-      const total = entries.reduce((all, t) => all + t.amount, 0)
-      return i === MONTHS - 1 && entries.length >= HABIT ? (total / daysGone) * thisMonth.days : total
+      const total = sum(entries, (t) => t.amount)
+      return i === MONTHS - 1 && isHabit ? total + (sum(chosen, (t) => t.amount) / daysGone) * (thisMonth.days - daysGone) : total
     })
     const values = totals.slice(totals.findIndex((total) => total > 0))
     const change = usualChange(values)
     return [{ category, change, direction: directionOf(change, median(values), 0.04) }]
   })
-  return trends.sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, SHOWN).sort((a, b) => b.change - a.change)
+  return trends.sort((a, b) => b.change - a.change)
 }
