@@ -14,13 +14,13 @@ export const test = base.extend({
 export { expect }
 
 /** The pages that are in the menu so far, by their address. */
-export const SECTIONS = ['overview']
+export const SECTIONS = ['overview', 'accounts']
 
 export async function openDemo(page: Page, section = 'overview') {
   await page.goto(`/demo/${section}`)
   await expect(page.locator('main h1')).toBeVisible()
 }
-/** Signs in as somebody new. */
+/** Signs in. Every test is somebody new, and stays that person. */
 export async function signIn(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Continue with Google' }).click()

@@ -5,16 +5,17 @@ import { useT } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import './card-deck.css'
 
-export type DeckCard = Pick<Card, 'id' | 'name' | 'last4' | 'colour'> & { fact: { label: string; value: string } }
+/** The id is of a card or of a credit card account, so it can be a word that says which. */
+export type DeckCard = Pick<Card, 'name' | 'last4' | 'colour'> & { id: number | string; fact: { label: string; value: string } }
 
-/** A card as it looks. Only the last four digits are ever known. */
+/** A card as it looks, a picture of what is said next to it. Only the last four digits are ever known. */
 export function CardFace({ card }: { card: Omit<DeckCard, 'id'> }) {
   const t = useT()
   return (
-    <span className={cx('card-face', `is-${card.colour}`)}>
+    <span className={cx('card-face', `is-${card.colour}`)} aria-hidden>
       <span className="card-shape" />
       <span className="card-shape is-large" />
-      <span className="card-circles" aria-hidden><i /><i /></span>
+      <span className="card-circles"><i /><i /></span>
       <span className="card-field"><small>{t('Card number')}</small><b className="card-digits">•••• {card.last4 || '0000'}</b></span>
       <span className="card-foot">
         <span className="card-field"><small>{t('Card name')}</small><b>{card.name}</b></span>

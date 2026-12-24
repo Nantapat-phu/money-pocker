@@ -1,0 +1,85 @@
+.accounts-page .card > .row:first-child { min-height: 2.75rem; }
+.accounts-page .card > .row:first-child h2 { line-height: 2.75rem; }
+
+.accounts-page .card > .form { margin-top: 0.625rem; }
+
+.my-cards { gap: 0.875rem; }
+.my-cards .card-deck { margin-block: auto; }
+.my-cards > .row:last-child { min-height: 2.75rem; margin-bottom: -0.625rem; }
+
+.account-list { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 0.25rem; margin: 0.5rem -0.875rem 0.875rem; }
+.account-list button { width: 100%; padding: 0.75rem 0.875rem; border-radius: 0.875rem; text-align: left; transition: background-color 0.15s; }
+.account-list button:hover { background: var(--color-page); }
+.account-list button[aria-pressed='true'] { background: var(--color-fill-strong); }
+.account-list :is(b, small), .account-history :is(b, small) { display: block; font-weight: 600; }
+.account-list small, .account-history small { font-size: var(--text-note); font-weight: 400; }
+.account-list .amount { font-size: 1.25rem; }
+
+.account-panel { flex: 1 1 auto; }
+.account-name { display: flex; align-items: center; gap: 0.25rem; }
+.account-panel .big + p { margin-top: 0.25rem; }
+.account-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.account-slot { display: grid; flex: 1; margin-top: 0.875rem; }
+.account-slot > * { grid-area: 1 / 1; min-width: 0; }
+.account-slot > div { display: flex; flex-direction: column; gap: 0.875rem; }
+.account-slot > [inert] { visibility: hidden; }
+.account-slot > .form { display: flex; flex-direction: column; padding: 1rem 1.125rem; }
+.account-slot .field { max-width: 20rem; }
+.account-slot .form-end { margin-top: auto; padding-top: 0.75rem; }
+
+.balance-bars { display: flex; flex: 1; gap: 3px; min-height: 10rem; }
+.balance-bars button { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; outline-offset: 0; }
+.balance-bars span { display: flex; flex: 1; align-items: flex-end; padding: 0 1px; border-radius: 0.375rem; transition: background-color 0.15s; }
+.balance-bars button:is(:hover, [aria-pressed='true']) span { background: var(--color-fill-strong); }
+.balance-bars i { width: 100%; height: max(2px, calc(var(--height) * 97%)); border-radius: 0.3125rem; background: var(--color-ink); transition: height 0.45s var(--ease-spring); }
+.balance-bars i.is-below { background: var(--color-orange-deep); }
+.balance-bars small { height: 1.5rem; padding-top: 0.375rem; color: var(--color-muted); font-size: var(--text-note); line-height: 1.125rem; text-align: center; white-space: nowrap; }
+
+.latest-entries .lines { display: flex; flex: 1; flex-direction: column; }
+.latest-entries .lines > li { flex: 0 1 20%; }
+.latest-entries .day { width: 4rem; }
+.latest-entries .main { font-weight: 500; }
+
+.add-card { padding: 1.75rem; }
+.add-card > h2 { margin-bottom: 1.25rem; font-size: var(--text-lead); }
+.card-form { display: grid; grid-template-columns: 18.75rem minmax(0, 1fr); gap: 1.25rem 1.75rem; }
+.card-form > .is-wide, .card-fields > :is(:first-child, .is-wide) { grid-column: 1 / -1; }
+.card-preview { width: min(100%, 18.75rem); aspect-ratio: 1.586; }
+.card-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0.875rem 0.75rem; }
+.card-fields > :nth-child(2):nth-last-child(2) { grid-column: 1 / -1; }
+.card-colours { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.card-colours legend { padding-bottom: 0.375rem; }
+.card-colours button { width: 2.75rem; height: 2.75rem; border: 0.25rem solid #ffffff; border-radius: 50%; background: var(--color-ink); }
+.card-colours button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--color-ink); }
+.card-colours .is-orange { background: var(--color-orange-deep); }
+.card-colours .is-grey { background: var(--color-muted); }
+.card-colours .is-light { background: var(--color-edge); }
+.dialog .card-form { grid-template-columns: minmax(0, 1fr); margin-top: 1rem; }
+.dialog .form-end > .warns { margin-right: auto; }
+.dialog .form-grid { margin-top: 1rem; }
+.account-history form { margin-top: 0.625rem; }
+
+/* The two columns share their rows, so cards next to each other are equally tall. */
+@media (min-width: 901px) {
+  .accounts-page:not(:has(.add-card)) { grid-template-rows: auto auto; }
+  .accounts-page:not(:has(.add-card)) > .stack { display: grid; grid-row: span 2; grid-template: subgrid / minmax(0, 1fr); }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .accounts-page > .stack:first-child { display: grid; grid-template-columns: 1.36fr 1fr; }
+  .accounts-page > .stack:first-child:has(.form) { align-items: start; }
+}
+@media (max-width: 640px) {
+  /* one column, with the card form right under the cards */
+  .accounts-page > .stack { display: contents; }
+  .accounts-page > .stack > * { grid-column: 1 / -1; order: 3; }
+  .accounts-page .my-cards { order: 0; }
+  .accounts-page .add-card { order: 1; padding: var(--pad); }
+  .accounts-page .my-cards + .card { order: 2; }
+  .card-form { grid-template-columns: minmax(0, 1fr); }
+  .account-panel > .row { flex-direction: column; }
+  .account-actions { justify-content: flex-start; }
+  .balance-bars { gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-list button, .balance-bars span, .balance-bars i { transition: none; }
+}
