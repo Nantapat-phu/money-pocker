@@ -15,14 +15,16 @@ export function useSave() {
   const [refusal, setRefusal] = useState<RuleError | null>(null)
   const text = refusal ? t(refusal.message, refusal.params) : undefined
 
-  /** The new ledger, or null when it was refused. */
-  async function save<N extends CommandName>(name: N, input: CommandInput<N>): Promise<Ledger | null> {
+  /** The new ledger, or null when it was refused. `goBack` runs when that was not about a field, so a switch can show what is saved again. */
+  async function save<N extends CommandName>(name: N, input: CommandInput<N>, goBack?: () => void): Promise<Ledger | null> {
     setSaving(true)
     setRefusal(null)
     try {
       return await run(name, input)
     } catch (error) {
-      setRefusal(error instanceof RuleError ? error : new RuleError(msg('Something went wrong. Please try again.')))
+      const refused = error instanceof RuleError ? error : new RuleError(msg('Something went wrong. Please try again.'))
+      setRefusal(refused)
+      if (!refused.field) goBack?.()
       return null
     } finally {
       setSaving(false)

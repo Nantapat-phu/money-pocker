@@ -37,6 +37,17 @@
 }
 
 @layer components {
+  .check { position: relative; flex: none; width: 1.625rem; height: 1.625rem; border: 2px solid var(--color-field); border-radius: 0.5625rem; background: #ffffff; appearance: none; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
+  .check:hover { border-color: var(--color-ink); }
+  .check:checked { border-color: var(--color-ink); background: var(--color-ink); }
+  .check::after { content: ''; position: absolute; left: 0.4375rem; top: 0.125rem; width: 0.4375rem; height: 0.8125rem; border: solid #ffffff; border-width: 0 3px 3px 0; border-radius: 1px; transform: rotate(45deg) scale(0); transition: transform 0.32s cubic-bezier(0.34, 1.9, 0.6, 1); }
+  .check:checked::after { transform: rotate(45deg) scale(1); }
+  @media (prefers-reduced-motion: reduce) {
+    .check, .check::after { transition: none; }
+  }
+}
+
+@layer components {
   .icon { flex: none; width: 1.125rem; height: 1.125rem; }
   .coin { position: fixed; z-index: 60; left: 0; top: 0; width: 2rem; height: 2rem; margin: -1rem; border: 3px solid #eda32a; border-radius: 50%; background: #ffc94d; color: #7a4a00; font: 700 1.0625rem/1.625rem var(--font-sans); text-align: center; pointer-events: none; }
 }

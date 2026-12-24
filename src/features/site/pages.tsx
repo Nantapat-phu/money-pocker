@@ -6,5 +6,6 @@ import type { Section } from './sections'
 export const PAGES: Partial<Record<Section, ComponentType>> = {
   overview: dynamic(() => import('../dashboard/overview-page').then((m) => m.OverviewPage)),
   accounts: dynamic(() => import('../accounts/accounts-page').then((m) => m.AccountsPage)),
+  settings: dynamic(() => import('../settings/settings-page').then((m) => m.SettingsPage)),
 }
 export const isReady = (section: Section) => section in PAGES
