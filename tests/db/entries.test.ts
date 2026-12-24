@@ -1,0 +1,58 @@
+import { afterAll, beforeEach, expect, test } from 'vitest'
+import type { Transaction } from '@/domain/types'
+import { as, closePool, idsOf, ledgerOf, newUser, run } from './client'
+
+afterAll(closePool)
+
+const TODAY = '2026-11-22'
+let user: string
+let id: Record<string, number>
+beforeEach(async () => {
+  user = await newUser()
+  id = await idsOf(user)
+})
+const lunch = () => ({ kind: 'expense', amount: '50', name: 'Lunch', categoryId: id.Food!, accountId: id.Cash!, day: TODAY, note: '' })
+const spend = (amount: number, category: string) =>
+  as(user, `insert into public.transactions (name, kind, happened_on, amount, account_id, category_id) values ('Test', 'expense', '2026-11-10', $1, $2, $3)`, [amount, id.Everyday, id[category]])
+
+test('TXN-10 the database also refuses a zero or negative amount', async () => {
+  await expect(spend(0, 'Food')).rejects.toThrow('violates check constraint')
+  await expect(spend(-5, 'Food')).rejects.toThrow('violates check constraint')
+})
+test('TXN-16 an expense cannot use an income category', async () => {
+  await expect(spend(50, 'Wages')).rejects.toThrow('violates foreign key constraint')
+  await expect(run(user, 'addEntry', { ...lunch(), categoryId: id.Wages! })).rejects.toThrow('Choose a category.')
+})
+test('DBS-08 the server refuses a removed account and a future date, past the form', async () => {
+  await run(user, 'removeAccount', { id: id.Cash! })
+  await expect(run(user, 'addEntry', lunch())).rejects.toThrow('This account was removed.')
+  await expect(run(user, 'addEntry', { ...lunch(), accountId: id.Everyday!, day: '2026-11-23' })).rejects.toThrow('This date is in the future.')
+  expect((await ledgerOf(user)).transactions).toEqual([])
+})
+test('DBS-09 two edits at once do not lose one in silence', async () => {
+  await run(user, 'addEntry', lunch())
+  const opened = (await ledgerOf(user)).transactions[0] as Transaction
+  await run(user, 'editEntry', { ...lunch(), opened, amount: '100' })
+  await expect(run(user, 'editEntry', { ...lunch(), opened, amount: '200' })).rejects.toThrow()
+  expect((await ledgerOf(user)).transactions).toEqual([expect.objectContaining({ amount: 10_000 })])
+})
+test('QCK-23, QCK-24 a quick entry is kept as one to check until it is marked', async () => {
+  await run(user, 'addEntry', { ...lunch(), toCheck: true })
+  const [quick] = (await ledgerOf(user)).transactions
+  expect(quick!.to_check).toBe(true)
+  await run(user, 'markCorrect', { id: quick!.id })
+  expect((await ledgerOf(user)).transactions).toEqual([{ ...quick, to_check: false }])
+})
+test('NOT-32 logging an expense removes the mark of a day without spending', async () => {
+  await run(user, 'noSpendingToday', {})
+  await run(user, 'noSpendingToday', {})
+  expect((await ledgerOf(user)).no_spend_days).toEqual([{ day: TODAY }])
+  await run(user, 'addEntry', lunch())
+  expect((await ledgerOf(user)).no_spend_days).toEqual([])
+})
+test('TXN-37 the Log again list is saved in its own order', async () => {
+  const items = ['BTS', 'Lunch', 'Iced tea'].map((name) => ({ name, categoryId: id.Food!, amount: '45' }))
+  await run(user, 'saveLogAgain', { items })
+  await run(user, 'saveLogAgain', { items: items.slice(1).toReversed() })
+  expect((await ledgerOf(user)).quick_items).toEqual([1, 2].map((position) => ({ position, name: ['Iced tea', 'Lunch'][position - 1], category_id: id.Food, amount: 4500 })))
+})
