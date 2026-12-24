@@ -36,6 +36,8 @@ test('AUT-04 every page sends a signed-out visitor to Sign in', async ({ request
 })
 test('AUT-05 a server action refuses a signed-out visitor', async ({ page, request }) => {
   await signIn(page)
+  // the greeting knows the hour once the page listens
+  await expect(page.locator('main h2').first()).toContainText('Good afternoon')
   const called = page.waitForRequest((r) => Boolean(r.headers()['next-action']))
   await page.evaluate(() => {
     // the visitor went away for a while, so the site asks for the newest data

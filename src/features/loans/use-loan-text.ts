@@ -13,14 +13,12 @@ export function useLoanText() {
     const late = daysLate(state, today)
     const about = isShare(state.loan) ? t('{plan} for {month}', { plan: reason ?? '', month: isThisYear(subscription_due_on!) ? dates.month(subscription_due_on!) : dates.monthYear(subscription_due_on!) }) : reason
     const date = due_on ? (isThisYear(due_on) ? dates.short(due_on) : dates.shortYear(due_on)) : null
+    const open = about
+      ? date ? t('{about}, back by {date}', { about, date }) : t('{about}, no date set', { about })
+      : date ? t('Back by {date}', { date }) : t('No date set')
     return {
-      about,
-      detail: state.left <= 0
-        ? about
-        : about
-        ? date ? t('{about}, back by {date}', { about, date }) : t('{about}, no date set', { about })
-        : date ? t('Back by {date}', { date }) : t('No date set'),
+      detail: state.left > 0 ? open : about,
       late: late === null || late < 0 ? null : late === 0 ? t('Due today') : late === 1 ? t('1 day late') : t('{count} days late', { count: late }),
-    } // prettier-ignore
+    }
   }
 }
