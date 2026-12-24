@@ -35,6 +35,11 @@ describe('apply_changes', () => {
     ])
     expect(entries![0]!.loan_id).toBe(loans![0]!.id)
   })
+  test('a column that only a later row has is saved too', async () => {
+    const day = { happened_on: '2026-11-22', kind: 'expense', amount: 1, account_id: id.Cash, category_id: id.Food }
+    const [rows] = await apply(user, [{ op: 'insert', table: 'transactions', rows: [{ ...day, name: 'a' }, { ...day, name: 'b', note: 'refund' }] }])
+    expect(rows!.map((r) => r.note)).toEqual([null, 'refund'])
+  })
   test('empty values can be set', async () => {
     const [[row]] = (await apply(user, [add(spend(10, { note: 'x' }))])) as [[{ id: number }]]
     await apply(user, [{ op: 'update', table: 'transactions', match: { id: row.id }, set: { note: null, amount: 12.5 }, count: 1 }])

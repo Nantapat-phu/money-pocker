@@ -38,11 +38,27 @@ export function applyChanges(ledger: Ledger, changes: Change[], saved?: Row[][],
       after = rows.map((row) => (matches(row, change.match) ? { ...row, ...change.set } : row))
     } else {
       after = rows.filter((row) => !matches(row, change.match))
+      const gone = new Set(rows.filter((row) => matches(row, change.match)).map((row) => row.id))
+      for (const [table, column, whatHappens] of LINKS_TO[change.table] ?? []) {
+        const linked = next[table] as Row[]
+        const kept = whatHappens === 'delete' ? linked.filter((row) => !gone.has(row[column])) : linked.map((row) => (gone.has(row[column]) ? { ...row, [column]: null } : row))
+        ;(next as Record<string, unknown>)[table] = kept
+      }
     }
     ;(next as Record<string, unknown>)[change.table] = after
   })
   return next
 }
+
+/** What the foreign keys do when a row is deleted. */
+const LINKS_TO: Partial<Record<ListName, [table: ListName, column: string, whatHappens: 'delete' | 'let go'][]>> = {
+  loans: [['transactions', 'loan_id', 'delete']],
+  import_batches: [['transactions', 'import_batch_id', 'delete']],
+  categories: [['spending_limits', 'category_id', 'delete']],
+  subscriptions: [['subscription_members', 'subscription_id', 'delete'], ['transactions', 'subscription_id', 'let go'], ['loans', 'subscription_id', 'let go']],
+  installments: [['transactions', 'installment_id', 'let go']],
+  bills: [['transactions', 'bill_id', 'let go']],
+} // prettier-ignore
 
 /** Columns the database fills in when an insert leaves them out. */
 const EMPTY: Partial<Record<ListName, Row>> = {

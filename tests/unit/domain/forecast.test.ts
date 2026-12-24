@@ -45,3 +45,14 @@ test("today's model answer is used, an old one is not", () => {
   expect(outlook({ ...nov, forecasts: [{ ...forecast, made_on: TODAY }] }, TODAY)).toMatchObject({ wantsTotal: 2640 * B, method: 'ml', daysOfData: 145 })
   expect(outlook({ ...nov, forecasts: [{ ...forecast, made_on: '2026-11-20' }] }, TODAY).method).toBe('formula')
 })
+test('deleting a plan that was paid this month does not change what is still expected', () => {
+  const deleted = { ...nov, installments: [], transactions: nov.transactions.map((t) => ({ ...t, installment_id: null })) }
+  expect(outlook(deleted, TODAY).saving).toBe(outlook(nov, TODAY).saving)
+})
+test('a bill or an installment among the wants is counted once, not every day', () => {
+  const phone = { ...nov.installments[0]!, category_id: CATEGORY.Shopping! }
+  const plan = { ...wantsOnly('', 0), installments: [phone] }
+  expect(baht(outlook(plan, '2026-11-04').moreWants)).toBe(1500)
+  const paid = { ...plan, transactions: [entry({ happened_on: '2026-11-05', amount: 1500 * B, category_id: CATEGORY.Shopping, installment_id: 1, due_on: '2026-11-05' })] }
+  expect(outlook(paid, '2026-11-05')).toMatchObject({ moreWants: 0, wantsTotal: 1500 * B })
+})

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { applyChanges } from '@/domain/apply-changes'
 import { plan, type CommandInput, type CommandName } from '@/domain/commands'
+import { GONE } from '@/domain/commands/find'
 import { todayInThailand } from '@/domain/dates'
 import { msg, RuleError } from '@/domain/errors'
 import type { Day, Ledger } from '@/domain/types'
@@ -39,23 +40,29 @@ type Props = Pick<Site, 'mode' | 'user' | 'today'> & {
 const STALE_AFTER = 5 * 60_000
 
 export function SiteProvider({ mode, user, today: firstDay, ledger: first, dictionary: firstWords, onChange, children }: Props) {
-  const [{ ledger, dictionary }, setState] = useState({ ledger: first, dictionary: firstWords })
+  const [ledger, setLedger] = useState(first)
+  const [words, setWords] = useState({ language: first.profile.language, dictionary: firstWords })
   const [today, setToday] = useState(firstDay)
   const latest = useRef(first)
   const language = ledger.profile.language
   const size = ledger.profile.ui_size
 
-  const show = useCallback(async (next: Ledger) => {
-    const words = next.profile.language === latest.current.profile.language ? null : await loadDictionary(next.profile.language)
+  const show = useCallback((next: Ledger) => {
     latest.current = next
-    setState((state) => ({ ledger: next, dictionary: words ?? state.dictionary }))
+    setLedger(next)
     onChange?.(next)
   }, [onChange])
 
+  // The page changes language when its words are here. If they cannot be loaded it stays as it is.
   useEffect(() => {
-    document.documentElement.lang = language
+    let isWanted = true
+    loadDictionary(language).then((dictionary) => isWanted && setWords((w) => (w.language === language ? w : { language, dictionary })), () => {})
+    return () => void (isWanted = false)
+  }, [language])
+  useEffect(() => {
+    document.documentElement.lang = words.language
     document.documentElement.dataset.size = size
-  }, [language, size])
+  }, [words.language, size])
 
   // A tab that comes back after a while shows the right day, and what was saved on another device.
   useEffect(() => {
@@ -72,20 +79,25 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
   const run = useCallback<Site['run']>(async (name, input) => {
     const planned = plan(name, latest.current, input, today)
     if (mode === 'demo') {
-      await show(applyChanges(latest.current, planned))
+      show(applyChanges(latest.current, planned))
       return latest.current
     }
     const outcome = await runCommand(name, input).catch(() => {
       throw new RuleError(msg('Not saved. Check your connection and try again.'))
     })
-    if (!outcome.ok) throw new RuleError(outcome.refusal.message, outcome.refusal.params, outcome.refusal.field)
-    await show(applyChanges(latest.current, outcome.changes, outcome.rows))
+    if (!outcome.ok) {
+      if (outcome.refusal.message === GONE) await reloadLedger().then(show, () => {})
+      throw new RuleError(outcome.refusal.message, outcome.refusal.params, outcome.refusal.field)
+    }
+    show(applyChanges(latest.current, outcome.changes, outcome.rows))
+    // the server worked with newer data than this tab, so there is more to see than these changes
+    if (JSON.stringify(outcome.changes) !== JSON.stringify(planned)) await reloadLedger().then(show, () => {})
     return latest.current
   }, [mode, show, today])
 
   const site = useMemo<Site>(() => ({ mode, base: mode === 'demo' ? '/demo' : '', user, ledger, today, run }), [mode, user, ledger, today, run])
   return (
-    <I18nProvider language={language} dictionary={dictionary}>
+    <I18nProvider {...words}>
       <Context value={site}>{children}</Context>
     </I18nProvider>
   )

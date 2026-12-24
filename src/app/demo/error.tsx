@@ -2,6 +2,6 @@
 
 import { ProblemPage } from '@/ui/problem-page'
 
-export default function PageError({ reset }: { error: Error; reset: () => void }) {
-  return <ProblemPage retry={reset} />
+export default function PageError({ retry }: { error: Error; retry: () => void }) {
+  return <ProblemPage retry={retry} />
 }

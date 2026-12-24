@@ -52,7 +52,7 @@ begin
         select jsonb_agg(r.value || jsonb_build_object(link.key, ids -> link.value) order by r.ordinality)
           into new_rows from jsonb_array_elements(new_rows) with ordinality r;
       end loop;
-      select string_agg(format('%I', k), ', ') into names from jsonb_object_keys(new_rows -> 0) k;
+      select string_agg(distinct format('%I', k), ', ') into names from jsonb_array_elements(new_rows) r, jsonb_object_keys(r) k;
       execute format('with done as (insert into public.%1$I (%2$s) select %2$s from jsonb_populate_recordset(null::public.%1$I, $1) returning *)
         select jsonb_agg(to_jsonb(done) - ''user_id'') from done', change ->> 'table', names) into result using new_rows;
       if change ? 'ref' then ids := ids || jsonb_build_object(change ->> 'ref', result -> 0 -> 'id'); end if;

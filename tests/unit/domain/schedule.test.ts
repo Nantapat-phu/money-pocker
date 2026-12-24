@@ -54,6 +54,21 @@ test('INS-05 the oldest unpaid payment is settled first, INS-07 and it ends', ()
   expect(paymentsLeft(plan, nov)).toBe(6)
   expect(nextInstallment({ ...plan, payment_count: 4 }, nov)).toBeNull()
 })
+test('taking back an earlier payment makes that one due again', () => {
+  const pay = (due_on: string, plan: object) => entry({ happened_on: due_on, due_on, ...plan })
+  const plan = nov.installments[0]!
+  const laptop = { ...nov, transactions: [pay('2026-11-05', { installment_id: 1 }), pay('2027-01-05', { installment_id: 1 })] }
+  expect(nextInstallment(plan, laptop)).toEqual({ payment: 5, day: '2026-12-05' })
+  expect(unpaidUntil(laptop, '2027-02-28', TODAY).filter((d) => d.kind === 'installment').map((d) => [d.day, d.payment])).toEqual([['2026-12-05', 5], ['2027-02-05', 7]])
+  const january = calendarIn(laptop, { start: '2027-01-01', end: '2027-01-31' }, TODAY).filter((d) => d.kind === 'installment')
+  expect(january.map((d) => [d.status, d.payment])).toEqual([['paid', 6]])
+  const rent = { ...nov, transactions: [pay('2026-11-01', { bill_id: 1 }), pay('2027-01-01', { bill_id: 1 })] }
+  expect(nextBillDay(nov.bills[0]!, rent)).toBe('2026-12-01')
+})
+test('a payment made before the due day was changed still settles its month', () => {
+  expect(nextBillDay({ ...nov.bills[1]!, due_day: 25 }, nov)).toBe('2026-12-25')
+  expect(nextInstallment({ ...nov.installments[0]!, due_day: 25 }, nov)).toEqual({ payment: 5, day: '2026-12-25' })
+})
 test('a bill starts on its first due date after it was added', () => {
   const bill = { ...nov.bills[0]!, id: 99, created_at: '2026-11-22T03:00:00Z' }
   expect(nextBillDay({ ...bill, due_day: 1 }, nov)).toBe('2026-12-01')

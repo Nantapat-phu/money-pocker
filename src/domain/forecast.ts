@@ -2,7 +2,7 @@ import { dayIn, daysBetween } from './dates'
 import { entriesIn, totalOf, wantsAndNeeds } from './ledger'
 import { sum } from './money'
 import { periodOf, shiftPeriod, type Period } from './periods'
-import { unpaidUntil } from './schedule'
+import { unpaidUntil, type Due } from './schedule'
 import type { Day, Forecast, Ledger, Satang, Transaction } from './types'
 
 export type Outlook = {
@@ -24,7 +24,8 @@ export type Outlook = {
   daysOfData: number
 }
 
-const isScheduled = (t: Transaction) => t.bill_id !== null || t.installment_id !== null || t.subscription_id !== null
+/** Paid for a due date. The date stays when the bill or plan is deleted later, its id does not. */
+const isPlanned = (t: Transaction) => t.kind === 'expense' && t.due_on !== null
 
 export function outlook(ledger: Ledger, today: Day): Outlook {
   const startDay = ledger.profile.month_start_day
@@ -36,17 +37,19 @@ export function outlook(ledger: Ledger, today: Day): Outlook {
 
   const isWant = (id: number | null) => ledger.categories.find((c) => c.id === id)?.necessity === 'want'
   const due = unpaidUntil(ledger, period.end, today).filter((d) => d.category_id !== null)
-  const dueTotal = (want: boolean) => sum(due, (d) => (isWant(d.category_id) === want ? d.amount! : 0))
+  const [dueWants, dueNeeds] = [due.filter((d) => isWant(d.category_id)), due.filter((d) => !isWant(d.category_id))]
+  const total = (dues: Due[]) => sum(dues, (d) => d.amount!)
 
   // Bills and other planned payments come once, so they are added by their date and kept out of the daily average.
-  const planned = sum(entries, (t) => (t.kind === 'expense' && isScheduled(t) && !isWant(t.category_id) ? t.amount : 0))
-  const moreNeeds = ((needs - planned) / daysGone) * daysLeft + dueTotal(false)
+  const planned = (want: boolean) => sum(entries, (t) => (isPlanned(t) && isWant(t.category_id) === want && !(want && t.subscription_id) ? t.amount : 0))
+  const moreNeeds = ((needs - planned(false)) / daysGone) * daysLeft + total(dueNeeds)
 
-  // A want subscription is usually inside the daily average. It is only added when it is more than the average allows for.
-  const average = Math.max((wants / daysGone) * daysLeft, dueTotal(true))
+  // Want subscriptions are small and usually inside the daily average. They only count when they are more than it allows for.
+  const [subscriptions, others] = [dueWants.filter((d) => d.kind === 'subscription'), dueWants.filter((d) => d.kind !== 'subscription')]
+  const average = Math.max(((wants - planned(true)) / daysGone) * daysLeft, total(subscriptions)) + total(others)
   const learned = ledger.forecasts.at(-1)
   const usesModel = learned?.method === 'ml' && learned.made_on === today
-  const moreWants = usesModel ? Math.max(learned.wants_total - wants, dueTotal(true)) : average
+  const moreWants = usesModel ? Math.max(learned.wants_total - wants, total(dueWants)) : average
 
   const income = expectedIncome(ledger, period, today)
   const spent = wants + needs

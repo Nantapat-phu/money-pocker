@@ -39,21 +39,31 @@ export const paymentsMade = (plan: Installment, { transactions }: Pick<Ledger, '
   plan.paid_before + transactions.filter((t) => t.installment_id === plan.id).length
 export const paymentsLeft = (plan: Installment, ledger: Pick<Ledger, 'transactions'>) => plan.payment_count - paymentsMade(plan, ledger)
 
-/** Due date of a payment, counted from 1. */
-const installmentDay = (plan: Installment, payment: number) =>
-  dayIn(addMonths(plan.first_month, payment - plan.paid_before - 1), plan.due_day)
-export function nextInstallment(plan: Installment, ledger: Pick<Ledger, 'transactions'>) {
-  const payment = paymentsMade(plan, ledger) + 1
-  return payment > plan.payment_count ? null : { payment, day: installmentDay(plan, payment) }
-}
+/** The months a plan is paid for. By month and not by day, because the due day can be changed later. */
+const settledMonths = ({ transactions }: Pick<Ledger, 'transactions'>, link: 'bill_id' | 'installment_id', id: number) =>
+  new Set(transactions.filter((t) => t[link] === id && t.due_on).map((t) => firstOfMonth(t.due_on!)))
 
-/** The oldest due date of a bill that is not paid. A bill starts on its first due date after it was added. */
-export function nextBillDay(bill: Bill, { transactions }: Pick<Ledger, 'transactions'>): Day {
-  const last = transactions.reduce((max, t) => (t.bill_id === bill.id && t.due_on! > max ? t.due_on! : max), '')
-  if (last) return dayIn(addMonths(firstOfMonth(last), 1), bill.due_day)
-  const added = todayInThailand(new Date(bill.created_at))
-  const first = dayIn(added, bill.due_day)
-  return first >= added ? first : dayIn(addMonths(firstOfMonth(added), 1), bill.due_day)
+/** The payments of an installment that are still to make, oldest first. */
+function installmentsDue(plan: Installment, ledger: Pick<Ledger, 'transactions'>) {
+  const settled = settledMonths(ledger, 'installment_id', plan.id)
+  return Array.from({ length: plan.payment_count - plan.paid_before }, (_, i) => ({ payment: plan.paid_before + i + 1, month: addMonths(plan.first_month, i) }))
+    .filter(({ month }) => !settled.has(month))
+    .map(({ payment, month }) => ({ payment, day: dayIn(month, plan.due_day) }))
+}
+export const nextInstallment = (plan: Installment, ledger: Pick<Ledger, 'transactions'>) => installmentsDue(plan, ledger)[0] ?? null
+
+/** The due dates of a bill that are not paid, until a day. A bill starts on its first due date after it was added. */
+function billDaysDue(bill: Bill, ledger: Pick<Ledger, 'transactions'>, until: Day): Day[] {
+  const settled = settledMonths(ledger, 'bill_id', bill.id)
+  const start = [nextOn(bill.due_day, todayInThailand(new Date(bill.created_at))), ...settled].sort()[0]!
+  return monthsBetween(start, until)
+    .filter((month) => !settled.has(month))
+    .map((month) => dayIn(month, bill.due_day))
+    .filter((day) => day <= until)
+}
+export function nextBillDay(bill: Bill, ledger: Pick<Ledger, 'transactions'>): Day {
+  const last = [...settledMonths(ledger, 'bill_id', bill.id), firstOfMonth(todayInThailand(new Date(bill.created_at)))].sort().at(-1)!
+  return billDaysDue(bill, ledger, addMonths(last, 2))[0]!
 }
 
 /** Everything unpaid with a date up to `until`, oldest first. Overdue payments stay until they are paid. */
@@ -68,17 +78,11 @@ export function unpaidUntil(ledger: Ledger, until: Day, today: Day): Due[] {
       add({ kind: 'subscription', id: plan.id, day, name: plan.name, amount, category_id: plan.category_id })
   }
   for (const plan of ledger.installments) {
-    for (let payment = paymentsMade(plan, ledger) + 1; payment <= plan.payment_count; payment++) {
-      const day = installmentDay(plan, payment)
-      if (day > until) break
-      add({ kind: 'installment', id: plan.id, day, name: plan.name, amount: plan.payment_amount, category_id: plan.category_id, payment })
-    }
+    for (const { payment, day } of installmentsDue(plan, ledger))
+      if (day <= until) add({ kind: 'installment', id: plan.id, day, name: plan.name, amount: plan.payment_amount, category_id: plan.category_id, payment })
   }
   for (const bill of ledger.bills)
-    for (const month of monthsBetween(nextBillDay(bill, ledger), until)) {
-      const day = dayIn(month, bill.due_day)
-      if (day <= until) add({ kind: 'bill', id: bill.id, day, name: bill.name, amount: bill.amount, category_id: bill.category_id })
-    }
+    for (const day of billDaysDue(bill, ledger, until)) add({ kind: 'bill', id: bill.id, day, name: bill.name, amount: bill.amount, category_id: bill.category_id })
   const balances = accountBalances(ledger)
   for (const card of ledger.accounts) {
     const owed = -(balances.get(card.id) ?? 0)
@@ -110,15 +114,13 @@ function paidIn(ledger: Payable & Pick<Ledger, 'subscriptions' | 'installments' 
     const plan = ledger.subscriptions.find((s) => s.id === loan.subscription_id)
     if (plan && inRange(loan.subscription_due_on)) add('subscription', plan, loan.subscription_due_on, 0)
   }
-  const made = new Map<number, number>()
-  for (const entry of [...ledger.transactions].sort((a, b) => ((a.due_on ?? '') < (b.due_on ?? '') ? -1 : 1))) {
+  for (const entry of ledger.transactions) {
+    if (!inRange(entry.due_on)) continue
     const subscription = ledger.subscriptions.find((s) => s.id === entry.subscription_id)
     const installment = ledger.installments.find((i) => i.id === entry.installment_id)
     const bill = ledger.bills.find((b) => b.id === entry.bill_id)
-    if (installment) made.set(installment.id, (made.get(installment.id) ?? installment.paid_before) + 1)
-    if (!inRange(entry.due_on)) continue
     if (subscription) add('subscription', subscription, entry.due_on, entry.amount)
-    if (installment) add('installment', installment, entry.due_on, entry.amount, made.get(installment.id))
+    if (installment) add('installment', installment, entry.due_on, entry.amount, installment.paid_before + monthsBetween(installment.first_month, entry.due_on).length)
     if (bill) add('bill', bill, entry.due_on, entry.amount)
   }
   return [...paid.values()]

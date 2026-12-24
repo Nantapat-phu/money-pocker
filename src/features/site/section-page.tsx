@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { isReady, PAGES } from './pages'
 import { isSection, SECTIONS } from './sections'
 
@@ -8,7 +8,7 @@ type Params = { params: Promise<{ section: string }> }
 export async function SectionPage({ params }: Params) {
   const { section } = await params
   const Page = isSection(section) ? PAGES[section] : undefined
-  if (!Page) notFound()
+  if (!Page) redirect('/overview')
   return <Page />
 }
 export async function sectionMetadata({ params }: Params) {
