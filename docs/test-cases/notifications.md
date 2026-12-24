@@ -26,7 +26,7 @@ Every alert is saved in the site first and emailed second. Times are Thai time.
 | NOT-18 | J5 | unit | When mail fails, the alert is still in the site | Gmail returns an error. Run again the next day with Gmail working | The bell shows the alert on the first day. The mail goes out on the second day, once |
 | NOT-19 | J5 | unit | One user's mail problem does not stop the others | Three users are due a mail and the second one fails | The first and third get theirs |
 | NOT-20 | N2, J4 | unit | Mail is written in the user's language | The same alert for a user on English and a user on Thai | English mail and Thai mail. Entry names are not translated |
-| NOT-21 | J4, K6 | unit | Names in a mail are shown as text | A subscription named `&lt;b>Plan&lt;/b>&lt;script>x&lt;/script>` | The mail shows those exact characters |
+| NOT-21 | J4, K6 | unit | Names in a mail are shown as text | A subscription named `<b>Plan</b><script>x</script>` | The mail shows those exact characters |
 | NOT-22 | J4, A2 | unit | The scheduled jobs answer only to the scheduler | Call each job address with no secret, then with a wrong one | Refused both times. No mail and no forecast is made |
 | NOT-23 | M1 | demo | The logging reminder can be set and turned off | Set 19:45 and reload. Then turn it off and reload | 19:45 stays. Then it stays off and keeps the time |
 | NOT-24 | M1 | unit | No reminder when it is turned off | Reminder off, nothing logged today, 20:30 passes | No mail |

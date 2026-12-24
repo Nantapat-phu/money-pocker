@@ -7,7 +7,7 @@ The forecast works out the Wants expected by the end of the month. The model is 
 | ID | Covers | Level | What it proves | Given and when | Then |
 |---|---|---|---|---|---|
 | FCT-01 | J1 | unit | The formula continues this month's daily average | Wants 1,979 in 22 days, 8 days left | 719.64 more, 2,698.64 by the end of the month |
-| FCT-02 | J1, D1 | unit | Expected saving takes away everything still to come | The November sample | Income 12,500, minus 9,499 spent, minus 719.64 wants, minus 1,443.64 everyday needs, is 837.73 |
+| FCT-02 | J1, D1 | unit | Expected saving takes away everything still to come | The November sample | Income 12,500, minus 9,499 spent, minus 719.64 wants, minus 1,443.64 everyday needs, is 837.73. Cloud storage (35, due 25 Nov) is a want and is already inside the 719.64 |
 | FCT-03 | J1 | unit | Rent and other fixed payments are not spread over the days left | Needs 7,520, of which 3,550 are Rent, Phone bill and Laptop | The daily average uses 3,970 only, so 1,443.64 for 8 days |
 | FCT-04 | J1 | unit | A payment still due this month is taken away once | Add an unpaid bill of 200, due 28 Nov, in a Need category | Expected saving 637.73. After it is paid on 28 Nov it is not counted a second time |
 | FCT-05 | J1 | unit | A large unpaid want subscription is not missed | 28 days gone, wants 140, 2 days left, a subscription of 219 due on 29 Nov | 219 more, not 10. Wants by the end of the month are 359 |

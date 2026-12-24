@@ -41,7 +41,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | F1 | Subscriptions | CAT-12, SUB-01, SUB-02, SUB-22 |
 | F2 | Subscriptions | LED-10, LED-11, SUB-03, SUB-04, SUB-05, SUB-06, SUB-07, SUB-08, SUB-09, SUB-10, SUB-11, SUB-12, SUB-13, CAL-03, DBS-08 |
 | F3 | Subscriptions | SUB-14, SUB-15, SUB-21 |
-| F4 | Subscriptions | SUB-16, SUB-17, SUB-18, SUB-19, SUB-20 |
+| F4 | Subscriptions | SUB-16, SUB-17, SUB-18, SUB-19, SUB-20, SUB-23 |
 | G1 | Installments | CAT-12, INS-01, INS-02, INS-10 |
 | G2 | Installments | LED-07, INS-03, INS-04, INS-05, INS-06, INS-07, INS-08, INS-09, DBS-08 |
 | H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10 |
@@ -72,7 +72,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | M2 | Logging reminder | LED-18, NOT-25, NOT-26 |
 | M3 | Logging reminder | NOT-27, NOT-28, NOT-29 |
 | M4 | Logging reminder | OVW-21, NOT-30, NOT-31, NOT-32 |
-| N1 | Profile and settings | LED-19, TXN-32, SET-01, SET-02, SET-03, SET-04, SET-05, SET-06, SET-15 |
+| N1 | Profile and settings | LED-19, LED-21, TXN-32, SET-01, SET-02, SET-03, SET-04, SET-05, SET-06, SET-15 |
 | N2 | Profile and settings | NOT-20, SET-07, SET-08, SET-09, SET-10, THA-20 |
 | N3 | Profile and settings | NOT-16, NOT-33, SET-11, SET-16 |
 | N4 | Profile and settings | LED-20, GES-09, GES-10, CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-06, CAT-07, CAT-08, CAT-09, CAT-10, CAT-11, CAT-12, CAT-13, CAT-14, CAT-15 |

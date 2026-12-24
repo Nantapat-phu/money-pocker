@@ -26,3 +26,4 @@ These rules feed every number on the site, so build them first, as pure function
 | LED-18 | C2, M2 | unit | Today follows Thai time, not the server's time | The server clock says 17:00 UTC on 30 Nov, then 16:59 UTC on 30 Nov | Today is 1 Dec, then 30 Nov |
 | LED-19 | N1 | unit | A month can start on another day | Month start day is 25. Ask for the month that holds 24 Nov, then 25 Nov | 25 Oct to 24 Nov, shown as November. Then 25 Nov to 24 Dec, shown as December |
 | LED-20 | N4 | unit | A hidden category still counts | Hide Shopping, then read November spending | Spending is still 9,499 and Shopping still 690 in past entries |
+| LED-21 | N1 | unit | Every month has exactly one name, whatever the start day | Start day 15: the period from 15 Feb. Start day 16: the periods from 16 Feb, 16 Mar and 16 Apr 2026 | February. Then March, April and May. No name is missing or used twice |

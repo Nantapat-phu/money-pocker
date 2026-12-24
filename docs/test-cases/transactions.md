@@ -45,4 +45,4 @@ The November sample has 57 entries. Balances in these cases start from the end o
 | TXN-37 | C6 | demo | Log again holds at most 5 items | The list has 4 items. Add a fifth, then look for Add item | The fifth is saved. Add item is off |
 | TXN-38 | C6 | demo | Use fills in the form and saves nothing yet | Press Use on Iced tea | The form holds Iced tea, 45, Drinks and today's date. The number of entries is still 57 |
 | TXN-39 | C6 | demo | A Log again item needs a name and an amount | Add an item with no amount and press Done | Done is off. A message says every item needs a name and an amount |
-| TXN-40 | C1, K6 | demo | Text typed by the user is shown as text, never run | Save an expense named `&lt;img src=x onerror=alert(1)>` | The list shows those exact characters. No picture is loaded and no window opens |
+| TXN-40 | C1, K6 | demo | Text typed by the user is shown as text, never run | Save an expense named `<img src=x onerror=alert(1)>` | The list shows those exact characters. No picture is loaded and no window opens |
