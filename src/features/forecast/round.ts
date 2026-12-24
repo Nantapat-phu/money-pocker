@@ -18,11 +18,16 @@ type Tools = { store: ForecastStore; ask: AskModel; now: Date; hasTime: () => bo
 export async function forecastRound({ store, ask, now, hasTime }: Tools) {
   const today = todayInThailand(now)
   const people = (await store.waiting(today)).map((id) => ({ id }))
+  const historyOf = async (user: string) => {
+    const ledger = await store.ledgerOf(user)
+    return ledger && wantsHistory(ledger, today)
+  }
   return forEveryone('forecast', people, hasTime, async ({ id }) => {
-    const ledger = await store.ledgerOf(id)
-    const history = ledger && wantsHistory(ledger, today)
+    const history = await historyOf(id)
     if (!history) return 0
     const toCome = await ask(history)
+    // changed while the model was busy, so the next round asks again
+    if (JSON.stringify(await historyOf(id)) !== JSON.stringify(history)) return 0
     await store.save(id, { made_on: today, wants_to_come: Math.round(toCome ?? 0), method: toCome === null ? 'formula' : 'ml', days_of_data: daysBetween(history.first, today) + 1 })
     return 1
   })

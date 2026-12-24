@@ -108,6 +108,18 @@ describe('where to cut', () => {
     const spread = spreadOver(now, free, tried.aDay)
     expect(inBaht(trySpending(now, free, spread).saving)).toBe(1007.73)
   })
+  test('GOL-26 wants that ML expects can be cut before the first one of the month', () => {
+    const today = '2026-12-02'
+    const forecasts = [{ made_on: today, wants_to_come: 1500 * B, method: 'ml' as const, days_of_data: 90 }]
+    const december = { ...nov, subscriptions: [], forecasts }
+    const now = outlook(december, today)
+    const { free, booked, wants, isReachable } = cutPlan(withGoal((now.saving + 500 * B) / B, december), now)
+    expect([free, booked, isReachable].map(Number)).toEqual([1500 * B, 0, 1])
+    // split the way the wants of November were
+    expect(wants.map((w) => w.category.name)).toEqual(['Shopping', 'Entertainment', 'Drinks'])
+    expect(wants.reduce((sum, w) => sum + w.usual, 0)).toBeCloseTo(1500 * B)
+    expect(wants.reduce((sum, w) => sum + w.cut, 0)).toBe(500 * B)
+  })
   test('without wants, or on the last day, there is nothing to try', () => {
     expect(cutPlan({ ...nov, transactions: [] }, outlook({ ...nov, transactions: [] }, TODAY)).wants).toEqual([])
     const last = outlook(nov, '2026-11-30')

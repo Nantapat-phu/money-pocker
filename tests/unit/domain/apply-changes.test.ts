@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
+import type { Change } from '@/domain/changes'
 import type { ListName } from '@/domain/types'
 import { november } from '../../support/november'
 
@@ -21,10 +22,14 @@ test('deleting a plan keeps its entries and lets go of them', () => {
   expect(without('categories', 1).spending_limits.some((l) => l.category_id === 1)).toBe(false)
 })
 test('FCT-18 a forecast of other wants or of another month is thrown away', () => {
-  const learned = { ...nov, forecasts: [{ made_on: '2026-11-22', wants_to_come: 100, method: 'ml' as const, days_of_data: 90 }] }
-  const after = (table: 'categories' | 'profiles', set: object) => applyChanges(learned, [{ op: 'update', table, match: table === 'categories' ? { id: 1 } : {}, set: { ...set } }]).forecasts
-  expect(after('categories', { necessity: 'want' })).toEqual([])
-  expect(after('profiles', { month_start_day: 25 })).toEqual([])
-  expect(after('categories', { name: 'Rice' })).toHaveLength(1)
-  expect(after('profiles', { language: 'th' })).toHaveLength(1)
+  const learned = { ...nov, import_batches: [{ id: 1, file_name: 'a.csv', row_count: 0, created_at: '' }], forecasts: [{ made_on: '2026-11-22', wants_to_come: 100, method: 'ml' as const, days_of_data: 90 }] }
+  const isKept = (change: Change) => applyChanges(learned, [change]).forecasts.length === 1
+  expect(nov.categories[0]).toMatchObject({ id: 1, necessity: 'need' })
+  expect(isKept({ op: 'update', table: 'categories', match: { id: 1 }, set: { necessity: 'want' } })).toBe(false)
+  expect(isKept({ op: 'update', table: 'profiles', match: {}, set: { month_start_day: 25 } })).toBe(false)
+  for (const table of ['categories', 'subscriptions', 'import_batches'] as const) expect(isKept({ op: 'delete', table, match: { id: 1 } }), table).toBe(false)
+  // a new name is sent together with the rest of the form
+  expect(isKept({ op: 'update', table: 'categories', match: { id: 1 }, set: { name: 'Rice', necessity: 'need' } })).toBe(true)
+  expect(isKept({ op: 'update', table: 'profiles', match: {}, set: { language: 'th', month_start_day: 1 } })).toBe(true)
+  expect(isKept({ op: 'delete', table: 'bills', match: { id: 1 } })).toBe(true)
 })

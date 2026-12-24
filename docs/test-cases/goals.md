@@ -31,3 +31,4 @@ A limit applies from the month it is set until it is changed, so past months kee
 | GOL-23 | E5 | unit | At least 3 months are needed | 300, 420. Then 300, 360, 420 | It says it is too early to tell. Then up 60 a month |
 | GOL-24 | E5 | unit | Only the 5 biggest changes are shown, from up to down | Monthly changes of +120, +80, +10, -5, -60, -150 in six categories | +120, +80, +10, -60, -150. The -5 is left out |
 | GOL-25 | E4 | demo | The coins do not get in the way of a drag | Drag the daily amount over the goal and back a few times, then stop on an amount that reaches it | No coins during the drag. One throw after it |
+| GOL-26 | E3 | unit | Wants that ML expects can be cut before the first one of the month | 2 Dec with no wants yet, ML expects 1,500 more, and 500 is missing to reach the goal | The goal can be reached. The 1,500 is split over Shopping, Entertainment and Drinks the way November was, and 500 is cut |

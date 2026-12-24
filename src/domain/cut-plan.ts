@@ -2,7 +2,7 @@ import type { Outlook } from './forecast'
 import { entriesIn, spendingByCategory } from './ledger'
 import { limitIn } from './limits'
 import { BAHT, sum } from './money'
-import type { Category, Ledger } from './types'
+import type { Category, Ledger, Transaction } from './types'
 
 const STEP = 10 * BAHT
 
@@ -22,16 +22,20 @@ export type CutPlan = {
 export function cutPlan({ profile, categories, transactions, spending_limits }: Ledger, now: Outlook): CutPlan {
   const entries = entriesIn(transactions, now.period)
   const spent = spendingByCategory(entries)
+  const wantIds = new Set(categories.filter((c) => c.necessity === 'want').map((c) => c.id))
   // the payments of plans come by themselves, whatever the user does
-  const chosen = spendingByCategory(entries.filter((t) => t.due_on === null))
-  const cuttable = categories.filter((c) => c.necessity === 'want' && chosen.has(c.id))
+  const chosenIn = (some: Transaction[]) => spendingByCategory(some.filter((t) => t.due_on === null && wantIds.has(t.category_id!)))
+  const thisMonth = chosenIn(entries)
+  // ML expects wants before the first one of the month, so they are split the way they were before
+  const chosen = thisMonth.size ? thisMonth : chosenIn(transactions)
+  const cuttable = categories.filter((c) => chosen.has(c.id))
   const all = sum(cuttable, (c) => chosen.get(c.id)!)
   const free = all ? Math.max(0, now.moreWants - now.dueWants) : 0
   // less than half a baht is shown as reached, and without a goal nothing is missing
   const short = profile.saving_goal - now.saving
   const missing = profile.saving_goal && short >= BAHT / 2 ? short : 0
 
-  const used = (c: Category) => spent.get(c.id)! / (limitIn(spending_limits, c.id, now.period.month) ?? Infinity)
+  const used = (c: Category) => (spent.get(c.id) ?? 0) / (limitIn(spending_limits, c.id, now.period.month) ?? Infinity)
   const wants = cuttable.map((category) => ({ category, usual: (free * chosen.get(category.id)!) / all, cut: 0 })).sort((a, b) => used(b.category) - used(a.category))
   const upTo = (part: number) => (usual: number) => Math.floor((usual * part) / STEP) * STEP
   const inSteps = Math.ceil(missing / STEP - 1e-9) * STEP

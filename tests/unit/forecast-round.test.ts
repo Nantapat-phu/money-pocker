@@ -44,6 +44,17 @@ test('FCT-15 when the model fails, the formula answers and the next round tries 
   expect(outlook({ ...old, forecasts: [] }, TODAY).method).toBe('formula')
   expect(await forecastRound({ ...tools, ask })).toEqual({ done: 1, failed: 0 })
 })
+test('FCT-20 an answer about something that changed in the meantime is not kept', async () => {
+  const ledgers = { one: old }
+  const { saved, tools } = kept(ledgers)
+  const ask = async () => {
+    ledgers.one = { ...old, profile: { ...old.profile, month_start_day: 25 } }
+    return 100
+  }
+  expect(await forecastRound({ ...tools, ask })).toEqual({ done: 0, failed: 0 })
+  expect(saved).toEqual({})
+  expect(await forecastRound({ ...tools, ask })).toEqual({ done: 1, failed: 0 })
+})
 test('FCT-15 the service answers with an error, then not at all', async () => {
   const model = askModel({ site: 'https://money-pocker.example', secret: 'key', patience: 20 })
   const history = { first: TODAY, totals: [], months: [], paydays: [] }

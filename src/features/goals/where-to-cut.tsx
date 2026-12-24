@@ -74,7 +74,7 @@ export function WhereToCut({ now, plan, left, onTry }: Trial) {
         </ul>
       )}
       <p className="sub note">
-        {free > 0 ? t('The amounts are a forecast from this month so far.') : t('This looks at the wants you logged this month and the days that are left.')}
+        {free > 0 ? t('The amounts are a forecast from your entries so far.') : t('This looks at the wants you logged this month and the days that are left.')}
         {booked >= BAHT && ` ${t('Payments still due, {amount}, are left out.', { amount: baht(booked) })}`}
       </p>
     </section>

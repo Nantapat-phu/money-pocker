@@ -54,6 +54,11 @@ test('FCT-18 a forecast of other wants or of another month is thrown away', asyn
   await round([user], 100)
   await run(user, 'chooseMonthStart', { day: 25 })
   expect([await forecasts(), await forecasts(other.user)]).toEqual([0, 1])
+  // the entries go to a need, so the wants are other ones
+  await round([user], 100)
+  expect(await forecasts()).toBe(1)
+  await run(user, 'deleteCategory', { id: id.Shopping!, moveTo: id.Food! })
+  expect(await forecasts()).toBe(0)
 })
 test('users cannot make a forecast or ask who is waiting', async () => {
   const { user } = await userSince('2026-09-01')

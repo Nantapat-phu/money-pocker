@@ -21,10 +21,11 @@ revoke execute on function public.forecast_waiting(date), public.save_forecast(u
 grant execute on function public.forecast_waiting(date), public.save_forecast(uuid, jsonb) to service_role;
 grant select, insert on public.forecasts to service_role;
 
--- An answer about other wants, or about a month that ends on another day, is wrong. The daily average takes over until the next night.
+-- An answer about other wants, or about a month that ends on another day, is wrong. So is one that was learned from entries or
+-- plans that are gone. The daily average takes over until the next night.
 create function private.forget_forecasts() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  delete from public.forecasts where user_id = new.user_id;
+  delete from public.forecasts where user_id = coalesce(new.user_id, old.user_id);
   return null;
 end $$;
 revoke execute on function private.forget_forecasts() from public;
@@ -32,6 +33,10 @@ create trigger forget_forecasts after update of necessity on public.categories
   for each row when (old.necessity is distinct from new.necessity) execute function private.forget_forecasts();
 create trigger forget_forecasts after update of month_start_day on public.profiles
   for each row when (old.month_start_day is distinct from new.month_start_day) execute function private.forget_forecasts();
+
+create trigger forget_forecasts_too after delete on public.categories for each row execute function private.forget_forecasts();
+create trigger forget_forecasts after delete on public.subscriptions for each row execute function private.forget_forecasts();
+create trigger forget_forecasts after delete on public.import_batches for each row execute function private.forget_forecasts();
 
 -- 00:10, 00:20 and 00:30 in Thailand. The later ones only do who is still waiting.
 do $$ begin

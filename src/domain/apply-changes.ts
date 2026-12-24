@@ -22,8 +22,9 @@ export function applyChanges(ledger: Ledger, changes: Change[], saved?: Row[][],
   changes.forEach((change, index) => {
     if (change.op === 'check') return
     if (change.table === 'profiles') {
-      if (change.op === 'update') next.profile = { ...next.profile, ...change.set }
-      if (change.op === 'update' && 'month_start_day' in change.set) next.forecasts = []
+      if (change.op !== 'update') return
+      next.profile = { ...next.profile, ...change.set }
+      if (next.profile.month_start_day !== ledger.profile.month_start_day) next.forecasts = []
       return
     }
     const rows = next[change.table] as Row[]
@@ -38,10 +39,10 @@ export function applyChanges(ledger: Ledger, changes: Change[], saved?: Row[][],
       after = [...rows, ...added]
     } else if (change.op === 'update') {
       after = rows.map((row) => (matches(row, change.match) ? { ...row, ...change.set } : row))
-      // a trigger does the same: the forecast was about other wants, or above about another month
-      if (change.table === 'categories' && 'necessity' in change.set) next.forecasts = []
+      if (change.table === 'categories' && rows.some((row, i) => row.necessity !== after[i]!.necessity)) next.forecasts = []
     } else {
       after = rows.filter((row) => !matches(row, change.match))
+      if (FORGETS.has(change.table)) next.forecasts = []
       const gone = new Set(rows.filter((row) => matches(row, change.match)).map((row) => row.id))
       for (const [table, column, whatHappens] of LINKS_TO[change.table] ?? []) {
         const linked = next[table] as Row[]
@@ -53,6 +54,9 @@ export function applyChanges(ledger: Ledger, changes: Change[], saved?: Row[][],
   })
   return next
 }
+
+/** The forecast was learned from something else when one of these is gone, or when a want becomes a need. Triggers in the database do the same. */
+const FORGETS = new Set<string>(['categories', 'subscriptions', 'import_batches'])
 
 /** What the foreign keys do when a row is deleted. */
 const LINKS_TO: Partial<Record<ListName, [table: ListName, column: string, whatHappens: 'delete' | 'let go'][]>> = {

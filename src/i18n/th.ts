@@ -864,7 +864,7 @@ export const th: Record<string, string> = {
   "{amount} less": "ลด {amount}",
   "{amount} more": "เพิ่ม {amount}",
   "Plan: {amount} less": "แผน: ลด {amount}",
-  "The amounts are a forecast from this month so far.": "ยอดนี้คาดจากที่ใช้มาแล้วในเดือนนี้",
+  "The amounts are a forecast from your entries so far.": "ยอดนี้คาดจากรายการที่คุณจดไว้",
   "This looks at the wants you logged this month and the days that are left.": "ดูจากของอยากได้ที่จดไว้ในเดือนนี้และจำนวนวันที่เหลือ",
   "Payments still due, {amount}, are left out.": "ไม่รวมยอดที่ยังต้องจ่ายอีก {amount}",
   "Undo the import": "ยกเลิกการนำเข้า",

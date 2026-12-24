@@ -35,7 +35,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | D7 | Overview | OVW-22, OVW-23, OVW-24, OVW-25, OVW-26, OVW-27, OVW-28 |
 | E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17 |
 | E2 | Goals and limits | GOL-05, GOL-06, GOL-07, NOT-01, NOT-02, NOT-03, NOT-06, NOT-12 |
-| E3 | Goals and limits | GOL-08, GOL-09, GOL-10, GOL-11, GOL-13, GOL-14, SET-02 |
+| E3 | Goals and limits | GOL-08, GOL-09, GOL-10, GOL-11, GOL-13, GOL-14, GOL-26, SET-02 |
 | E4 | Goals and limits | GOL-12, GOL-15, GOL-16, GOL-25 |
 | E5 | Goals and limits | GOL-18, GOL-19, GOL-20, GOL-21, GOL-22, GOL-23, GOL-24 |
 | F1 | Subscriptions | CAT-12, SUB-01, SUB-02, SUB-22 |
