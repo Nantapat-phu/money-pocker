@@ -13,6 +13,7 @@ import { MonthPicker } from '@/ui/month-picker'
 import { Segmented } from '@/ui/segmented'
 import { useMedia } from '@/ui/use-media'
 import { useEntryName } from '../entries/use-entry-name'
+import { ExportButton } from '../reports/export-button'
 import { useSite } from '../site/site-provider'
 import { EntryDays } from './entry-days'
 import { Pager } from './pager'
@@ -66,6 +67,7 @@ export function TransactionsPage() {
         <div className="page-tools">
           <MonthPicker value={month} min={periodOf(firstMonth, startDay).month} max={thisMonth} onChange={(next) => show({ month: next, filter: { ...filter, week: null, categoryId: null }, from: next < month ? -1 : 1 })} />
           <Link className="button" href={`${base}/import`}>{t('Import')}</Link>
+          <ExportButton key={month} range={{ start: period.start, end: period.end < today ? period.end : today }} />
         </div>
       </header>
       <div className="cards arrive transactions-page">

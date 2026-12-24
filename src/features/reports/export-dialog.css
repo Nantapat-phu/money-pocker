@@ -1,0 +1,13 @@
+.export-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.75rem; margin-top: 1.125rem; }
+.export-choices { display: grid; margin-top: 0.75rem; border-top: 1px solid var(--color-line); }
+.export-choice { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; padding: 0.625rem 0; border-bottom: 1px solid var(--color-line); text-align: left; transition: color 0.15s; }
+.export-choice .main { flex: 1; min-width: 0; }
+.export-choice b { font-size: var(--text-title); font-weight: 600; }
+.export-choice small { display: block; }
+.export-choice .icon { color: var(--color-orange-deep); transition: transform 0.2s var(--ease-out); }
+.export-choice:hover:not(:disabled) { color: var(--color-orange-dark); }
+.export-choice:hover:not(:disabled) .icon { transform: translateY(2px); }
+.export-choice:disabled, .export-choice:disabled :is(.icon, .sub) { color: #8a8a84; }
+@media (prefers-reduced-motion: reduce) {
+  .export-choice, .export-choice .icon { transition: none; }
+}

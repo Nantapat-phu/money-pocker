@@ -7,6 +7,7 @@ import { isWithin, periodNamed, periodOf } from '@/domain/periods'
 import type { Day } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { MonthPicker } from '@/ui/month-picker'
+import { ExportButton } from '../reports/export-button'
 import { useSite } from '../site/site-provider'
 import { ActivityCard } from './activity-card'
 import { BalanceCard } from './balance-card'
@@ -45,7 +46,10 @@ export function OverviewPage() {
     <>
       <header className="page-head">
         <div><h1>{t('Overview')}</h1><p>{dates.monthYear(period.month)}</p></div>
-        <div className="page-tools"><MonthPicker value={period.month} min={period.month < first ? period.month : first} max={thisMonth} onChange={show} /></div>
+        <div className="page-tools">
+          <MonthPicker value={period.month} min={period.month < first ? period.month : first} max={thisMonth} onChange={show} />
+          <ExportButton key={period.month} range={{ start: period.start, end: isNow ? today : period.end }} />
+        </div>
       </header>
       <div className="cards arrive overview">
         <Greeting now={now} />

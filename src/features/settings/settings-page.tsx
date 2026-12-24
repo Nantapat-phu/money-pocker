@@ -2,11 +2,13 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { everyDay } from '@/domain/report'
 import { useI18n } from '@/i18n/provider'
 import { FieldGroup, FormError } from '@/ui/field'
 import { Picker } from '@/ui/picker'
 import { Segmented } from '@/ui/segmented'
 import { CategoriesCard } from '../categories/categories-card'
+import { ExportButton } from '../reports/export-button'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { EmailAlerts } from './email-alerts'
@@ -71,12 +73,12 @@ function LanguageAndSize() {
 
 function YourData() {
   const { t } = useI18n()
-  const { base } = useSite()
+  const { base, ledger, today } = useSite()
   return (
     <section className="card is-roomy your-data">
       <h2>{t('Your data')}</h2>
-      <p className="sub">{t('Bring in the entries you already have.')}</p>
-      <div className="row"><Link className="button" href={`${base}/import`}>{t('Import')}</Link></div>
+      <p className="sub">{t('Bring in entries you already have, or take a copy of everything.')}</p>
+      <div className="row"><Link className="button" href={`${base}/import`}>{t('Import')}</Link><ExportButton range={everyDay(ledger, today)} /></div>
     </section>
   )
 }

@@ -11,6 +11,7 @@ const PATHS = {
   right: 'M10 6l6 6-6 6',
   down: 'M6 9l6 6 6-6',
   upload: 'M12 16V5M7.5 9.5L12 5l4.5 4.5M5 15.5V19h14v-3.5',
+  download: 'M12 5v11M7.5 11.5L12 16l4.5-4.5M5 15.5V19h14v-3.5',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4',
   clock: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v4.5l3 2',
   play: 'M9 6.5v11l8-5.5z',

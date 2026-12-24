@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
+import { everyDay } from '@/domain/report'
 import { useI18n } from '@/i18n/provider'
 import { FormError } from '@/ui/field'
+import { ExportButton } from '../reports/export-button'
 import { signOut } from '../auth/actions'
 import { useSite } from '../site/site-provider'
 import { deleteAccount } from './actions'
@@ -42,7 +44,7 @@ function SignedIn() {
 
 function DeleteAccount() {
   const { t } = useI18n()
-  const { mode } = useSite()
+  const { mode, ledger, today } = useSite()
   const [isAsking, setAsking] = useState(false)
   const [message, setMessage] = useState('')
   const [isDeleting, startDeleting] = useTransition()
@@ -68,6 +70,7 @@ function DeleteAccount() {
       <h2>{t('Delete account')}</h2>
       <p className="sub">{t('Removes your profile, accounts and every entry. This cannot be undone, so download a copy first.')}</p>
       <div className="card-end">
+        <ExportButton label={t('Download a copy')} range={everyDay(ledger, today)} />
         <button type="button" className="button warns" aria-expanded={isAsking} disabled={isDeleting} onClick={() => ask(!isAsking)}>{t('Delete account')}</button>
       </div>
       {isAsking && (
