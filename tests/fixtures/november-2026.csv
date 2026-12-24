@@ -1,0 +1,58 @@
+date,name,kind,amount,account,to_account,category,linked_to
+2026-11-01,Allowance,income,8000,Everyday,,Allowance,
+2026-11-01,Rent,expense,1500,Everyday,,Rent,bill:Rent
+2026-11-02,Borrowed from Ploy,loan_in,500,Everyday,,,loan:Ploy textbooks
+2026-11-02,Power and water,expense,580,Everyday,,Utilities,
+2026-11-02,Groceries,expense,230,Everyday,,Food,
+2026-11-02,Top up wallet,transfer,1100,Everyday,Wallet,,
+2026-11-02,Cash withdrawal,transfer,500,Everyday,Cash,,
+2026-11-03,Pharmacy,expense,280,Everyday,,Health,
+2026-11-03,Lunch,expense,95,Wallet,,Food,
+2026-11-03,BTS,expense,45,Everyday,,Transport,
+2026-11-04,Dinner,expense,120,Wallet,,Food,
+2026-11-04,Bubble tea,expense,60,Wallet,,Drinks,
+2026-11-05,Laptop,expense,1500,Everyday,,Installments,installment:Laptop
+2026-11-06,Dinner,expense,130,Wallet,,Food,
+2026-11-06,BTS,expense,55,Everyday,,Transport,
+2026-11-06,Iced latte,expense,55,Cash,,Drinks,
+2026-11-07,Lent to Mint,loan_out,300,Everyday,,,loan:Mint lunch
+2026-11-07,Lunch,expense,65,Credit card,,Food,
+2026-11-08,Concert with friends,expense,350,Everyday,,Entertainment,
+2026-11-08,Groceries,expense,380,Everyday,,Food,
+2026-11-08,Notebooks,expense,115,Cash,,Shopping,
+2026-11-08,BTS,expense,45,Everyday,,Transport,
+2026-11-09,Dinner,expense,110,Wallet,,Food,
+2026-11-09,BTS,expense,45,Everyday,,Transport,
+2026-11-09,Iced tea,expense,50,Cash,,Drinks,
+2026-11-10,Phone bill,expense,550,Everyday,,Phone,bill:Phone
+2026-11-11,Haircut,expense,130,Cash,,Personal care,
+2026-11-11,Lunch,expense,90,Wallet,,Food,
+2026-11-11,Bus,expense,40,Cash,,Transport,
+2026-11-12,"Music family, your share",expense,60,Everyday,,Subscriptions,subscription:Music family
+2026-11-12,Dinner,expense,85,Wallet,,Food,
+2026-11-13,Groceries,expense,240,Everyday,,Food,
+2026-11-13,BTS,expense,50,Everyday,,Transport,
+2026-11-13,Iced tea,expense,40,Cash,,Drinks,
+2026-11-14,Dinner,expense,120,Wallet,,Food,
+2026-11-14,BTS,expense,45,Everyday,,Transport,
+2026-11-14,Iced latte,expense,50,Cash,,Drinks,
+2026-11-15,Dinner,expense,120,Wallet,,Food,
+2026-11-15,Bus,expense,40,Cash,,Transport,
+2026-11-15,Iced tea,expense,30,Cash,,Drinks,
+2026-11-16,Paid back Ploy,loan_out,200,Everyday,,,loan:Ploy textbooks
+2026-11-16,Dinner,expense,145,Wallet,,Food,
+2026-11-16,Motorbike taxi,expense,81,Cash,,Transport,
+2026-11-16,Bubble tea,expense,54,Wallet,,Drinks,
+2026-11-17,"Video plan, your share",expense,219,Everyday,,Subscriptions,subscription:Video plan
+2026-11-17,"Video plan, paid for Mint",loan_out,219,Everyday,,,loan:Mint video plan
+2026-11-17,Bottled water,expense,6,Cash,,Drinks,
+2026-11-18,Shoes,expense,575,Credit card,,Shopping,
+2026-11-19,Dinner,expense,235,Wallet,,Food,
+2026-11-20,Part-time job,income,4500,Everyday,,Wages,
+2026-11-20,Cinema with friends,expense,270,Everyday,,Entertainment,
+2026-11-20,Top up wallet,transfer,400,Everyday,Wallet,,
+2026-11-20,Cash withdrawal,transfer,400,Everyday,Cash,,
+2026-11-21,Groceries,expense,190,Everyday,,Food,
+2026-11-22,BTS,expense,114,Everyday,,Transport,
+2026-11-22,Chicken rice,expense,65,Wallet,,Food,
+2026-11-22,Iced tea,expense,45,Cash,,Drinks,
