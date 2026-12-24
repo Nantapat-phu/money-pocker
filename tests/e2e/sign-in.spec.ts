@@ -16,6 +16,16 @@ test('AUT-01 AUT-03 anyone can sign up, stays signed in, and Back shows nothing 
   await page.goBack()
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
 })
+test('AUT-25 a tab that was left open does not stay in after signing out in another', async ({ page, context }) => {
+  await signIn(page)
+  const other = await context.newPage()
+  await other.goto('/overview')
+  await other.getByRole('button', { name: 'Your profile and settings' }).click()
+  await other.getByRole('button', { name: 'Sign out' }).click()
+  await expect(other.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+  await page.evaluate(() => dispatchEvent(new Event('focus')))
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
 test('AUT-02 cancelling at Google returns to Sign in with a message', async ({ page }) => {
   await page.route('**/auth/v1/authorize*', (route) => {
     const back = new URL(new URL(route.request().url()).searchParams.get('redirect_to')!)

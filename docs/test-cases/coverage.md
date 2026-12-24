@@ -4,7 +4,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 
 | Requirement | About | Cases |
 |---|---|---|
-| A1 | Sign in and demo | AUT-01, AUT-02, AUT-03, AUT-20, AUT-23 |
+| A1 | Sign in and demo | AUT-01, AUT-02, AUT-03, AUT-20, AUT-23, AUT-25 |
 | A2 | Sign in and demo | NOT-22, AUT-04, AUT-05, AUT-06, DBS-01, DBS-02 |
 | A3 | Sign in and demo | AUT-07 |
 | A4 | Sign in and demo | FBK-07, AUT-08, AUT-09, AUT-10, AUT-11, AUT-12, AUT-13, AUT-23 |

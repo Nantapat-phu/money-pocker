@@ -25,6 +25,9 @@ test('a few presses on + are saved as one change', async ({ page }) => {
   let saves = 0
   page.on('request', (request) => request.method() === 'POST' && request.url().endsWith('/goals') && saves++)
   const more = page.getByRole('button', { name: 'Raise the limit for Pets' })
+  // the card has arrived, so that nothing holds up the presses
+  await more.hover()
+  await expect.poll(() => more.evaluate((button) => document.getAnimations().some((a) => a.playState !== 'finished' && ((a.effect as KeyframeEffect).target as Element).contains(button)))).toBe(false)
   await more.click()
   await more.click()
   await more.click()

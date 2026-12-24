@@ -8,7 +8,7 @@ export function Cards({ className, children }: { className?: string; children: R
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const waiting = new Map<Element, Animation[]>()
-    const watch = new IntersectionObserver((seen) => {
+    const start: IntersectionObserverCallback = (seen, watch) => {
       for (const { target, isIntersecting } of seen) {
         const animations = waiting.get(target)!
         if (isIntersecting) {
@@ -23,15 +23,18 @@ export function Cards({ className, children }: { className?: string; children: R
             animation.currentTime = target.parentElement === box.current ? Number(animation.effect!.getTiming().delay) : 0
           }
       }
-      // a little before it is in sight, so that scrolling does not run into empty cards
-    }, { rootMargin: '0px 0px 15% 0px' })
+    }
+    // a card a little before it is in sight, so that scrolling does not run into an empty one, and what is inside when it is seen
+    const cards = new IntersectionObserver(start, { rootMargin: '0px 0px 15% 0px' })
+    const parts = new IntersectionObserver(start)
     for (const animation of box.current!.getAnimations({ subtree: true })) {
       const target = (animation.effect as KeyframeEffect).target!
       waiting.set(target, [...(waiting.get(target) ?? []), animation])
     }
-    waiting.forEach((_, target) => watch.observe(target))
+    waiting.forEach((_, target) => (target.parentElement === box.current ? cards : parts).observe(target))
     return () => {
-      watch.disconnect()
+      cards.disconnect()
+      parts.disconnect()
       waiting.forEach((animations) => animations.forEach((animation) => animation.playState === 'paused' && animation.play()))
     }
   }, [])
