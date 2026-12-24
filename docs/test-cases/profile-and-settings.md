@@ -21,3 +21,4 @@
 | SET-14 | N6 | demo | Size applies to every page and is remembered | Small is the first choice. Choose Large, open every page, then reload | Text is larger on every page and stays so. Nothing spills out of its box |
 | SET-15 | N1 | unit | The month can start on days 1 to 28 only | Try 1, 28 and 29 | 1 and 28 are accepted. 29 is refused, because February may not have it |
 | SET-16 | N3 | demo | A setting that failed to save goes back | Turn the network off and switch a mail setting | The switch returns to where it was, with a message |
+| SET-17 | N3 | demo | Mail language and summary frequency can be chosen | Choose Thai mail and a weekly summary, save and reload. Then turn the money summary off | Both choices stay, the website's language does not change, the card keeps its size, and the frequency buttons are disabled while the summary is off |

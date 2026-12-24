@@ -1,6 +1,6 @@
 # Test cases
 
-452 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+456 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
@@ -17,12 +17,12 @@
 | [Installments](installments.md) | INS | 10 |
 | [Upcoming page](calendar.md) | CAL | 11 |
 | [Borrow and lend](loans.md) | LON | 13 |
-| [Notifications and reminders](notifications.md) | NOT | 33 |
+| [Notifications and reminders](notifications.md) | NOT | 36 |
 | [Reports](reports.md) | RPT | 11 |
 | [Import data](import.md) | IMP | 28 |
 | [Feedback](feedback.md) | FBK | 7 |
 | [Sign in and demo](sign-in-and-demo.md) | AUT | 20 |
-| [Profile and settings](profile-and-settings.md) | SET | 16 |
+| [Profile and settings](profile-and-settings.md) | SET | 17 |
 | [Whole site](whole-site.md) | WEB | 16 |
 | [Database rules](database.md) | DBS | 9 |
 | [Thai inputs](thai-inputs.md) | THA | 20 |
@@ -36,10 +36,10 @@
 
 | Level | Runs with | Cases | Needs Supabase or Vercel |
 |---|---|---:|---|
-| unit | Vitest on `src/domain` and on server code with the outside service replaced | 262 | No |
+| unit | Vitest on `src/domain` and on server code with the outside service replaced | 265 | No |
 | py | pytest on `ml/` | 6 | No |
 | db | A local PostgreSQL 16 with the project's schema | 33 | No |
-| demo | Playwright on the demo, plus the signed-in pages with a local database | 135 | No |
+| demo | Playwright on the demo, plus the signed-in pages with a local database | 136 | No |
 | check | A person or a script reads the result | 8 | Some |
 | live | The deployed site with real sign in | 8 | Yes, so these wait |
 

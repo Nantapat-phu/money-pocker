@@ -25,7 +25,7 @@ Every alert is saved in the site first and emailed second. Times are Thai time.
 | NOT-17 | J3, J4 | unit | Money alerts come in one mail a day | Three money alerts are waiting. Run the daily job twice on the same day | One mail with all three. The second run sends nothing |
 | NOT-18 | J5 | unit | When mail fails, the alert is still in the site | Gmail returns an error. Run again the next day with Gmail working | The bell shows the alert on the first day. The mail goes out on the second day, once |
 | NOT-19 | J5 | unit | One user's mail problem does not stop the others | Three users are due a mail and the second one fails | The first and third get theirs |
-| NOT-20 | N2, J4 | unit | Mail is written in the user's language | The same alert for a user on English and a user on Thai | English mail and Thai mail. Entry names are not translated |
+| NOT-20 | N2, J4 | unit | Mail follows the website's language until a mail language is chosen | The same alert for a user on English and a user on Thai | English mail and Thai mail. Entry names are not translated |
 | NOT-21 | J4, K6 | unit | Names in a mail are shown as text | A subscription named `<b>Plan</b><script>x</script>` | The mail shows those exact characters |
 | NOT-22 | J4, A2 | unit | The scheduled jobs answer only to the scheduler | Call each job address with no secret, then with a wrong one | Refused both times. No mail and no forecast is made |
 | NOT-23 | M1 | demo | The logging reminder can be set and turned off | Set 19:45 and reload. Then turn it off and reload | 19:45 stays. Then it stays off and keeps the time |
@@ -39,3 +39,6 @@ Every alert is saved in the site first and emailed second. Times are Thai time.
 | NOT-31 | M4 | demo | A day with spending cannot be marked as no spending | 22 Nov has 3 entries. Press No spending today | It is not marked. The message says 3 entries are already logged |
 | NOT-32 | M4 | unit | Logging an expense later removes the mark | Mark today as no spending, then log an expense of 50 today | The mark is gone and the expense counts |
 | NOT-33 | N3 | unit | The daily summary goes out at the chosen time | Set to 21:00 on 22 Nov with the November sample | One mail after 21:00: spent 224 today, 9,499 this month, expected saving 838 |
+| NOT-34 | N3 | unit | The weekly summary goes out on the last day of the week | Weekly at 21:00, week starts on Monday. Run the job every night from 16 to 22 Nov | One mail, on the night of 22 Nov: spent 1,999 this week, 104 more than the week before, top categories Food 635, Shopping 575, Entertainment 270 |
+| NOT-35 | N3 | unit | The monthly summary goes out on the last day of the month | Monthly at 21:00. Run the job every night of October, then again with the month starting on day 25 | One mail, on the night of 31 Oct: spent 12,250, saved 250. With day 25 it goes out on the night of the 24th |
+| NOT-36 | N3 | unit | Mail language is separate from the website's | Website in English with mail set to Thai, and a Thai website user who never chose a mail language | Both get Thai mail |
