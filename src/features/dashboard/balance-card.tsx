@@ -59,8 +59,8 @@ export function BalanceCard({ now, period, entries }: ShownMonth) {
           <clipPath id={`${id}-under`}><rect y={zero} width={WIDTH} height={HEIGHT} /></clipPath>
           <path className="is-area" d={`${real}L${x(days.length - 1)} ${zero}L${x(0)} ${zero}Z`} />
           <path className="is-zero" d={`M0 ${zero}H${WIDTH}`} />
-          <path className="is-real" d={real} pathLength="1" clipPath={`url(#${id}-over)`} />
-          <path className="is-real is-below" d={real} pathLength="1" clipPath={`url(#${id}-under)`} />
+          <path className="is-real" d={real} clipPath={`url(#${id}-over)`} />
+          <path className="is-real is-below" d={real} clipPath={`url(#${id}-under)`} />
           {estimate.length > 0 && <path className="is-estimate" d={smoothPath(points.slice(days.length - 1))} strokeDasharray="2 8" />}
         </svg>
         <span className={cx('balance-pin', balance < 0 ? 'is-below' : isEstimate && 'is-estimate')} aria-hidden style={{ left: `${(x(at) / WIDTH) * 100}%`, '--top': `${(y(balance) / HEIGHT) * 100}%` }} />

@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { compareMonths } from '@/domain/compare'
+import { dayOfMonth } from '@/domain/dates'
 import { BAHT } from '@/domain/money'
 import { shiftPeriod } from '@/domain/periods'
 import { baht } from '@/i18n/format'
@@ -22,7 +23,7 @@ export function SpentCard({ period, isNow }: ShownMonth) {
   return (
     <section className="card spent-card" style={{ '--span': 4 }}>
       <div>
-        <h2>{isNow ? t('Spent by day {day}', { day: days }) : t('Spent in {month}', { month })}</h2>
+        <h2>{isNow ? t('Spent by day {day}', { day: dayOfMonth(today) }) : t('Spent in {month}', { month })}</h2>
         <p className="lead">
           {!hasBefore ? t('Nothing to compare with yet') : more >= BAHT / 2 ? t('{amount} more than {month}', { amount: baht(more), month: last }) : more <= -BAHT / 2 ? t('{amount} less than {month}', { amount: baht(-more), month: last }) : t('The same as {month}', { month: last })}
         </p>

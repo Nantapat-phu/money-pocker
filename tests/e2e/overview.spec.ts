@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import type { Ledger } from '@/domain/types'
 import { expect, openDemo, signIn, test } from './site'
 
 const calendar = (page: Page) => page.locator('.month-calendar')
@@ -113,6 +114,45 @@ test('OVW-35 Pocker says something else when it is pressed', async ({ page }) =>
   await pocker.click()
   await expect(words).toHaveText('3 things logged today. Thank you.')
   expect(await moves()).toBe(0)
+})
+/** The demo with something else in it. */
+async function changeDemo(page: Page, change: string) {
+  await openDemo(page)
+  // the demo is kept after its first change
+  await page.goto('/demo/settings')
+  await page.getByRole('combobox', { name: 'Week starts on' }).click()
+  await page.getByRole('option', { name: 'Sunday' }).click()
+  await page.evaluate((code) => {
+    const kept = JSON.parse(sessionStorage.getItem('demo')!) as { ledger: Ledger }
+    new Function('ledger', code)(kept.ledger)
+    sessionStorage.setItem('demo', JSON.stringify(kept))
+  }, change)
+  await page.goto('/demo/overview')
+}
+/** Everything Pocker can say. */
+async function allLines(page: Page) {
+  const lines = []
+  for (let i = 0; i < 5; i++) {
+    lines.push(await page.locator('.pocker-says').innerText())
+    await page.getByRole('button', { name: 'Hear something else' }).click()
+  }
+  return lines.join(' ')
+}
+test('Pocker does not ask for less than nothing at the start of a month', async ({ page }) => {
+  await changeDemo(page, "ledger.transactions = ledger.transactions.filter((t) => t.happened_on < '2026-11-01'); ledger.paydays = [{ day: 25 }]")
+  await expect(page.locator('.pocker img')).toHaveAttribute('src', /normal/)
+  expect(await allLines(page)).not.toMatch(/-฿|more and we reach/)
+})
+test('Pocker promises nothing that the forecast calls out of reach', async ({ page }) => {
+  await changeDemo(page, 'ledger.profile.saving_goal = 900000')
+  await expect(page.locator('.forecast-card')).toContainText('out of reach')
+  expect(await allLines(page)).not.toContain('we make it')
+})
+test('Pocker knows the limit for all spending', async ({ page }) => {
+  await changeDemo(page, "ledger.spending_limits = [{ id: 1, category_id: null, from_month: '2026-11-01', amount: 900000 }]")
+  const lines = await allLines(page)
+  expect(lines).toContain('We are ฿499 over the limit for all spending.')
+  expect(lines).not.toContain('No limit passed')
 })
 test('OVW-34 somebody new meets a friendly Pocker and no warnings', async ({ page }) => {
   await signIn(page)

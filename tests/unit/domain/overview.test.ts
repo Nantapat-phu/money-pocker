@@ -118,7 +118,7 @@ describe('six months of spending', () => {
   const monthly = (...amounts: number[]) => amounts.map((amount, i) => spent(addMonths('2026-11-02', i - amounts.length + 1), amount))
   const months = (transactions: Transaction[]) => monthlySpending({ ...nov, transactions, subscriptions: [], installments: [], bills: [] }, '2026-11-30')
   const trend = (...amounts: number[]) => {
-    const found = spendingTrend(months(monthly(...amounts)))
+    const found = spendingTrend(months(monthly(...amounts)), '2026-11-30')
     return found && [Math.round(found.change) / B, found.direction]
   }
   const sample = { ...nov, transactions: [...monthly(13000, 12200, 11900, 12800, 12250, 1).slice(0, 5), ...nov.transactions] }
@@ -144,6 +144,11 @@ describe('six months of spending', () => {
   test('OVW-27 under 1% a month is steady', () => {
     expect(trend(10000, 10100, 10200, 10300, 10400, 10500)).toEqual([100, 'steady'])
     expect(trend(10000, 10150, 10300, 10450, 10600, 10750)).toEqual([150, 'up'])
+  })
+  test('the first days of a month are not a fall', () => {
+    const early = (today: string) => spendingTrend(monthlySpending({ ...nov, subscriptions: [], installments: [], bills: [], transactions: monthly(12000, 12000, 12000, 100) }, today), today)?.change
+    expect([early('2026-11-02'), early('2026-11-14')]).toEqual([0, 0])
+    expect(early('2026-11-30')).toBeLessThan(0)
   })
   test('OVW-28 at least 3 months are needed', () => {
     expect(trend(10000, 12000)).toBe(null)

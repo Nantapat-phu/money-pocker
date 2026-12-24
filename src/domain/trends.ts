@@ -83,9 +83,11 @@ export function monthlySpending(ledger: Ledger, today: Day): MonthSpending[] {
 }
 
 /** How the spending changes from month to month, or null while there are too few months. */
-export function spendingTrend(months: MonthSpending[]) {
-  // nothing yet this month says nothing about the month
-  const known = months.at(-1)!.spent ? months : months.slice(0, -1)
+export function spendingTrend(months: MonthSpending[], today: Day) {
+  const { period, spent } = months.at(-1)!
+  // a month that has only begun would look like a fall
+  const isTooEarly = !spent || (daysBetween(period.start, today) + 1) * 2 < period.days
+  const known = isTooEarly ? months.slice(0, -1) : months
   const values = known.slice(known.findIndex((m) => m.spent > 0)).map((m) => m.expected)
   if (known.filter((m) => m.spent > 0).length < ENOUGH_MONTHS) return null
   const change = usualChange(values)

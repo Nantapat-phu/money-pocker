@@ -15,7 +15,7 @@ export function SixMonths() {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
   const months = useMemo(() => monthlySpending(ledger, today), [ledger, today])
-  const trend = useMemo(() => spendingTrend(months), [months])
+  const trend = useMemo(() => spendingTrend(months, today), [months, today])
   const [picked, setPicked] = useState(months.length - 1)
   const most = Math.max(1, ...months.map((m) => m.expected))
   const { period, spent, expected } = months[picked]!
