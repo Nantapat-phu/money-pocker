@@ -1,0 +1,20 @@
+import type { Change } from '../changes'
+import { msg, RuleError } from '../errors'
+import type { Ledger, ListName } from '../types'
+
+export const GONE = msg('This was changed or deleted somewhere else. Open it again to see it as it is now.')
+
+/** The row with an id, which has to exist and belong to the user. */
+export function find<T extends ListName>(ledger: Ledger, table: T, id: number): Ledger[T][number] & { id: number } {
+  const row = (ledger[table] as { id?: number }[]).find((r) => r.id === id)
+  if (!row) throw new RuleError(GONE)
+  return row as Ledger[T][number] & { id: number }
+}
+
+/** Changes one row. `opened` is the row as the user saw it: if it is different by now, nothing is saved. */
+export const edit = (table: ListName, opened: { id: number }, set: Record<string, unknown>): Change => ({
+  op: 'update', table, count: 1, set,
+  match: { id: opened.id, ...Object.fromEntries(Object.keys(set).map((key) => [key, (opened as Record<string, unknown>)[key]])) },
+}) // prettier-ignore
+export const remove = (table: ListName, id: number): Change => ({ op: 'delete', table, match: { id }, count: 1 })
+export const insert = (table: ListName, ...rows: Record<string, unknown>[]): Change => ({ op: 'insert', table, rows })
