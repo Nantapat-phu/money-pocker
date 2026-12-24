@@ -1,7 +1,8 @@
 import { dayOfMonth, monthOf, weekdayOf, yearOf } from '@/domain/dates'
-import { BAHT } from '@/domain/money'
 import type { Day } from '@/domain/types'
 import type { Language } from './translate'
+
+export { baht, bahtExact, bahtOf } from '@/domain/money'
 
 const NAMES = {
   en: {
@@ -17,18 +18,6 @@ const NAMES = {
     shortWeekdays: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
   },
 } as const
-
-const group = (n: number, decimals: number) => n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-
-/** Whole baht, for totals. Half a baht rounds away from zero. */
-export function baht(satang: number): string {
-  const whole = Math.round(Math.abs(satang) / BAHT)
-  return `${satang < 0 && whole ? '-' : ''}฿${group(whole, 0)}`
-}
-/** With satang. */
-export const bahtExact = (satang: number) => `${satang < 0 ? '-' : ''}฿${group(Math.abs(satang) / BAHT, 2)}`
-/** One entry: satang are shown only when there are some. */
-export const bahtOf = (satang: number) => (satang % BAHT ? bahtExact(satang) : baht(satang))
 
 /** Dates in the words of one language. Thai counts years in the Buddhist era. */
 export function dateFormats(language: Language) {

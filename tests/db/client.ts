@@ -1,5 +1,8 @@
 import pg from 'pg'
 import type { Change } from '@/domain/changes'
+import { plan, type CommandInput, type CommandName } from '@/domain/commands'
+import type { Ledger } from '@/domain/types'
+import { changeToBaht, ledgerToSatang } from '@/lib/money-columns'
 import { DATABASE } from './setup'
 
 type Row = Record<string, unknown>
@@ -43,6 +46,11 @@ export const apply = async (user: string, changes: Change[]) =>
   (await as<{ r: Row[][] }>(user, 'select public.apply_changes($1) r', [JSON.stringify(changes)]))[0]!.r
 
 export const load = async (user: string) => (await as<{ d: Record<string, any> }>(user, 'select public.load_ledger() d'))[0]!.d // eslint-disable-line @typescript-eslint/no-explicit-any
+
+export const ledgerOf = async (user: string) => ledgerToSatang((await load(user)) as Ledger)
+/** Does what the server does with a form: works it out on the saved data and saves it. */
+export const run = async <N extends CommandName>(user: string, name: N, input: CommandInput<N>, today = '2026-11-22') =>
+  apply(user, plan(name, await ledgerOf(user), input as object, today).map(changeToBaht))
 
 /** Ids of the starter rows, by name. */
 export async function idsOf(user: string) {

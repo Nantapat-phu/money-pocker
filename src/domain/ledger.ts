@@ -6,7 +6,7 @@ import type { Category, Day, Ledger, Satang, Transaction } from './types'
 type Range = { start: Day; end: Day }
 
 /** What an entry does to the account it is on. Loans, transfers and adjustments move money but are not income or spending. */
-const change = ({ kind, amount }: Transaction): Satang =>
+export const change = ({ kind, amount }: Transaction): Satang =>
   kind === 'expense' || kind === 'transfer' || kind === 'loan_out' ? -amount : amount
 
 /** Balance of every account, removed ones too, so that no money disappears with them. */

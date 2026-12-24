@@ -1,12 +1,13 @@
 import type { Change } from '../changes'
 import type { Day, Ledger } from '../types'
+import * as accounts from './accounts'
 import * as profile from './profile'
 
 /**
  * Everything a user can do. A command reads the ledger and a form, and answers with what to save, or throws a RuleError.
  * The browser runs it first for a quick answer. The server runs it again on fresh data before it saves.
  */
-export const COMMANDS = { ...profile }
+export const COMMANDS = { ...accounts, ...profile }
 
 export type CommandName = keyof typeof COMMANDS
 export type CommandInput<N extends CommandName> = Parameters<(typeof COMMANDS)[N]>[1]

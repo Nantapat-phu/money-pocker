@@ -20,6 +20,18 @@ export function parseAmount(typed: string, { allowZero = false, allowNegative = 
   return negative ? -satang : satang
 }
 
+const group = (n: number, decimals: number) => n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+
+/** Whole baht, for totals. Half a baht rounds away from zero. */
+export function baht(satang: number): string {
+  const whole = Math.round(Math.abs(satang) / BAHT)
+  return `${satang < 0 && whole ? '-' : ''}฿${group(whole, 0)}`
+}
+/** With satang. */
+export const bahtExact = (satang: number) => `${satang < 0 ? '-' : ''}฿${group(Math.abs(satang) / BAHT, 2)}`
+/** One entry: satang are shown only when there are some. */
+export const bahtOf = (satang: number) => (satang % BAHT ? bahtExact(satang) : baht(satang))
+
 export const sum = <T>(items: Iterable<T>, value: (item: T) => number) => {
   let total = 0
   for (const item of items) total += value(item)

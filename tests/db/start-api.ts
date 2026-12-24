@@ -75,12 +75,13 @@ createServer(async (request, response) => {
   }
   switch (url.pathname.replace('/auth/v1/', '')) {
     case 'authorize': {
-      // Google's own page, where the visitor always says yes: every visit is a new person
-      const id = randomUUID()
-      await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [id, `${id.slice(0, 8)}@example.com`, { full_name: 'Pocker' }])
+      // Google's own page, where the visitor always says yes. A browser stays the same person, as it does at Google.
+      const known = /google=([\w-]+)/.exec(request.headers.cookie ?? '')?.[1]
+      const id = known ?? randomUUID()
+      if (!known) await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [id, `${id.slice(0, 8)}@example.com`, { full_name: 'Pocker' }])
       const back = new URL(url.searchParams.get('redirect_to')!)
       back.searchParams.set('code', id)
-      return response.writeHead(302, { location: back.href }).end()
+      return response.writeHead(302, { location: back.href, 'set-cookie': `google=${id}; Path=/` }).end()
     }
     case 'token': {
       const { auth_code, refresh_token } = JSON.parse(body.toString()) as Record<string, string>

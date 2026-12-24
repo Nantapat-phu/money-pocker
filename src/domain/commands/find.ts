@@ -1,6 +1,6 @@
 import type { Change } from '../changes'
-import { msg, RuleError } from '../errors'
-import type { Ledger, ListName } from '../types'
+import { msg, refuseIf, RuleError } from '../errors'
+import type { Account, Ledger, ListName } from '../types'
 
 export const GONE = msg('This was changed or deleted somewhere else. Open it again to see it as it is now.')
 
@@ -9,6 +9,13 @@ export function find<T extends ListName>(ledger: Ledger, table: T, id: number): 
   const row = (ledger[table] as { id?: number }[]).find((r) => r.id === id)
   if (!row) throw new RuleError(GONE)
   return row as Ledger[T][number] & { id: number }
+}
+
+/** An account that new entries may use. */
+export function activeAccount(ledger: Ledger, id: number, field = 'account'): Account {
+  const account = find(ledger, 'accounts', id)
+  refuseIf(Boolean(account.removed_at), msg('This account was removed. Bring it back from Account history first.'), {}, field)
+  return account
 }
 
 /** Changes one row. `opened` is the row as the user saw it: if it is different by now, nothing is saved. */
