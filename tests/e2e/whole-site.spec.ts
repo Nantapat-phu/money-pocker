@@ -12,8 +12,8 @@ test('WEB-03 no page scrolls sideways or cuts text', async ({ page }) => {
       if (size) await page.evaluate((s) => (document.documentElement.dataset.size = s), size)
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 })
-        const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-        expect([address, size, width, wide]).toEqual([address, size, width, 0])
+        // the mark of a picked choice slides to its new place first
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${address} ${size} ${width}`).toBe(0)
         expect([address, size, width, await page.evaluate(cutTexts)]).toEqual([address, size, width, []])
       }
     }

@@ -48,3 +48,5 @@ export function dateFormats(language: Language) {
   } // prettier-ignore
 }
 export type DateFormats = ReturnType<typeof dateFormats>
+/** A number of things, such as 5,000. */
+export const countOf = (n: number) => n.toLocaleString('en-US')

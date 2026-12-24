@@ -1,0 +1,181 @@
+import { mainAccount } from '../accounts'
+import { NAME_LENGTH } from '../entries'
+import { msg, RuleError, type Params } from '../errors'
+import { guesser, type NameModel } from '../guess-category'
+import { change } from '../ledger'
+import { baht } from '../money'
+import { accountNamed } from '../read-line'
+import type { Category, Day, Ledger, Satang } from '../types'
+import { timesUsual, usualAmount } from '../usual-amount'
+import { readAmount, readDay, textOf, type Cell } from './cells'
+import { hasOnlyPlainAmounts, isExpenseWord, isIncomeWord, type Field, type Table } from './columns'
+
+type Kind = Category['kind']
+export type Said = { message: string; params?: Params }
+export type ImportRow = {
+  /** Where it is in the file, from 0. */
+  index: number
+  day: Day | null
+  /** The date and the amount as they are in the file, for a row that cannot be read. */
+  typed: { day: string; amount: string }
+  name: string
+  kind: Kind
+  /** Above 0, or 0 when it cannot be read. */
+  amount: Satang
+  categoryId: number | null
+  /** What the file calls it. */
+  fileCategory: string
+  /** Nothing in the file says what it is, so the category is only a place to start. */
+  isUnsure: boolean
+  accountId: number
+  /** The account in the file when the site does not know it, or nothing when the file does not say. */
+  unknownAccount: string | null
+  notes: Said[]
+  /** Why it is left out. */
+  problem: Said | null
+}
+export type ReadRows = {
+  ledger: Ledger
+  today: Day
+  table: Table
+  fields: Field[]
+  /** What amounts are when nothing in the file says it. */
+  plainKind: Kind
+  /** Accounts that were chosen for names the site does not know. The empty name is for rows without one. */
+  accountFor: Record<string, number>
+  /** Categories that were chosen, by the index of the row. */
+  chosen: Record<number, number>
+  /** The name of a category in the other language. */
+  alsoCalled?: (name: string) => string
+  model?: NameModel
+}
+
+const lower = (text: string) => text.trim().toLowerCase()
+const EMPTY_AMOUNT = msg('The amount is empty.')
+const TWO_AMOUNTS = msg('This row has money in and money out.')
+const NOT_BOTH = msg('Only income and spending come in. Add this one by hand.')
+
+/** Turns the rows of a file into entries, and says of each one what was changed, what looks odd and why it is left out. */
+export function readRows({ ledger, today, table, fields, plainKind, accountFor, chosen, alsoCalled = (name) => name, model }: ReadRows): ImportRow[] {
+  const at = Object.fromEntries(fields.map((field, i) => [field, i])) as Partial<Record<Field, number>>
+  const cell = (row: Cell[], field: Field) => (at[field] === undefined ? null : row[at[field]])
+  const isPlain = hasOnlyPlainAmounts(table, fields)
+  const main = mainAccount(ledger.accounts)!
+  const accountOf = remember((name: string) => accountNamed(name, ledger)?.id ?? null)
+  const categoryOf = categoryFinder(ledger, alsoCalled, model)
+  const usualOf = remember((id: number) => usualAmount(ledger.transactions, id))
+
+  const read = (row: Cell[], index: number): ImportRow => {
+    const problems: Said[] = []
+    const notes: Said[] = []
+    const attempt = <T>(work: () => T) => {
+      try {
+        return work()
+      } catch (error) {
+        if (!(error instanceof RuleError)) throw error
+        problems.push({ message: error.message, params: error.params })
+        return null
+      }
+    }
+    const date = attempt(() => readDay(cell(row, 'day'), today))
+    if (date && date.day > today) problems.push({ message: msg('This date has not come yet.') })
+    if (date?.isBuddhist) notes.push({ message: msg('The year was changed from {from} to {to}.'), params: { from: String(Number(date.day.slice(0, 4)) + 543), to: date.day.slice(0, 4) } })
+
+    const typedCategory = textOf(cell(row, 'category'))
+    const money = attempt(() => {
+      const found = amountIn((field) => cell(row, field))
+      // what is called after a category for income is income, whatever the rest of the file is
+      const kind = found.kind ?? (isPlain ? (categoryOf.isIncome(typedCategory) ? 'income' : plainKind) : found.satang < 0 ? 'expense' : 'income')
+      return { ...found, amount: Math.abs(found.satang), kind }
+    })
+    if (money?.isRounded) notes.push({ message: msg('The amount was rounded from {from}.'), params: { from: textOf(money.cell) } })
+    const { amount = 0, kind = plainKind } = money ?? {}
+
+    const typedName = [...textOf(cell(row, 'name')).replace(/\s+/g, ' ')].slice(0, NAME_LENGTH).join('')
+    const category = categoryOf(kind, typedCategory, typedName, chosen[index])
+    if (!category) problems.push({ message: msg('There is no category for it. Make one in Settings first.') })
+    const name = typedName || category?.category.name || typedCategory
+    const usual = kind === 'expense' && category ? usualOf(category.category.id) : null
+    const times = timesUsual(amount, usual)
+    if (times) notes.push({ message: msg('About {times} times your usual {amount}. Check for an extra 0.'), params: { times, amount: baht(usual!) } })
+
+    const typedAccount = textOf(cell(row, 'account'))
+    const known = typedAccount ? accountOf(typedAccount) : null
+    return {
+      index, name, kind, amount, notes,
+      day: date?.day ?? null,
+      typed: { day: textOf(cell(row, 'day')), amount: ['amount', 'moneyIn', 'moneyOut'].map((field) => textOf(cell(row, field as Field))).filter(Boolean).join(' / ') },
+      categoryId: category?.category.id ?? null,
+      fileCategory: typedCategory,
+      isUnsure: category?.isUnsure ?? false,
+      accountId: known ?? accountFor[typedAccount] ?? main.id,
+      unknownAccount: known === null ? typedAccount : null,
+      problem: problems[0] ?? null,
+    } // prettier-ignore
+  }
+  return markRepeats(table.rows.map(read), ledger)
+}
+
+/** The amount of a row. `kind` is there when its column says it. */
+function amountIn(cell: (field: Field) => Cell | undefined): { satang: Satang; isRounded: boolean; cell: Cell | undefined; kind?: Kind } {
+  const kindCell = cell('kind')
+  const single = cell('amount')
+  if (textOf(single) !== '' || (textOf(cell('moneyIn')) === '' && textOf(cell('moneyOut')) === '')) {
+    const says = isIncomeWord(kindCell) ? 'income' : isExpenseWord(kindCell) ? 'expense' : undefined
+    if (!says && textOf(kindCell) !== '') throw new RuleError(NOT_BOTH)
+    return { ...readAmount(single), cell: single, ...(says && { kind: says }) }
+  }
+  // a 0 in the other column is the same as nothing
+  const isFilled = (field: Field) => !/^[-฿\s0.]*$/.test(textOf(cell(field)))
+  const [isIn, isOut] = [isFilled('moneyIn'), isFilled('moneyOut')]
+  if (isIn && isOut) throw new RuleError(TWO_AMOUNTS)
+  if (!isIn && !isOut) throw new RuleError(EMPTY_AMOUNT)
+  const used = cell(isIn ? 'moneyIn' : 'moneyOut')
+  return { ...readAmount(used), cell: used, kind: isIn ? 'income' : 'expense' }
+}
+
+/** Looks a category up by what was chosen, by what the file says, and then by the name of the entry. */
+function categoryFinder(ledger: Ledger, alsoCalled: (name: string) => string, model?: NameModel) {
+  const usable = ledger.categories.filter((c) => !c.is_hidden)
+  const ofKind = { expense: usable.filter((c) => c.kind === 'expense'), income: usable.filter((c) => c.kind === 'income') }
+  const fallback = { expense: ofKind.expense[0], income: ofKind.income.find((c) => c.name === 'Other') ?? ofKind.income[0] }
+  const guess = { expense: remember(guesser(ledger, 'expense', model)), income: remember(guesser(ledger, 'income')) }
+  const called = (kind: Kind, name: string) => ofKind[kind].find((c) => [c.name, alsoCalled(c.name)].some((own) => lower(own) === lower(name)))
+
+  const find = (kind: Kind, typed: string, name: string, chosenId?: number): { category: Category; isUnsure: boolean } | null => {
+    const byId = (id: number | undefined) => ofKind[kind].find((c) => c.id === id)
+    const sure = (typed ? (called(kind, typed) ?? byId(guess[kind](typed)?.categoryId)) : undefined) ?? byId(guess[kind](name)?.categoryId)
+    const category = byId(chosenId) ?? sure ?? fallback[kind]
+    return category ? { category, isUnsure: !sure } : null
+  }
+  return Object.assign(find, { isIncome: (typed: string) => typed !== '' && !called('expense', typed) && called('income', typed) !== undefined })
+}
+
+/** Leaves out as many equal rows as the site has already, and tells of equal rows inside the file. */
+function markRepeats(rows: ImportRow[], ledger: Ledger): ImportRow[] {
+  const keyOf = (day: Day, name: string, signed: Satang) => `${day} ${signed} ${lower(name)}`
+  const there = countBy(ledger.transactions, (t) => keyOf(t.happened_on, t.name, change(t)))
+  const rowKey = (row: ImportRow) => (row.problem ? null : keyOf(row.day!, row.name, row.kind === 'income' ? row.amount : -row.amount))
+  const marked = rows.map((row): ImportRow => {
+    const key = rowKey(row)
+    const left = key === null ? 0 : (there.get(key) ?? 0)
+    if (!left) return row
+    there.set(key!, left - 1)
+    return { ...row, problem: { message: msg('Already in your entries.') } }
+  })
+  const inFile = countBy(marked, rowKey)
+  return marked.map((row) => ((inFile.get(rowKey(row)) ?? 0) > 1 && !row.problem ? { ...row, notes: [...row.notes, { message: msg('Another row in this file looks the same.') }] } : row))
+}
+function countBy<T, K>(items: T[], key: (item: T) => K) {
+  const counts = new Map<K, number>()
+  for (const item of items) counts.set(key(item), (counts.get(key(item)) ?? 0) + 1)
+  return counts
+}
+/** The same question has the same answer, and a file asks it many times. */
+function remember<K, V>(work: (key: K) => V) {
+  const known = new Map<K, V>()
+  return (key: K): V => {
+    if (!known.has(key)) known.set(key, work(key))
+    return known.get(key)!
+  }
+}

@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react'
+import type { Category, Satang } from '@/domain/types'
+import { bahtOf } from '@/i18n/format'
+import { useI18n } from '@/i18n/provider'
+import { cx } from '@/ui/cx'
+import { Picker } from '@/ui/picker'
+import { useSite } from '../site/site-provider'
+
+type Props = {
+  name: string
+  kind: Category['kind']
+  amount: Satang
+  categoryId: number
+  onCategory: (id: number) => unknown
+  isUnsure: boolean
+  about: string
+  /** Before the picture. */
+  tick?: ReactNode
+  /** Under the text. */
+  notes?: string[]
+}
+/** One entry of a file, with a category that can be changed. */
+export function ImportLine({ name, kind, amount, categoryId, onCategory, isUnsure, about, tick, notes = [] }: Props) {
+  const { t, tName } = useI18n()
+  const { ledger } = useSite()
+  const category = ledger.categories.find((c) => c.id === categoryId)!
+  const choices = ledger.categories.filter((c) => c.kind === kind && (!c.is_hidden || c.id === categoryId))
+  return (
+    <li className={cx('import-line', tick !== undefined && 'has-tick')}>
+      {tick}
+      <span className={cx('emoji-dot', category.necessity === 'want' && 'is-want')} aria-hidden>{category.emoji}</span>
+      <span className="main">
+        <b>{name}</b> {isUnsure && <span className="pill is-near">{t('Not sure')}</span>}
+        <small className="sub">{about}</small>
+        {notes.map((note) => <small key={note} className="import-note">{note}</small>)}
+      </span>
+      <Picker label={t('Category for {name}', { name })} value={categoryId} onChange={onCategory} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />
+      <span className={cx('amount', kind === 'income' && 'is-in')}>{kind === 'income' && '+'}{bahtOf(amount)}</span>
+    </li>
+  )
+}

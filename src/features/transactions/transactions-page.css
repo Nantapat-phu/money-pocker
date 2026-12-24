@@ -9,6 +9,8 @@
 .list-search input::-webkit-search-cancel-button { display: none; }
 .list-account { align-self: flex-start; }
 .transactions-page .hint { margin: 0; }
+.import-waits { padding: 0.625rem 0.625rem 0.625rem 1.25rem; border-radius: 1rem; background: var(--color-orange-pale); }
+.import-waits b { font-weight: 600; }
 
 .entry-days { gap: 0.875rem; }
 .entry-day { padding: 1rem 1.5rem 0.5rem; }

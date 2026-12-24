@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { useI18n } from '@/i18n/provider'
 import { FieldGroup, FormError } from '@/ui/field'
@@ -24,6 +25,7 @@ export function SettingsPage() {
         <div className="stack settings-side" style={{ '--span': 5 }}>
           <LanguageAndSize />
           <CalendarAndDates />
+          <YourData />
         </div>
       </div>
     </>
@@ -63,6 +65,18 @@ function LanguageAndSize() {
         }}
       />
       <FormError>{problem()}</FormError>
+    </section>
+  )
+}
+
+function YourData() {
+  const { t } = useI18n()
+  const { base } = useSite()
+  return (
+    <section className="card is-roomy your-data">
+      <h2>{t('Your data')}</h2>
+      <p className="sub">{t('Bring in entries you already have, or take a copy of everything.')}</p>
+      <div className="row"><Link className="button" href={`${base}/import`}>{t('Import')}</Link></div>
     </section>
   )
 }

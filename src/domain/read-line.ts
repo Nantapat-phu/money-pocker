@@ -29,9 +29,10 @@ const MOST_DAYS_AGO = 3650
 const literal = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const anyOf = (list: readonly string[]) => list.map(literal).join('|')
 const monthNames = MONTHS.flatMap((name, i) => [name, words.months[i]!, words.shortMonths[i]!, ...(i === 8 ? ['sept'] : []), name.slice(0, 3)].map((text) => ({ text, month: i + 1 })))
-const MONTH = `(${anyOf(monthNames.map((m) => m.text))})(?![a-z])`
+export const MONTH = `(${anyOf(monthNames.map((m) => m.text))})(?![a-z])`
 const AMOUNT = '\\d+(?:,\\d+)*(?:\\.\\d+)?'
 const DAY = '(\\d{1,2})(?!\\d|[.,/]\\d)'
+export const westernDigits = (text: string) => text.replace(/[๐-๙]/g, (digit) => String(digit.charCodeAt(0) - 0x0e50))
 /** Where something was taken out, so that what stood on either side is not read as one piece. */
 const TAKEN = '\0'
 
@@ -61,7 +62,7 @@ class Rest {
  * Nothing is guessed about a date or an amount: what is not clear comes back as a problem.
  */
 export function readLine(text: string, ledger: Ledger, today: Day, model?: NameModel): Line {
-  const rest = new Rest(` ${text.replace(/[๐-๙]/g, (digit) => String(digit.charCodeAt(0) - 0x0e50))} `)
+  const rest = new Rest(` ${westernDigits(text)} `)
   const saysIncome = Boolean(rest.take(new RegExp(`^\\s*(?:\\+|(?:received|got)\\s|${anyOf(words.received)})`, 'i')))
   const baht = `baht|thb|฿|${anyOf(words.baht)}`
   const marked = rest.take(new RegExp(`฿\\s*(${AMOUNT})|(${AMOUNT})\\s*(?:${baht})`, 'i'))
@@ -129,7 +130,7 @@ function takeDay(rest: Rest, today: Day, hasAmount: boolean): Day {
   return today
 }
 
-const monthNamed = (text: string) => monthNames.find((m) => m.text === text.toLowerCase())!.month
+export const monthNamed = (text: string) => monthNames.find((m) => m.text === text.toLowerCase())!.month
 const isDayNumber = (text: string | undefined) => Number(text) >= 1 && Number(text) <= 31
 
 /** A year right after the date, unless it is the only number that can be the amount. */
@@ -141,7 +142,7 @@ function takeYear(rest: Rest, today: Day, leavesAmount: (match: unknown, without
   return next && yearIn(next[1]!, today)
 }
 /** Two or four digits, in the common or the Buddhist era, whichever is nearer to today. */
-function yearIn(digits: string, today: Day): number {
+export function yearIn(digits: string, today: Day): number {
   const away = (year: number) => Math.abs(yearOf(today) - year)
   const [common, buddhist] = digits.length === 4 ? [Number(digits), Number(digits) - BUDDHIST_ERA] : [2000 + Number(digits), 2500 + Number(digits) - BUDDHIST_ERA]
   return away(common) <= away(buddhist) ? common : buddhist
@@ -162,11 +163,11 @@ function lastDayNumbered(number: number, today: Day): Day {
   return addDays(month, number - 1)
 }
 
-/** The account that is named, by its name, its bank or what kind it is. Without one it is the main account. */
-function takeAccount(rest: Rest, all: Account[]): Account {
+/** Everything an account can be called: its name, its bank or what kind it is. */
+function callsOf(all: Account[]) {
   const main = mainAccount(all)!
   const accounts = [main, ...all.filter((a) => !a.removed_at && a.id !== main.id)] // the main one is looked at first
-  const calls = accounts.flatMap((account) => {
+  return accounts.flatMap((account) => {
     const bank = account.bank_name?.toLowerCase()
     return [
       account.name.toLowerCase(),
@@ -174,6 +175,16 @@ function takeAccount(rest: Rest, all: Account[]): Account {
       ...(account.kind === 'bank' ? [] : words.accountKinds[account.kind]),
     ].map((word) => ({ word, account }))
   })
+}
+/** The account that is called exactly this, or that a card with this name pays from. */
+export function accountNamed(name: string, { accounts, cards }: Pick<Ledger, 'accounts' | 'cards'>): Account | null {
+  const called = name.trim().toLowerCase()
+  const card = cards.find((c) => c.name.toLowerCase() === called)
+  return callsOf(accounts).find((c) => c.word === called)?.account ?? accounts.find((a) => a.id === card?.account_id && !a.removed_at) ?? null
+}
+/** The account that is named, by its name, its bank or what kind it is. Without one it is the main account. */
+function takeAccount(rest: Rest, all: Account[]): Account {
+  const calls = callsOf(all)
   // a thing can be called like an account too, such as a leather wallet, so without a word like "from" that does not count
   const isAmbiguous = (word: string) => word === 'wallet' || !KNOWN_CALLS.has(word)
   for (const { word, account } of calls.toSorted((a, b) => b.word.length - a.word.length)) {
@@ -183,7 +194,7 @@ function takeAccount(rest: Rest, all: Account[]): Account {
     // "cash 500" is an entry called Cash, not one without a name
     if (rest.take(pattern, (_, without) => /\p{L}/u.test(without))) return account
   }
-  return main
+  return mainAccount(all)!
 }
 const KNOWN_CALLS = new Set([...words.banks.flat(), ...Object.values(words.accountKinds).flat()])
 

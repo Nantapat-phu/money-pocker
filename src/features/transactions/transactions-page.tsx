@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ALL_ENTRIES, listEntries, type EntryFilter } from '@/domain/entry-list'
 import { periodNamed, periodOf } from '@/domain/periods'
 import type { Day } from '@/domain/types'
+import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { Icon } from '@/ui/icon'
 import { MonthPicker } from '@/ui/month-picker'
@@ -36,6 +37,8 @@ export function TransactionsPage() {
   const list = useMemo(() => listEntries(ledger, periodNamed(month, startDay), filter, today, { name: tName, entry: entryName }), [ledger, month, startDay, filter, today, tName, entryName])
   const firstMonth = useMemo(() => ledger.transactions.reduce((first, { happened_on }) => (happened_on < first ? happened_on : first), today), [ledger.transactions, today])
 
+  const imported = ledger.transactions.filter((entry) => entry.to_check && entry.import_batch_id !== null).length
+
   const isWide = useMedia('(min-width: 901px)')
   const perPage = isWide ? 15 : 10
   const pages = view.hasPages ? Math.max(1, Math.ceil(list.entries.length / perPage)) : 1
@@ -62,6 +65,7 @@ export function TransactionsPage() {
         <div><h1>{t('Transactions')}</h1><p>{t('{month}, newest first', { month: dates.monthYear(month) })}</p></div>
         <div className="page-tools">
           <MonthPicker value={month} min={periodOf(firstMonth, startDay).month} max={thisMonth} onChange={(next) => show({ month: next, filter: { ...filter, week: null, categoryId: null }, from: next < month ? -1 : 1 })} />
+          <Link className="button" href={`${base}/import`}>{t('Import')}</Link>
         </div>
       </header>
       <div className="cards arrive transactions-page">
@@ -78,6 +82,12 @@ export function TransactionsPage() {
               <input type="search" placeholder={t('Search')} aria-label={t('Search transactions')} value={filter.search} maxLength={80} onChange={(e) => change({ search: e.target.value, week: null })} />
             </label>
           </div>
+          {imported > 0 && (
+            <p className="row import-waits" role="status">
+              <span><b>{imported === 1 ? t('1 imported entry to check.') : t('{count} imported entries to check.', { count: countOf(imported) })}</b> {t('Check the dates, amounts and categories yourself.')}</span>
+              <Link className="button" href={`${base}/import`}>{t('Check now')}</Link>
+            </p>
+          )}
           {account && <button type="button" className="button list-account" aria-label={t('Stop showing only {name}', { name: tName(account.name) })} onClick={() => change({ accountId: null })}>{t('Only {name}', { name: tName(account.name) })}<Icon name="close" /></button>}
           {view.deleted && <p className="hint is-good" role="status">{t('{name} was deleted.', { name: view.deleted })}</p>}
 

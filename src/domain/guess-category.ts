@@ -36,30 +36,35 @@ function pastNames({ transactions }: Ledger, usable: Map<number, Category>) {
   return past
 }
 
-/** The category a name most likely belongs to, or null when that is not clear. A category that is hidden is never chosen. */
-export function guessCategory(ledger: Ledger, typed: string, kind: Category['kind'], model?: NameModel): Guess | null {
-  const name = clean(typed)
-  if (name.length < 2) return null
+/** Finds the category a name most likely belongs to, or null when that is not clear. A category that is hidden is never chosen. */
+export function guesser(ledger: Ledger, kind: Category['kind'], model?: NameModel): (typed: string) => Guess | null {
   const usable = new Map(ledger.categories.filter((c) => c.kind === kind && !c.is_hidden).map((c) => [c.id, c]))
   const byName = new Map([...usable.values()].map((c) => [c.name, c.id]))
 
   const past = pastNames(ledger, usable)
-  const same = past.get(name)
-  if (same) return { categoryId: same.categoryId, isOwn: true, length: name.length }
 
-  if (kind === 'expense') {
-    if (hasOneOf(name, lineWords.giving) && byName.has(GIVING)) return { categoryId: byName.get(GIVING)!, isOwn: false, length: name.length }
-    if (hasOneOf(name, lineWords.movesMoney)) return null
+  return (typed) => {
+    const name = clean(typed)
+    if (name.length < 2) return null
+    const same = past.get(name)
+    if (same) return { categoryId: same.categoryId, isOwn: true, length: name.length }
+
+    if (kind === 'expense') {
+      if (hasOneOf(name, lineWords.giving) && byName.has(GIVING)) return { categoryId: byName.get(GIVING)!, isOwn: false, length: name.length }
+      if (hasOneOf(name, lineWords.movesMoney)) return null
+    }
+
+    let best: Guess | null = null
+    const offer = (word: string, categoryId: number, isOwn: boolean) => {
+      if (word.length > (best?.length ?? 1) && hasWord(name, word)) best = { categoryId, isOwn, length: word.length }
+    }
+    for (const [word, { categoryId }] of past) offer(word, categoryId, true)
+    for (const [category, words] of Object.entries(categoryWords)) if (byName.has(category)) words.forEach((word) => offer(word, byName.get(category)!, false))
+    if (best || kind === 'income' || hasOneOf(name, lineWords.unclear)) return best
+
+    const answer = model?.(name)
+    return answer && answer.sureness >= SURE_ENOUGH && byName.has(answer.category) ? { categoryId: byName.get(answer.category)!, isOwn: false, length: 0 } : null
   }
-
-  let best: Guess | null = null
-  const offer = (word: string, categoryId: number, isOwn: boolean) => {
-    if (word.length > (best?.length ?? 1) && hasWord(name, word)) best = { categoryId, isOwn, length: word.length }
-  }
-  for (const [word, { categoryId }] of past) offer(word, categoryId, true)
-  for (const [category, words] of Object.entries(categoryWords)) if (byName.has(category)) words.forEach((word) => offer(word, byName.get(category)!, false))
-  if (best || kind === 'income' || hasOneOf(name, lineWords.unclear)) return best
-
-  const answer = model?.(name)
-  return answer && answer.sureness >= SURE_ENOUGH && byName.has(answer.category) ? { categoryId: byName.get(answer.category)!, isOwn: false, length: 0 } : null
 }
+/** The same for one name. */
+export const guessCategory = (ledger: Ledger, name: string, kind: Category['kind'], model?: NameModel) => guesser(ledger, kind, model)(name)

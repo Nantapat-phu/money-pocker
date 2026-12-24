@@ -16,6 +16,8 @@
   h3 { font-size: var(--text-text); }
   :focus-visible { outline: 3px solid var(--color-orange-deep); outline-offset: 2px; }
   .on-dark :focus-visible { outline-color: #ffffff; }
+  /* a title is only focused to read it out, there is nothing to press */
+  h1:focus-visible { outline: none; }
   /* smaller than 1rem makes an iPhone zoom in on the field */
   @media (max-width: 900px) {
     input, textarea { font-size: max(1rem, 16px); }

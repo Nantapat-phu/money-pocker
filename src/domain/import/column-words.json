@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "day": ["date", "day", "when", "วันที่", "วัน"],
+    "moneyIn": ["money in", "income", "in", "credit", "deposit", "received", "รายรับ", "เงินเข้า", "ฝาก"],
+    "moneyOut": ["money out", "expense", "expenses", "spending", "out", "debit", "withdrawal", "รายจ่าย", "เงินออก", "ถอน"],
+    "amount": ["amount", "baht", "thb", "price", "total", "value", "cost", "จำนวนเงิน", "จำนวน", "ยอดเงิน", "ยอด", "ราคา", "บาท"],
+    "account": ["paid from", "account", "from", "wallet", "bank", "paid with", "จ่ายจาก", "บัญชี", "กระเป๋า"],
+    "category": ["category", "group", "หมวดหมู่", "หมวด"],
+    "name": ["item name", "item", "name", "detail", "details", "description", "title", "payee", "ชื่อรายการ", "รายการ", "รายละเอียด", "ชื่อ"]
+  },
+  "type": ["type", "kind", "ประเภท", "ชนิด"],
+  "ignored": ["balance", "คงเหลือ", "to account", "เข้าบัญชี"],
+  "income": ["income", "in", "money in", "credit", "รายรับ", "รับ", "เงินเข้า"],
+  "expense": ["expense", "expenses", "spending", "out", "money out", "debit", "รายจ่าย", "จ่าย", "เงินออก"]
+}
