@@ -94,7 +94,7 @@ Then run `npm run dev` and open http://localhost:3000/demo/overview.
 ### With your own accounts
 
 1. Make a [Supabase](https://supabase.com) project. In `supabase/migrations/20261224130100_job_schedule.sql`, change `money-pocker.vercel.app` to your own address. Then run the files of that folder in the order of their names.
-2. Under Authentication, turn on Google as a way to sign in, and add your site's address and `http://localhost:3000` followed by `/auth/callback` to the redirect URLs.
+2. Under Authentication, turn on Google as a way to sign in. Set the Site URL to your address, and add `https://your-address/auth/callback**` and `http://localhost:3000/auth/callback**` to the redirect URLs.
 3. Fill in the settings, in `.env.local` and in the project on Vercel:
 
 | Setting | What it is |
