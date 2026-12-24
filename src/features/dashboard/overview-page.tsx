@@ -6,6 +6,7 @@ import { entriesIn } from '@/domain/ledger'
 import { isWithin, periodNamed, periodOf } from '@/domain/periods'
 import type { Day } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { MonthPicker } from '@/ui/month-picker'
 import { ExportButton } from '../reports/export-button'
 import { useSite } from '../site/site-provider'
@@ -51,7 +52,7 @@ export function OverviewPage() {
           <ExportButton key={period.month} range={{ start: period.start, end: isNow ? today : period.end }} />
         </div>
       </header>
-      <div className="cards arrive overview">
+      <Cards className="overview">
         <Greeting now={now} />
         <SpentCard {...shown} />
         <ForecastCard {...shown} onNow={() => setMonth(null)} />
@@ -65,7 +66,7 @@ export function OverviewPage() {
         <CardsCard />
         <SixMonths />
         <ComingUp />
-      </div>
+      </Cards>
     </>
   )
 }

@@ -8,7 +8,7 @@ import type { Satang } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { Field, FieldGroup, FormError } from '@/ui/field'
 import { Icon } from '@/ui/icon'
-import { throwCoinsFrom } from '@/ui/motion'
+import { coinsFrom } from '@/ui/motion'
 import { Picker } from '@/ui/picker'
 import { useSite } from '../site/site-provider'
 import { useDraft } from '../site/use-draft'
@@ -46,12 +46,12 @@ export function AboutYou() {
   }
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const button = event.currentTarget.querySelector('.is-primary')!
+    const coins = coinsFrom(event.currentTarget.querySelector('.is-primary')!)
     // what is wrong with a day stands under it
     if (day && !isDay) return dayBox.current?.focus()
     if (!(await submit('saveProfile', { input: withNewDay }))) return
     setDay('')
-    throwCoinsFrom(button, 12)
+    coins(12)
   }
   const goal = amountIn(form.goal)
   const saving = Math.round(outlook(ledger, today).saving)

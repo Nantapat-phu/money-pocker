@@ -8,7 +8,7 @@ import type { Bill, Day, Satang } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { FormError } from '@/ui/field'
-import { throwCoinsFrom } from '@/ui/motion'
+import { coinsFrom } from '@/ui/motion'
 import { RollingNumber } from '@/ui/rolling-number'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
@@ -50,8 +50,9 @@ function OneDue({ due, onPay, onEdit }: { due: Due; onPay: () => void; onEdit?: 
   const { kind, id, day, amount, isIncome, status } = due
   const pay = async (button: HTMLElement) => {
     // the bill of a card is always all of it, from the main account
-    if (kind !== 'card') onPay()
-    else if (await save('payCreditCard', { id, owed: amount!, from: mainAccount(ledger.accounts)!.id })) throwCoinsFrom(button, 12)
+    if (kind !== 'card') return onPay()
+    const coins = coinsFrom(button)
+    if (await save('payCreditCard', { id, owed: amount!, from: mainAccount(ledger.accounts)!.id })) coins(12)
   }
   const undo = () => (kind === 'subscription' ? save('undoSubscriptionPayment', { id, dueOn: day }) : save('deleteEntry', { id: due.entry_id! }))
   const isPaid = status === 'paid'

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from 'react'
 import { cx } from './cx'
-import { hop, throwCoinsFrom } from './motion'
+import { coinsFrom, hop } from './motion'
 import './brand.css'
 
 const WORDS = ['Money', 'Pocker']
@@ -25,7 +25,7 @@ export function Brand({ showName = false }: { showName?: boolean }) {
       onBlur={() => setHappy(false)}
       onClick={(e) => {
         cheer(16)
-        throwCoinsFrom(e.currentTarget.firstElementChild!, 5)
+        coinsFrom(e.currentTarget.firstElementChild!)(5)
       }}
     >
       <span className="brand-logo" ref={logo}>

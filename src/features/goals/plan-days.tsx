@@ -1,11 +1,13 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { spreadOver } from '@/domain/cut-plan'
 import { BAHT, bahtTyped } from '@/domain/money'
 import { baht, bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { FormError } from '@/ui/field'
+import { coinsFrom } from '@/ui/motion'
 import { Slider } from '@/ui/slider'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
@@ -24,8 +26,19 @@ export function PlanDays({ now, plan, left, onTry, tried }: Trial) {
   const highest = Math.max(AT_LEAST_TO, Math.ceil((usual * 1.8) / (50 * BAHT)) * 50 * BAHT)
   const short = goal - tried.saving
   const isReached = Math.round(short / BAHT) <= 0
+  const result = useRef<HTMLParagraphElement>(null)
+  const was = useRef({ goal, isReached })
+  // by a button, a slider here or one of a category: all of them end up in the same amount
+  useEffect(() => {
+    if (goal && was.current.goal === goal && isReached && !was.current.isReached) coinsFrom(result.current!)(16)
+    was.current = { goal, isReached }
+  }, [goal, isReached])
   // whole baht, so the goal is not a number nobody would choose
   const asGoal = Math.floor(tried.saving / BAHT) * BAHT
+  const saveGoal = async (button: HTMLElement) => {
+    const coins = coinsFrom(button)
+    if (await save('saveProfile', { goal: bahtTyped(asGoal) })) coins(12)
+  }
   const title = now.daysLeft > 1 ? t('Plan the last {count} days', { count: now.daysLeft }) : now.daysLeft ? t('Plan the last day') : t('The last day of {month}', { month: dates.month(now.period.month) })
 
   return (
@@ -51,13 +64,13 @@ export function PlanDays({ now, plan, left, onTry, tried }: Trial) {
       </div>
       <div className="plan-result">
         <p className="sub">{t('I save')}</p>
-        <p className={cx('huge', !isReached && 'is-short')}>{baht(tried.saving)}</p>
+        <p ref={result} className={cx('huge', !isReached && 'is-short')}>{baht(tried.saving)}</p>
         <p aria-live="polite">
           {!goal ? t('Choose a goal to see how far it is.') : !isReached ? t('{amount} short of your {goal} goal.', { amount: baht(short), goal: baht(goal) }) : -short >= 10 * BAHT ? t('That reaches your {goal} goal with {amount} to spare.', { goal: baht(goal), amount: baht(-short) }) : t('That reaches your {goal} goal.', { goal: baht(goal) })}
         </p>
         <div>
           {plan.missing > 0 && plan.free > 0 && !isReached && <button type="button" className="button" disabled={!plan.isReachable} onClick={() => onTry(planned(plan))}>{plan.isReachable ? t('Set it to reach {goal}', { goal: baht(goal) }) : t('Out of reach this month')}</button>}
-          {left && asGoal > 0 && asGoal !== goal && <button type="button" className="button is-ghost" disabled={isSaving} onClick={() => save('saveProfile', { goal: bahtTyped(asGoal) })}>{t('Save {amount} as my goal', { amount: baht(asGoal) })}</button>}
+          {left && asGoal > 0 && asGoal !== goal && <button type="button" className="button is-ghost" disabled={isSaving} onClick={(e) => saveGoal(e.currentTarget)}>{t('Save {amount} as my goal', { amount: baht(asGoal) })}</button>}
         </div>
         <FormError>{problem()}</FormError>
       </div>

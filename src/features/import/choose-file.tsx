@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { msg, RuleError } from '@/domain/errors'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { cx } from '@/ui/cx'
 import { FormError } from '@/ui/field'
 import { Icon } from '@/ui/icon'
@@ -35,7 +36,7 @@ export function ChooseFile({ isUndone, onOpen }: { isUndone?: boolean; onOpen: (
     [t('Category and account'), t('Only if you have them. We guess the rest.')],
   ]
   return (
-    <div className="cards arrive">
+    <Cards>
       <section className="card is-roomy" style={{ '--span': 8 }}>
         {isUndone && <p className="hint is-good import-undone" role="status">{t('The import was undone. Your entries are back to how they were.')}</p>}
         <div
@@ -79,7 +80,7 @@ export function ChooseFile({ isUndone, onOpen }: { isUndone?: boolean; onOpen: (
         </ul>
         <Template />
       </section>
-    </div>
+    </Cards>
   )
 }
 

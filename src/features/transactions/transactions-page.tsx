@@ -8,6 +8,7 @@ import { periodNamed, periodOf } from '@/domain/periods'
 import type { Day } from '@/domain/types'
 import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { Icon } from '@/ui/icon'
 import { MonthPicker } from '@/ui/month-picker'
 import { Segmented } from '@/ui/segmented'
@@ -70,7 +71,7 @@ export function TransactionsPage() {
           <ExportButton key={month} range={{ start: period.start, end: period.end < today ? period.end : today }} />
         </div>
       </header>
-      <div className="cards arrive transactions-page">
+      <Cards className="transactions-page">
         <div className="stack" style={{ '--span': 8 }}>
           <div ref={top} className="list-filters">
             <Segmented
@@ -124,7 +125,7 @@ export function TransactionsPage() {
           <WeekTotals list={list} onChange={change} />
           <CategoryTotals list={list} filter={filter} onChange={change} />
         </aside>
-      </div>
+      </Cards>
     </>
   )
 }

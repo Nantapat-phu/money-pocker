@@ -10,7 +10,7 @@ import { joinList } from '@/i18n/join'
 import { useI18n } from '@/i18n/provider'
 import { Dialog } from '@/ui/dialog'
 import { Field, FormError } from '@/ui/field'
-import { throwCoinsFrom } from '@/ui/motion'
+import { coinsFrom } from '@/ui/motion'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { DayField, PaidFromField } from './plan-fields'
@@ -62,9 +62,9 @@ export function PayDialog({ due, onClose }: { due: Due; onClose: () => void }) {
           noValidate
           onSubmit={async (event: SubmitEvent<HTMLFormElement>) => {
             event.preventDefault()
-            const button = event.nativeEvent.submitter
+            const coins = coinsFrom(event.currentTarget.querySelector('.is-primary')!)
             if (!(await pay())) return
-            if (button) throwCoinsFrom(button, 14)
+            coins(14)
             close()
           }}
         >

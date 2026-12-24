@@ -13,7 +13,7 @@ import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { DatePicker } from '@/ui/date-picker'
 import { Field, FieldGroup, FormError } from '@/ui/field'
-import { throwCoinsFrom } from '@/ui/motion'
+import { coinsFrom } from '@/ui/motion'
 import { Picker } from '@/ui/picker'
 import { Segmented } from '@/ui/segmented'
 import { useSite } from '../site/site-provider'
@@ -48,10 +48,10 @@ export function EntryForm({ ref, entry, effect }: Props) {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (isDone || effect.refusal || isSaving) return
-    const button = event.currentTarget.querySelector('[type=submit]')!
+    const coins = coinsFrom(event.currentTarget.querySelector('[type=submit]')!)
     if (!(await (opened ? save('editEntry', { ...form, opened }) : save('addEntry', form)))) return
     entry.finish()
-    throwCoinsFrom(button, 12)
+    coins(12)
   }
   const markDay = async () => {
     if (await save('noSpendingToday', {})) entry.markDay(t('Marked. You get no reminder tonight.'))

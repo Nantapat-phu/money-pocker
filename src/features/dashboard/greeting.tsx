@@ -9,7 +9,7 @@ import { entriesIn, totalBalance } from '@/domain/ledger'
 import { pockerMood, type Mood } from '@/domain/mood'
 import { useI18n } from '@/i18n/provider'
 import { Icon } from '@/ui/icon'
-import { hop } from '@/ui/motion'
+import { coinsFrom, hop, stamp } from '@/ui/motion'
 import { isReady } from '../site/pages'
 import type { Section } from '../site/sections'
 import { useSite } from '../site/site-provider'
@@ -17,6 +17,8 @@ import { usePockerLines } from './use-pocker-lines'
 
 /** The size of each picture, so that nothing moves when it arrives. */
 const PICTURES: Record<Mood, { width: number; height: number }> = { angry: { width: 305, height: 360 }, normal: { width: 290, height: 339 }, rich: { width: 307, height: 339 } }
+/** What falls out of Pocker when it is pressed. */
+const COINS: Record<Mood, number> = { angry: 3, normal: 7, rich: 14 }
 const never = () => () => {}
 
 /** Says hello, and Pocker says how the month is going. */
@@ -31,6 +33,12 @@ export function Greeting({ now }: { now: Outlook }) {
   const total = useMemo(() => totalBalance(ledger), [ledger])
   const mood = pockerMood({ total, saving: now.saving, goal: ledger.profile.saving_goal, hasEntries: entriesIn(ledger.transactions, now.period).length > 0 })
   const lines = usePockerLines({ mood, total, now, logged })
+  const cheer = (picture: HTMLElement) => {
+    if (mood === 'angry') stamp(picture)
+    else hop(picture, mood === 'rich' ? 64 : 46)
+    // at the top of the jump
+    setTimeout(coinsFrom(picture), 200, COINS[mood])
+  }
   const name = { name: ledger.profile.display_name }
   const hasCard = activeAccounts(ledger.accounts).some((a) => !holdsMoney(a))
   const links: { to: Section; text: string }[] = [
@@ -57,7 +65,7 @@ export function Greeting({ now }: { now: Outlook }) {
           className="pocker"
           aria-label={t('Hear something else')}
           onClick={(e) => {
-            hop(e.currentTarget.querySelector('img')!, 26)
+            cheer(e.currentTarget.querySelector('img')!)
             setLine(line + 1)
           }}
         >

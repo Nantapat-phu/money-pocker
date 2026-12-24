@@ -1,11 +1,12 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import type { EmailInput } from '@/domain/commands/profile'
 import { msg } from '@/domain/errors'
 import type { Profile } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { FormError } from '@/ui/field'
+import { coinsFrom } from '@/ui/motion'
 import { Segmented } from '@/ui/segmented'
 import { TimeField } from '@/ui/time-field'
 import { useSite } from '../site/site-provider'
@@ -33,6 +34,11 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
     if (!isOn && field === 'summary') delete next.summaryAt
     setChanged(next)
   }
+  const send = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const coins = coinsFrom(event.currentTarget.querySelector('.is-primary')!)
+    if (await submit('saveEmailAlerts', { goBack: true })) coins(12)
+  }
   const time = (field: 'logAt' | 'summaryAt', label: string, isOn: boolean) => (
     <div className="alert-time">
       <TimeField label={label} value={form[field]} onChange={(value) => change({ [field]: value })} disabled={!isOn} error={wrong(field)} errorId={`${field}-error`} />
@@ -51,7 +57,7 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
   )
 
   return (
-    <form className="card is-roomy email-alerts" style={{ '--span': 7 }} onSubmit={(e) => { e.preventDefault(); void submit('saveEmailAlerts', { goBack: true }) }} noValidate>
+    <form className="card is-roomy email-alerts" style={{ '--span': 7 }} onSubmit={send} noValidate>
       <h2>{t('Email alerts')}</h2>
       <p className="sub">{t('Sent to {email}, the Google address you sign in with.', { email: user.email })}</p>
       <div className="row alert-language">

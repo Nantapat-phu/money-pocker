@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import type { Locator } from '@playwright/test'
 import { expect, openDemo, SECTIONS, test } from './site'
 
 const PAGES = ['/', '/privacy', ...SECTIONS.map((section) => `/demo/${section}`)]
@@ -71,4 +72,49 @@ test('WEB-15 a wrong address and a broken page have their own pages', async ({ p
     await expect(page.getByRole('heading', { name: 'This page is not here.' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Go to the first page' })).toBeVisible()
   }
+})
+
+test('WEB-17 Cancel goes back to where the visitor came from', async ({ page, context }) => {
+  await openDemo(page, 'accounts')
+  await page.locator('.account-list').getByRole('button', { name: 'Wallet' }).click()
+  await page.getByRole('link', { name: 'Transfer money' }).click()
+  await page.getByRole('link', { name: 'Cancel' }).click()
+  await expect(page).toHaveURL(/\/demo\/accounts/)
+  await expect(page.locator('.account-panel h2')).toHaveText('Wallet')
+
+  const direct = await context.newPage()
+  await openDemo(direct, 'add')
+  await direct.getByRole('link', { name: 'Cancel' }).click()
+  await expect(direct).toHaveURL(/\/demo\/overview/)
+})
+
+test('WEB-18 coins come out of what was pressed', async ({ page }) => {
+  /** Presses `button` and checks that the first coin starts inside `source`, where it was at that moment. */
+  const throwFrom = async (button: Locator, source = button) => {
+    const start = source.evaluate((element) => new Promise<[number, number]>((resolve) => {
+      let box: DOMRect
+      addEventListener('click', () => (box = element.getBoundingClientRect()), { capture: true, once: true })
+      new MutationObserver((_, watch) => {
+        const coin = document.querySelector('.coin')
+        if (!coin) return
+        watch.disconnect()
+        const from = (coin.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]!.transform as string
+        const [x, y] = from.match(/-?[\d.]+(?=px)/g)!.map(Number) as [number, number]
+        resolve([(x - box.x) / box.width, (y - box.y) / box.height])
+      }).observe(document.body, { childList: true })
+    }))
+    await button.click()
+    for (const part of await start) {
+      expect(part).toBeGreaterThan(0)
+      expect(part).toBeLessThan(1)
+    }
+    await expect(page.locator('.coin')).toHaveCount(0)
+  }
+  await openDemo(page)
+  await throwFrom(page.getByRole('button', { name: 'Hear something else' }), page.locator('.pocker img'))
+  await openDemo(page, 'goals')
+  await throwFrom(page.getByRole('button', { name: /Set it to reach/ }), page.locator('.plan-result .huge'))
+  await openDemo(page, 'upcoming')
+  await page.getByRole('button', { name: /Credit card/ }).first().click()
+  await throwFrom(page.getByRole('button', { name: 'Mark as paid: Credit card' }))
 })

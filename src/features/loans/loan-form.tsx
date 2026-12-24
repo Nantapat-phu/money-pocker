@@ -11,7 +11,7 @@ import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { DatePicker } from '@/ui/date-picker'
 import { Field, FieldGroup, FormError } from '@/ui/field'
-import { throwCoinsFrom } from '@/ui/motion'
+import { coinsFrom } from '@/ui/motion'
 import { AccountField } from '../accounts/account-field'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
@@ -41,11 +41,11 @@ export function LoanForm({ direction, state, onDone }: Props) {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const button = (event.nativeEvent as SubmitEvent).submitter
+    const coins = coinsFrom(event.currentTarget.querySelector('.is-primary')!)
     const saved = opened ? await save('editLoan', { ...form, opened: opened.loan, start: opened.start! }) : await save('addLoan', { ...form, direction })
     // another form can be open by the time this one is saved
     if (!saved || !box.current?.isConnected) return
-    if (!opened && button) throwCoinsFrom(button as HTMLElement, 12)
+    if (!opened) coins(12)
     onDone(opened ? opened.loan.id : saved.loans.at(-1)!.id)
   }
   const date = (label: string, value: Day | null, field: 'day' | 'dueOn', more: Partial<Parameters<typeof DatePicker>[0]>) => (

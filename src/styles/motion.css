@@ -1,0 +1,20 @@
+/* The small movements that every page shares. Cards wait with theirs until they are in sight, see src/ui/cards.tsx. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .date-box, .emoji-dot, .initial { transition: transform 0.22s var(--ease-spring); }
+    :is(li, button):hover > :is(.date-box, .emoji-dot, .initial) { transform: rotate(-7deg) scale(1.1); }
+
+    .arrive .lines > li { animation: row-arrives 0.38s var(--ease-out) calc(var(--row, 0) * 45ms + 160ms) backwards; }
+    .arrive li:nth-child(2) { --row: 1; }
+    .arrive li:nth-child(3) { --row: 2; }
+    .arrive li:nth-child(4) { --row: 3; }
+    .arrive li:nth-child(5) { --row: 4; }
+    .arrive li:nth-child(6) { --row: 5; }
+    .arrive li:nth-child(n + 7) { --row: 6; }
+
+    .arrive .meter i { animation: grow-bar 0.62s var(--ease-out) calc(var(--row, 0) * 55ms + 180ms) backwards; transform-origin: left; }
+  }
+  @keyframes row-arrives { from { opacity: 0; transform: translateX(-1.125rem); } }
+  @keyframes grow-bar { from { transform: scaleX(0); } }
+  @keyframes fade-in { from { opacity: 0; } }
+}

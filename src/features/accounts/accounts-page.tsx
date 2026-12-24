@@ -1,9 +1,11 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { activeAccounts, haveAndOwe, mainAccount } from '@/domain/accounts'
 import { baht } from '@/i18n/format'
 import { useT } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { useSite } from '../site/site-provider'
 import { AccountList } from './account-list'
 import { AccountPanel } from './account-panel'
@@ -15,7 +17,9 @@ import './accounts-page.css'
 export function AccountsPage() {
   const t = useT()
   const { ledger } = useSite()
-  const [chosen, setChosen] = useState<number | null>(null)
+  // in the address, so the same account is open after going back from a transfer
+  const chosen = Number(useSearchParams().get('account'))
+  const setChosen = (id: number) => window.history.replaceState(null, '', `?account=${id}`)
   const [isAddingCard, setAddingCard] = useState(false)
   const accounts = activeAccounts(ledger.accounts)
   // the chosen one can be gone, removed here or on another device
@@ -30,7 +34,7 @@ export function AccountsPage() {
           <p>{t('That leaves {total} across your accounts and cards.', { total: baht(have - owe) })}</p>
         </div>
       </header>
-      <div className="cards accounts-page arrive">
+      <Cards className="accounts-page">
         <div className="stack" style={{ '--span': 4 }}>
           <MyCards onChoose={setChosen} onAdd={() => setAddingCard(true)} />
           <AccountList chosen={account.id} onChoose={setChosen} />
@@ -45,7 +49,7 @@ export function AccountsPage() {
           <AccountPanel key={account.id} account={account} />
           <LatestEntries account={account} />
         </div>
-      </div>
+      </Cards>
     </>
   )
 }

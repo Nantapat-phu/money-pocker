@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { everyDay } from '@/domain/report'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { FormError } from '@/ui/field'
 import { ExportButton } from '../reports/export-button'
 import { signOut } from '../auth/actions'
@@ -18,12 +19,12 @@ export function ProfilePage() {
   return (
     <>
       <header className="page-head"><div><h1>{t('Profile')}</h1><p>{t('Who you are and what you are saving for')}</p></div></header>
-      <div className="cards arrive">
+      <Cards>
         <PhotoCard />
         <AboutYou />
         <SignedIn />
         <DeleteAccount />
-      </div>
+      </Cards>
     </>
   )
 }

@@ -12,7 +12,7 @@ import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { FormError } from '@/ui/field'
 import { Icon } from '@/ui/icon'
-import { throwCoinsFrom } from '@/ui/motion'
+import { coinsFrom } from '@/ui/motion'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { SubscriptionForm } from './subscription-form'
@@ -74,8 +74,8 @@ function FriendShares({ plan }: { plan: Subscription }) {
         if (state && state.left > 0)
           return (
             <button key={id} type="button" className="pill is-near" disabled={isSaving} aria-label={t('{person} owes {amount}. Mark as paid', { person, amount: bahtOf(state.left) })} onClick={async (e) => {
-              const button = e.currentTarget
-              if (await save('repayLoan', { id: state.loan.id, amount: bahtTyped(state.left), accountId: account.id, day: today })) throwCoinsFrom(button, 8)
+              const coins = coinsFrom(e.currentTarget)
+              if (await save('repayLoan', { id: state.loan.id, amount: bahtTyped(state.left), accountId: account.id, day: today })) coins(8)
             }}>{t('{person} owes {amount}', { person, amount: bahtOf(state.left) })}</button>
           ) // prettier-ignore
         const last = state?.repayments.at(-1)

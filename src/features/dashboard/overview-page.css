@@ -12,6 +12,8 @@
 .greeting ul { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0.3125rem 1.375rem; margin-top: auto; }
 .greeting ul a { display: flex; align-items: center; gap: 0.625rem; min-height: 3.125rem; color: var(--color-ink); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .greeting ul a:hover { text-decoration: underline; }
+.greeting ul i { transition: transform 0.22s var(--ease-spring); }
+.greeting ul a:hover i { transform: translateX(5px); }
 .greeting ul i { display: flex; flex: none; align-items: center; justify-content: center; width: 1.875rem; height: 1.875rem; border-radius: 0.625rem; background: var(--color-orange-pale); color: var(--color-orange-dark); }
 .greeting-picture { container-type: inline-size; position: relative; flex: 1; min-width: 0; }
 .pocker { position: absolute; z-index: 1; left: 0; bottom: -0.75rem; height: min(26.25rem, 64cqw); border-radius: 1.875rem; }
@@ -193,5 +195,4 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
   .spent-bars i, .balance-pin, button.calendar-day { transition: none; }
 }
 @keyframes draw-line { from { clip-path: inset(-1rem 100% -1rem 0); } to { clip-path: inset(-1rem 0 -1rem 0); } }
-@keyframes fade-in { from { opacity: 0; } }
 @keyframes grow-up { from { transform: scaleY(0); } }

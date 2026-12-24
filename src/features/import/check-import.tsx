@@ -8,6 +8,7 @@ import { baht } from '@/domain/money'
 import type { ImportBatch } from '@/domain/types'
 import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { Dialog } from '@/ui/dialog'
 import { FormError } from '@/ui/field'
 import { RollingNumber } from '@/ui/rolling-number'
@@ -37,7 +38,7 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
   const undo = <button type="button" className="button" disabled={isSaving} onClick={() => setUndoing(true)}>{t('Undo the import')}</button>
 
   return (
-    <div className="cards arrive">
+    <Cards>
       {isDone ? (
         <section className="import-banner is-done" role="status">
           <div className="main"><h2>{t('Every entry is checked')}</h2><p>{t('Overview, limits and the forecast already count them.')}</p></div>
@@ -110,6 +111,6 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
           )}
         </Dialog>
       )}
-    </div>
+    </Cards>
   )
 }

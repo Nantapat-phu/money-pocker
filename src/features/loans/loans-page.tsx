@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { loanStates, owedTotals, type LoanState } from '@/domain/loans'
 import type { Loan } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { useSite } from '../site/site-provider'
 import { LoanForm } from './loan-form'
 import { LoanHistory } from './loan-history'
@@ -50,7 +51,7 @@ export function LoansPage() {
           </p>
         </div>
       </header>
-      <div className="cards arrive loans-page">
+      <Cards className="loans-page">
         {adding && (
           <section className="card is-roomy">
             <LoanForm
@@ -68,7 +69,7 @@ export function LoansPage() {
         {list('borrowed', byUser)}
         <div ref={payBack} style={{ '--span': 6 }} className="stack"><PayBack key={picked?.loan.id} state={picked} onTouch={() => setChosen(picked!.loan.id)} /></div>
         <LoanHistory />
-      </div>
+      </Cards>
     </>
   )
 }

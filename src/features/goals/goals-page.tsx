@@ -5,6 +5,7 @@ import { cutPlan, trySpending, type Left } from '@/domain/cut-plan'
 import { outlook } from '@/domain/forecast'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { useSite } from '../site/site-provider'
 import { CategoryTrends } from './category-trends'
 import { ChangeGoal } from './change-goal'
@@ -30,13 +31,13 @@ export function GoalsPage() {
         <div><h1>{goal ? t('Save {goal} this month', { goal: baht(goal) }) : t('Choose how much to save')}</h1><p>{t('Limits and forecast for {month}', { month: dates.monthYear(now.period.month) })}</p></div>
         <div className="page-tools"><button type="button" className="button" aria-expanded={isChanging} onClick={() => setChanging(!isChanging)}>{t('Change my goal')}</button></div>
       </header>
-      <div className="cards arrive goals-page">
+      <Cards className="goals-page">
         {isChanging && <ChangeGoal now={now} plan={plan} onDone={() => setChanging(false)} />}
         <PlanDays {...trial} />
         <WhereToCut {...trial} />
         <CategoryTrends />
         <MonthlyLimits period={now.period} />
-      </div>
+      </Cards>
     </>
   )
 }

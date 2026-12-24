@@ -11,7 +11,7 @@ import { baht, bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { FormError } from '@/ui/field'
 import { Icon } from '@/ui/icon'
-import { throwCoinsFrom } from '@/ui/motion'
+import { coinsFrom } from '@/ui/motion'
 import { RollingNumber } from '@/ui/rolling-number'
 import { isReady } from '../site/pages'
 import { useSite } from '../site/site-provider'
@@ -39,7 +39,8 @@ export function AccountPanel({ account }: { account: Account }) {
   const main = mainAccount(ledger.accounts)!
   const pay = async (button: HTMLElement) => {
     setPicked(null)
-    if (await save('payCreditCard', { id: account.id, owed: -now, from: main.id })) throwCoinsFrom(button, 12)
+    const coins = coinsFrom(button)
+    if (await save('payCreditCard', { id: account.id, owed: -now, from: main.id })) coins(12)
   }
 
   return (

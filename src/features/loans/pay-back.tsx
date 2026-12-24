@@ -8,7 +8,7 @@ import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { DatePicker } from '@/ui/date-picker'
 import { Field, FieldGroup, FormError } from '@/ui/field'
-import { throwCoins } from '@/ui/motion'
+import { coinsFrom } from '@/ui/motion'
 import { AccountField } from '../accounts/account-field'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
@@ -62,11 +62,10 @@ function Repayment({ state: { loan, left, start }, onTouch, onPaid }: { state: L
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    // the button is gone once it is saved
-    const box = event.currentTarget.querySelector('.is-primary')!.getBoundingClientRect()
+    const coins = coinsFrom(event.currentTarget.querySelector('.is-primary')!)
     onTouch()
     if (!(await save('repayLoan', { id: loan.id, amount, accountId, day }))) return
-    throwCoins(box.left + box.width / 2, box.top, 14)
+    coins(14)
     setAmount(bahtTyped(left - paid!))
     onPaid()
   }

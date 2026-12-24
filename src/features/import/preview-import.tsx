@@ -12,6 +12,7 @@ import { periodOf } from '@/domain/periods'
 import type { Category } from '@/domain/types'
 import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { FormError } from '@/ui/field'
 import { Picker } from '@/ui/picker'
 import { RollingNumber } from '@/ui/rolling-number'
@@ -65,7 +66,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const accountNote = (row: ImportRow) => (row.unknownAccount ? [t('{name} is not one of your accounts, so this goes to {account}.', { name: row.unknownAccount, account: tName(ledger.accounts.find((a) => a.id === row.accountId)!.name) })] : [])
 
   return (
-    <div className="cards arrive import-preview">
+    <Cards className="import-preview">
       <section className="card is-roomy" style={{ '--span': 8 }}>
         {isTooLong ? (
           <p className="hint is-warning" role="alert">{t(TOO_MANY, tooMany(table))}</p>
@@ -148,7 +149,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
           })}
         </section>
       </div>
-    </div>
+    </Cards>
   )
 }
 

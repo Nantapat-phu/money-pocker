@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { everyDay } from '@/domain/report'
 import { useI18n } from '@/i18n/provider'
+import { Cards } from '@/ui/cards'
 import { FieldGroup, FormError } from '@/ui/field'
 import { Picker } from '@/ui/picker'
 import { Segmented } from '@/ui/segmented'
@@ -21,7 +22,7 @@ export function SettingsPage() {
   return (
     <>
       <header className="page-head"><div><h1>{t('Settings')}</h1><p>{t('Categories, alerts, language and your data')}</p></div></header>
-      <div className="cards arrive settings">
+      <Cards className="settings">
         <CategoriesCard />
         <EmailAlerts languages={LANGUAGES} />
         <div className="stack settings-side" style={{ '--span': 5 }}>
@@ -29,7 +30,7 @@ export function SettingsPage() {
           <CalendarAndDates />
           <YourData />
         </div>
-      </div>
+      </Cards>
     </>
   )
 }

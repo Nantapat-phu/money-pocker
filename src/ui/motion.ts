@@ -18,7 +18,7 @@ export function hop(element: HTMLElement, height: number) {
 }
 
 /** Throws coins up from a point. They fall and fade before `floor`. */
-export function throwCoins(x: number, y: number, count: number, floor = innerHeight) {
+function throwCoins(x: number, y: number, count: number, floor = innerHeight) {
   if (isCalm()) return
   for (let i = 0; i < count; i++) {
     const coin = Object.assign(document.createElement('div'), { className: 'coin', textContent: '฿', ariaHidden: 'true' })
@@ -41,7 +41,15 @@ export function throwCoins(x: number, y: number, count: number, floor = innerHei
     ).onfinish = () => coin.remove()
   }
 }
-export function throwCoinsFrom(element: Element, count: number) {
+/** Remembers where something is and answers with a throw from there. Ask before saving: the button is often gone after it. */
+export function coinsFrom(element: Element) {
   const box = element.getBoundingClientRect()
-  throwCoins(box.left + box.width / 2, box.top + box.height / 3, count)
+  return (count: number) => throwCoins(box.left + box.width / 2, box.top + box.height / 3, count)
+}
+
+/** An angry Pocker stamps and shakes instead of jumping. */
+export function stamp(element: HTMLElement) {
+  if (isCalm()) return
+  const lean = [-7, 7, -6, 5, -3].map((x, i) => ({ transform: `translateX(${x * 1.5}px) rotate(${x / 3}deg)`, offset: 0.36 + i * 0.12 }))
+  element.animate([{ transform: 'none' }, { transform: 'translateY(-15px)', offset: 0.14, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'scale(1.07, .92)', offset: 0.24 }, ...lean, { transform: 'none' }], { duration: 760 })
 }

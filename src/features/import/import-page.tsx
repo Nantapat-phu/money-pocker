@@ -1,9 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { CancelLink } from '../site/cancel-link'
 import { useSite } from '../site/site-provider'
 import { CheckImport } from './check-import'
 import { ChooseFile } from './choose-file'
@@ -17,7 +17,7 @@ type Step = { at: 'choose'; isUndone?: boolean } | { at: 'preview'; file: Opened
 /** Three steps: choose a file, look at what is in it, and check what came in. */
 export function ImportPage() {
   const { t } = useI18n()
-  const { base, ledger } = useSite()
+  const { ledger } = useSite()
   // a file that is not checked yet is where it goes on
   const [step, setStep] = useState<Step>(() => {
     const waiting = ledger.transactions.reduce((last, entry) => (entry.to_check ? Math.max(last, entry.import_batch_id ?? 0) : last), 0)
@@ -42,7 +42,7 @@ export function ImportPage() {
         </div>
         {!batch && (
           <div className="page-tools">
-            {step.at === 'preview' ? <button type="button" className="button" onClick={choose}>{t('Cancel')}</button> : <Link className="button" href={`${base}/transactions`}>{t('Cancel')}</Link>}
+            {step.at === 'preview' ? <button type="button" className="button" onClick={choose}>{t('Cancel')}</button> : <CancelLink otherwise="transactions" />}
           </div>
         )}
       </header>

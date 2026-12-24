@@ -7,6 +7,7 @@ import { fiveWeeks, groupOf, leavingSoon, type DueGroup } from '@/domain/upcomin
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { joinList } from '@/i18n/join'
+import { Cards } from '@/ui/cards'
 import { useSite } from '../site/site-provider'
 import { DayDues } from './day-dues'
 import { DueCalendar } from './due-calendar'
@@ -60,13 +61,13 @@ export function UpcomingPage() {
           <p>{names ? t('{names}. {rest}', { names, rest }) : rest}</p>
         </div>
       </header>
-      <div className="cards arrive upcoming-page">
+      <Cards className="upcoming-page">
         <DueCalendar range={range} dues={shown} late={late} group={group} onGroup={pickGroup} picked={picked} onPick={setChosen} page={page} onPage={setPage} />
         <DayDues key={picked} day={picked} dues={[...late, ...shown].filter((due) => due.day === picked)} until={range.end} toPay={leavingSoon(unpaid, today, range.end).total} />
         <SubscriptionsCard />
         <InstallmentsCard />
         <RepeatingCosts />
-      </div>
+      </Cards>
     </>
   )
 }

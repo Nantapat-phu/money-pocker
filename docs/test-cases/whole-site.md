@@ -21,3 +21,5 @@
 | WEB-14 | K2 | demo | Reduced motion is respected | Turn on reduced motion and open every page | Nothing slides, jumps or counts up. Every number and card is still shown |
 | WEB-15 | K2 | demo | A wrong address and a server error have their own pages | Open an address that does not exist. Then force an error on Overview | Both pages explain what happened and offer a way back. No code details are shown |
 | WEB-16 | K3 | unit | Money is written the same way everywhere | 1234.5, -640, 0 and 0.4 as whole baht. 1234.5 with satang | ฿1,235, -฿640, ฿0 and ฿0. Then ฿1,234.50 |
+| WEB-17 | K2 | demo | Cancel goes back to where the visitor came from | On Accounts choose Wallet, press Transfer money, then Cancel. Then open Add transaction directly and press Cancel | Back on Accounts with Wallet still open. The second time Overview opens |
+| WEB-18 | K2 | demo | Coins come out of what was pressed | Press Pocker on Overview. On Goals press Set it to reach. On Upcoming pay the card bill, whose button is gone after it | Coins start at Pocker, at the amount that reaches the goal, and at the button. Never in the corner |

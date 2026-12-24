@@ -7,6 +7,7 @@ import { BAHT, bahtTyped, typedAmount } from '@/domain/money'
 import { baht } from '@/i18n/format'
 import { useT } from '@/i18n/provider'
 import { Field, FormError } from '@/ui/field'
+import { coinsFrom } from '@/ui/motion'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 
@@ -21,9 +22,12 @@ export function ChangeGoal({ now, plan, onDone }: { now: Outlook; plan: CutPlan;
   const saving = baht(now.saving)
   const perDay = lessADay(missing, now.daysLeft)
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (await save('saveProfile', { goal })) onDone()
+    const coins = coinsFrom(event.currentTarget.querySelector('.is-primary')!)
+    if (!(await save('saveProfile', { goal }))) return
+    coins(12)
+    onDone()
   }
   return (
     <form className="card is-roomy change-goal" onSubmit={submit} noValidate>

@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { Dialog } from '@/ui/dialog'
 import { FieldGroup, FormError } from '@/ui/field'
+import { coinsFrom } from '@/ui/motion'
 import { Picker } from '@/ui/picker'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
@@ -42,12 +43,14 @@ export function QuickAdd({ onClose }: { onClose: () => void }) {
     setAdded(null)
     clear()
   }
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!isReady || isSaving) return
     const { kind, name, accountId } = line
     const amount = line.amount!
+    const coins = coinsFrom(event.currentTarget.querySelector('.is-primary')!)
     if (!(await save('addEntry', { kind, name, amount: bahtTyped(amount), categoryId, accountId, day: line.day!, note: '', toCheck: true }))) return
+    coins(12)
     // the next line may have been typed in the meantime
     setText((now) => (now === text ? '' : now))
     setPicked(null)

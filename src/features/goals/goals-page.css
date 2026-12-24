@@ -96,7 +96,9 @@
   .monthly-limits .stepper { grid-area: 3 / 2; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .trend-bar i { animation: grow-bar 0.6s var(--ease-out) 0.2s backwards; transform-origin: left; }
+  .category-trends li { animation: row-arrives 0.38s var(--ease-out) calc(var(--row, 0) * 90ms) backwards; }
+  /* the bars push out from the middle one by one, and the amount follows */
+  .trend-bar i { animation: grow-bar 0.75s var(--ease-spring) calc(var(--row, 0) * 90ms + 150ms) backwards; transform-origin: left; }
+  .trend-bar b, .category-trends .pill { animation: fade-in 0.35s linear calc(var(--row, 0) * 90ms + 550ms) backwards; }
   .trend-bar.is-less i { transform-origin: right; }
 }
-@keyframes grow-bar { from { transform: scaleX(0); } }
