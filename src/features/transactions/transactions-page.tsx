@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { isDay } from '@/domain/dates'
 import { ALL_ENTRIES, listEntries, type EntryFilter } from '@/domain/entry-list'
-import { periodNamed, periodOf } from '@/domain/periods'
+import { isWithin, periodNamed, periodOf, weeksOf } from '@/domain/periods'
 import type { Day } from '@/domain/types'
 import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
@@ -31,7 +32,18 @@ export function TransactionsPage() {
   const params = useSearchParams()
   const startDay = ledger.profile.month_start_day
   const thisMonth = periodOf(today, startDay).month
-  const [view, setView] = useState<View>(() => ({ month: thisMonth, filter: { ...ALL_ENTRIES, accountId: ledger.accounts.find((a) => a.id === Number(params.get('account')))?.id ?? null }, at: 0, hasPages: true, openId: null, from: 1, turn: 0, deleted: null }))
+  const [view, setView] = useState<View>(() => {
+    // Overview asks for one entry, or for the week of a day
+    const entry = ledger.transactions.find((e) => e.id === Number(params.get('entry')))
+    const day = params.get('day')
+    const period = periodOf(entry?.happened_on ?? (isDay(day) && day <= today ? day : today), startDay)
+    const week = isDay(day) ? (weeksOf(period, ledger.profile.week_start_day).find((w) => isWithin(day, w))?.start ?? null) : null
+    return { month: period.month, filter: { ...ALL_ENTRIES, week, accountId: ledger.accounts.find((a) => a.id === Number(params.get('account')))?.id ?? null }, at: 0, hasPages: true, openId: entry?.id ?? null, from: 1, turn: 0, deleted: null }
+  })
+  const [asked] = useState(view.openId)
+  useEffect(() => {
+    if (asked) document.getElementById(`edit-${asked}`)?.scrollIntoView({ block: 'center' })
+  }, [asked])
   const top = useRef<HTMLDivElement>(null)
 
   const { filter, month } = view

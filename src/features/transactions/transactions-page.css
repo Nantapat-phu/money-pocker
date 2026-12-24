@@ -23,7 +23,6 @@
 .entry-line small { display: block; font-size: var(--text-note); }
 .entry-line .account { width: 9.375rem; overflow-wrap: anywhere; }
 .entry-line .amount { min-width: 5.625rem; text-align: right; }
-.entry-line .button { padding: 0 1rem; }
 
 .line-form { margin: 2px 0 0.875rem; }
 .line-form h3 { margin-bottom: 0.75rem; font-weight: 600; }

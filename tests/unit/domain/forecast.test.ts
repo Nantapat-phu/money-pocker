@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { lessADay, outlook } from '@/domain/forecast'
+import { lessADay, outlook, savingParts } from '@/domain/forecast'
 import type { Ledger } from '@/domain/types'
 import { B, CATEGORY, entry, november, TODAY } from '../../support/november'
 
@@ -60,4 +60,11 @@ test('OVW-02 and OVW-03 how much less a day', () => {
   const { saving, daysLeft } = outlook(nov, TODAY)
   expect(lessADay(1000 * B - saving, daysLeft)).toBe(21 * B)
   expect([lessADay(160 * B, 8), lessADay(-5, 8), lessADay(100, 0)]).toEqual([20 * B, 0, null])
+})
+test('FCT-16 the parts of the forecast add up in whole baht', () => {
+  const parts = savingParts(outlook(nov, TODAY))
+  expect(Object.values(parts).map((n) => n / B)).toEqual([12_500, 9_499, 720, 1_443, 838])
+  // nothing more is expected, and the satang alone would be a baht of needs
+  const last = savingParts({ income: 100.5 * B, spent: 50.25 * B, moreWants: 0, moreNeeds: 0, saving: 50.25 * B })
+  expect(Object.values(last).map((n) => n / B)).toEqual([101, 51, 0, 0, 50])
 })

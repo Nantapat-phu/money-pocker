@@ -38,7 +38,7 @@ export function ImportPage() {
       <header className="page-head import-head">
         <div>
           <h1 ref={title} tabIndex={-1}>{t('Import data')}</h1>
-          <p>{step.at === 'preview' ? t('{file}, {count} rows found', { file: step.file.name, count: countOf(step.file.sheets[0]!.table.rows.length) }) : batch ? t('From {file}', { file: batch.file_name }) : t('Move here without typing everything again')}</p>
+          {(step.at === 'preview' || batch) && <p>{step.at === 'preview' ? t('{file}, {count} rows found', { file: step.file.name, count: countOf(step.file.sheets[0]!.table.rows.length) }) : t('From {file}', { file: batch!.file_name })}</p>}
         </div>
         {!batch && (
           <div className="page-tools">

@@ -7,6 +7,7 @@ import { unpaidUntil } from '@/domain/schedule'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { RowLink } from '@/ui/row-opener'
 import { isReady } from '../site/pages'
 import { useSite } from '../site/site-provider'
 import { useDueText } from '../upcoming/use-due-text'
@@ -27,10 +28,11 @@ export function ComingUp() {
           {dues.map((due) => {
             const { name, about } = dueText(due)
             return (
-              <li key={`${due.kind} ${due.id} ${due.day}`}>
+              <li key={`${due.kind} ${due.id} ${due.day}`} className="whole-row">
                 <span className="date-box"><b>{dayOfMonth(due.day)}</b>{dates.shortMonth(due.day)}</span>
                 <span className="main"><b>{name}</b><small className="sub">{due.status === 'overdue' ? t('{about}, overdue', { about }) : about}</small></span>
                 <span className={cx('amount', due.isIncome && 'is-in')}>{due.isIncome ? '+' : '-'}{bahtOf(due.amount!)}</span>
+                <RowLink href={`${base}/upcoming?day=${due.day}`} label={t('Show {name} on the calendar', { name })} />
               </li>
             )
           })}

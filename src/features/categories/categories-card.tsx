@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { FormError } from '@/ui/field'
 import { Icon } from '@/ui/icon'
+import { RowButton } from '@/ui/row-opener'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { CategoryForm } from './category-form'
@@ -37,7 +38,7 @@ export function CategoriesCard() {
   return (
     <section id="categories" className="card is-roomy categories">
       <div className="row">
-        <div><h2>{t('Categories')}</h2><p className="sub">{t('What each one covers. Change anything and every page follows right away.')}</p></div>
+        <h2>{t('Categories')}</h2>
         <div className="category-tools">
           <button type="button" className="button" aria-expanded={isListOpen} aria-controls="category-list" onClick={() => setListOpen(!isListOpen)}>{isListOpen ? t('Hide categories') : t('Show categories')}</button>
           <button type="button" className="button" aria-expanded={isAdding} onClick={() => (isAdding ? close() : open(null))}><Icon name="plus" />{t('Add category')}</button>
@@ -78,7 +79,7 @@ function CategoryLine({ category, onEdit }: { category: Category; onEdit: () => 
   const count = entries === 1 ? t('1 entry') : t('{count} entries', { count: entries })
 
   return (
-    <li className={cx(is_hidden && 'is-hidden')}>
+    <li className={cx('whole-row', is_hidden && 'is-hidden')}>
       <span className="category-emoji emoji" aria-hidden>{emoji}</span>
       <div className="category-name">
         <b>{name}</b>
@@ -90,7 +91,7 @@ function CategoryLine({ category, onEdit }: { category: Category; onEdit: () => 
       </div>
       <div className="category-buttons">
         {is_hidden && <button type="button" className="button" disabled={isSaving} aria-label={t('Show {name} in forms again', { name })} onClick={() => save('hideCategory', { id, hide: false })}>{t('Show')}</button>}
-        <button type="button" className="button" aria-label={t('Edit {name}', { name })} onClick={onEdit}>{t('Edit')}</button>
+        <RowButton label={t('Edit {name}', { name })} onClick={onEdit} />
       </div>
     </li>
   )

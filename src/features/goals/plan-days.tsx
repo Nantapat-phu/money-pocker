@@ -7,6 +7,7 @@ import { baht, bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { FormError } from '@/ui/field'
+import { How, HowSum } from '@/ui/how'
 import { coinsFrom } from '@/ui/motion'
 import { Slider } from '@/ui/slider'
 import { useSite } from '../site/site-provider'
@@ -44,6 +45,8 @@ export function PlanDays({ now, plan, left, onTry, tried }: Trial) {
     const coins = coinsFrom(button)
     if (await save('saveProfile', { goal: bahtTyped(asGoal) })) coins(12)
   }
+  // from the rounded amounts, so that they add up
+  const more = (Math.round(now.saving / BAHT) - Math.round(tried.saving / BAHT)) * BAHT
   const title = now.daysLeft > 1 ? t('Plan the last {count} days', { count: now.daysLeft }) : now.daysLeft ? t('Plan the last day') : t('The last day of {month}', { month: dates.month(now.period.month) })
 
   return (
@@ -68,7 +71,13 @@ export function PlanDays({ now, plan, left, onTry, tried }: Trial) {
         )}
       </div>
       <div className="plan-result">
-        <p className="sub">{t('I save')}</p>
+        <div className="sub">
+          {t('I save')}
+          <How of={t('I save')}>
+            <HowSum rows={[[t('Forecast saving'), baht(now.saving)], [more > 0 ? t('More on wants') : t('Less on wants'), baht(0 - more)], [t('I save'), baht(tried.saving)]]} />
+            <p>{t('Overview shows what the forecast is made of.')}</p>
+          </How>
+        </div>
         <p ref={result} className={cx('huge', !isReached && 'is-short')}>{baht(tried.saving)}</p>
         <p aria-live="polite">
           {!goal ? t('Choose a goal to see how far it is.') : !isReached ? t('{amount} short of your {goal} goal.', { amount: baht(short), goal: baht(goal) }) : -short >= 10 * BAHT ? t('That reaches your {goal} goal with {amount} to spare.', { goal: baht(goal), amount: baht(-short) }) : t('That reaches your {goal} goal.', { goal: baht(goal) })}

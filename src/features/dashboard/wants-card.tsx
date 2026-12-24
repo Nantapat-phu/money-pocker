@@ -6,6 +6,7 @@ import { limitsIn } from '@/domain/limits'
 import { sum } from '@/domain/money'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { HowTitle } from '@/ui/how'
 import { LimitMeter, LimitPill } from '../goals/limit-use'
 import { useSite } from '../site/site-provider'
 import type { ShownMonth } from './shown-month'
@@ -28,7 +29,10 @@ export function WantsCard({ now, period, isNow }: ShownMonth) {
 
   return (
     <section className="card wants-card">
-      <div className="row"><h2>{t('Where to cut')}</h2><Link href={`${base}/goals`}>{t('All limits')}</Link></div>
+      <div className="row"><HowTitle title={t('Where to cut')}>
+          <p>{t('What you spent on each want in {month}, next to its limit. The mark gets a colour from 80% of it.', say)}</p>
+          {isNow && now.daysLeft > 0 && <p>{now.method === 'ml' ? t('For the rest of the month ML looks at the days on which you usually spend more, such as weekends and after payday.') : t('The rest of the month goes on at your daily average, and payments still due are added.')}</p>}
+        </HowTitle><Link href={`${base}/goals`}>{t('All limits')}</Link></div>
       <p className="sub">
         {!wants.length ? t('Nothing spent on wants yet.') : !over.length ? t('No want is past its limit.') : over.length === 1 ? t('{category} is the only want past its limit.', { category: tName(over[0]!.category.name) }) : t('{n} wants are past their limits.', { n: over.length })}
       </p>

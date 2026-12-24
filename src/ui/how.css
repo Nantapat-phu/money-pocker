@@ -1,0 +1,16 @@
+.how-title { display: flex; align-items: center; }
+.how { display: inline-flex; flex: none; vertical-align: middle; }
+/* easy to press, without making the line higher */
+.how > button { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; margin: -0.625rem 0 -0.625rem -0.25rem; border-radius: 50%; color: var(--color-muted); transition: color 0.15s; }
+.how > button:hover { color: var(--color-ink); }
+.is-dark .how > button { color: var(--color-on-dark); }
+.is-orange .how > button, .is-dark .how > button:hover { color: #ffffff; }
+.how-panel { width: 20rem; max-width: calc(100vw - 1.25rem); padding: 0.875rem 1rem; border-radius: 1rem; font-size: var(--text-note); font-weight: 400; letter-spacing: 0; line-height: 1.45; text-align: left; white-space: normal; }
+.how-panel p + p, .how-sum + p { margin-top: 0.5rem; }
+.how-sum > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.1875rem 0; }
+.how-sum dd { font-size: inherit; font-weight: 500; white-space: nowrap; }
+.how-sum > div:last-child { margin-top: 0.25rem; padding-top: 0.4375rem; border-top: 1px solid var(--color-line); font-weight: 600; }
+.how-sum > div:last-child dd { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .how > button { transition: none; }
+}

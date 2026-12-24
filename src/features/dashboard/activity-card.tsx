@@ -7,6 +7,7 @@ import { startOfWeek } from '@/domain/month-calendar'
 import { sum } from '@/domain/money'
 import { useI18n } from '@/i18n/provider'
 import { HeatGrid, HeatScale } from '@/ui/heat-grid'
+import { HowTitle } from '@/ui/how'
 import { RollingNumber } from '@/ui/rolling-number'
 import { Segmented } from '@/ui/segmented'
 import { useSite } from '../site/site-provider'
@@ -27,7 +28,9 @@ export function ActivityCard() {
   return (
     <section className="card is-roomy is-dark on-dark activity-card" style={{ '--span': 12 }}>
       <div className="row">
-        <div><h2>{t('Entries per day')}</h2><p className="sub note">{t('Point at a square, or tap it, to see how many entries that day has.')}</p></div>
+        <HowTitle title={t('Entries per day')}>
+          <p>{t('Entries of every kind count. The three numbers use whole weeks only, so a week that is not over yet does not pull them down.')}</p>
+        </HowTitle>
         <Segmented label={t('How far back')} value={months} onChange={setMonths} options={[{ value: 3, label: t('3 months') }, { value: 6, label: t('6 months') }, { value: 12, label: t('12 months') }]} />
       </div>
       <div className="activity">

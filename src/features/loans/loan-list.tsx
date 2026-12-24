@@ -4,6 +4,7 @@ import type { Loan, Satang } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { HowTitle } from '@/ui/how'
 import { Icon } from '@/ui/icon'
 import { RollingNumber } from '@/ui/rolling-number'
 import { useLoanText } from './use-loan-text'
@@ -23,7 +24,7 @@ export function LoanList({ direction, total, states, picked, onPick, onAdd, chil
     <section className={cx('card is-roomy on-dark loan-list', isLent ? 'is-orange' : 'is-dark')}>
       <div className="row at-top">
         <div>
-          <h2>{isLent ? t('Friends owe you') : t('You owe')}</h2>
+          <HowTitle title={isLent ? t('Friends owe you') : t('You owe')}><p>{isLent ? t('What you lent, minus what your friends paid back.') : t('What you borrowed, minus what you paid back.')}</p></HowTitle>
           <p className="huge" aria-live="polite"><RollingNumber value={total} format={bahtOf} /></p>
         </div>
         <button type="button" className="button" hidden={Boolean(children)} onClick={(e) => onAdd(e.currentTarget)}><Icon name="plus" />{isLent ? t('Add money lent') : t('Add money borrowed')}</button>

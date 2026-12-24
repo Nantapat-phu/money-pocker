@@ -3,7 +3,7 @@
 .overview .lines b { font-weight: 500; }
 .overview .lines small { display: block; font-size: var(--text-note); }
 :is(.spent-card, .activity) dt { order: 1; }
-.overview dl > div { display: flex; flex-direction: column; }
+.overview dl:not(.how-sum) > div { display: flex; flex-direction: column; }
 
 .greeting { flex-direction: row; min-height: 23.4375rem; padding: 2.5rem; }
 .greeting > div:first-child { display: flex; flex: none; flex-direction: column; width: 25.625rem; }
@@ -40,8 +40,6 @@
 .forecast-end .segments { --segment: 100%; flex: 1; min-height: 2.625rem; max-height: 8.625rem; }
 .forecast-card .button { border-color: #ffffff; color: var(--color-ink); }
 
-.balance-card dl { display: flex; gap: 2.5rem; text-align: right; }
-.balance-card dd { font-size: 1.5625rem; font-weight: 600; }
 .balance-card .big { margin: 0.375rem 0 2px; }
 .balance-line { container-type: inline-size; position: relative; flex: 1; min-height: 13.75rem; margin-top: 1.875rem; }
 .balance-line svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -63,7 +61,6 @@
 .dot.is-over { background: var(--color-orange-deep); }
 .balance-card .dot.is-dotted { width: 1.125rem; height: 0; border-top: 0.25rem dotted #6f6f68; border-radius: 0; background: none; }
 
-.month-calendar h2 { min-width: 13.75rem; font-size: var(--text-lead); text-align: center; }
 .month-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1.375rem 0 1.5625rem; }
 .month-totals > div { padding: 0 1.875rem; border-left: 1px solid var(--color-edge); }
 .month-totals > div:first-child { padding-left: 0; border-left: 0; }
@@ -82,9 +79,11 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
 .month-calendar .day-tip { width: 21.25rem; }
 .month-calendar .day-tip.is-before { left: calc(var(--cell) * var(--column) - 21.25rem - var(--space)); }
 
-.day-card { flex: 1; }
+.day-card { min-height: 21rem; }
 .day-card h2 { font-size: var(--text-lead); }
 .day-card ul { margin-top: 0.625rem; }
+.see-all { margin-top: auto; }
+.wants-card { flex: 1; }
 .wants-card ul { display: grid; gap: 1.125rem; margin: 1.125rem 0; }
 .wants-card li .row { margin-bottom: 0.3125rem; }
 .wants-card li b { font-weight: 500; }
@@ -143,8 +142,6 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
   .spent-bars i { height: 1.25rem; border-radius: 0.375rem; }
   .forecast-card .huge { font-size: 2.75rem; margin-top: 1rem; }
   .forecast-end .segments { --segment: 2.125rem; flex: none; }
-  .balance-card dl { gap: 1.5rem; }
-  .balance-card dd { font-size: var(--text-title); }
   .balance-line { min-height: 11.25rem; margin-top: 1.25rem; }
   .calendar-weekdays, .calendar-days { --space: 0.4375rem; }
   .calendar-day { min-height: 5rem; padding: 0.5rem 0.75rem; border-radius: 1rem; }
@@ -166,10 +163,7 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
   .spent-card { display: flex; gap: 0; align-items: stretch; }
   .spent-card > div { margin: 0; }
   .spent-card dl { margin-top: 1rem; padding: 0.875rem 0 0; border-top: 1px solid var(--color-line); border-left: 0; }
-  .balance-card > .row { flex-direction: column; }
-  .balance-card dl { text-align: left; }
   .month-calendar > .row { flex-direction: column; align-items: stretch; }
-  .month-calendar h2 { min-width: 0; }
   .month-totals > div { padding: 0 0 0 0.75rem; }
   .month-totals .big { font-size: 1.25rem; }
   .calendar-weekdays, .calendar-days { --space: 0.25rem; }

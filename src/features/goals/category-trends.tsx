@@ -7,6 +7,7 @@ import { msg } from '@/domain/errors'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { HowTitle } from '@/ui/how'
 import { useSite } from '../site/site-provider'
 
 export const DIRECTION_NAMES: Record<Direction, string> = { up: msg('Going up'), down: msg('Going down'), steady: msg('Steady') }
@@ -26,7 +27,10 @@ export function CategoryTrends() {
 
   return (
     <section className="card is-roomy category-trends">
-      <h2>{t('Trend by category')}</h2>
+      <HowTitle title={t('Trend by category')}>
+        <p>{t('The change is the middle one of the changes between every two months, so one unusual month does not decide it.')}</p>
+        <p>{t('Less than 4% a month counts as steady.')}</p>
+      </HowTitle>
       <p className="lead">
         {!trends.length
           ? t('Too early to tell. It needs entries from at least 3 months.')
@@ -44,7 +48,7 @@ export function CategoryTrends() {
               <li key={category.id} className={`is-${direction}`}>
                 <b><span className="emoji" aria-hidden>{category.emoji}</span>{tName(category.name)}</b>
                 <span className={cx('trend-bar', change < 0 && 'is-less')} style={{ '--length': Math.abs(change) / most }}><i aria-hidden /><b className="note">{change >= 50 ? '+' : change <= -50 ? '−' : ''}{baht(Math.abs(change))}</b></span>
-                <span className={`pill is-${direction}`}>{t(DIRECTION_NAMES[direction])}</span>
+                {direction !== 'steady' && <span className={`pill is-${direction}`}>{t(DIRECTION_NAMES[direction])}</span>}
               </li>
             ))}
           </ul>

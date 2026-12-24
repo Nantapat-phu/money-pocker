@@ -151,3 +151,22 @@ test('WEB-19 printing shows the cards that were never scrolled to', async ({ pag
   await page.emulateMedia({ media: 'print' })
   for (const card of await page.locator('.cards > *').all()) await expect(card).toHaveCSS('opacity', '1')
 })
+
+test('WEB-24 every number that is worked out says how, and it fits on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const found: Record<string, number> = {}
+  for (const section of ['overview', 'goals', 'upcoming', 'loans', 'accounts', 'add']) {
+    await openDemo(page, section)
+    const buttons = page.getByRole('button', { name: /^How it is worked out: / })
+    found[section] = await buttons.count()
+    for (const button of await buttons.all()) {
+      await button.click()
+      const tip = page.locator('.how-panel:popover-open')
+      await expect(tip).toHaveCount(1)
+      await expect(tip).toBeInViewport({ ratio: 1 })
+      expect(await tip.innerText()).toMatch(/\w{3}/)
+      await page.keyboard.press('Escape')
+    }
+  }
+  expect(found).toEqual({ overview: 8, goals: 4, upcoming: 3, loans: 2, accounts: 1, add: 1 })
+})

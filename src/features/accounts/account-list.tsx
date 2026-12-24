@@ -5,6 +5,7 @@ import { activeAccounts } from '@/domain/accounts'
 import { accountBalances } from '@/domain/ledger'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { HowTitle } from '@/ui/how'
 import { Icon } from '@/ui/icon'
 import { RollingNumber } from '@/ui/rolling-number'
 import { useSite } from '../site/site-provider'
@@ -24,7 +25,7 @@ export function AccountList({ chosen, onChoose }: { chosen: number; onChoose: (a
   return (
     <section className="card">
       <div className="row">
-        <h2>{t('Accounts')}</h2>
+        <HowTitle title={t('Accounts')}><p>{t('What an account started with, plus what came in, minus what went out.')}</p></HowTitle>
         <button type="button" className="button" aria-expanded={isAdding} onClick={() => setAdding(!isAdding)}><Icon name="plus" />{t('Add account')}</button>
       </div>
       {isAdding && <AddAccount onDone={() => setAdding(false)} onAdded={onChoose} />}

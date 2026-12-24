@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { addMonths, dayOfMonth } from '@/domain/dates'
+import { dayOfMonth } from '@/domain/dates'
 import { calendarWeeks, dayTotals } from '@/domain/month-calendar'
 import { totalOf } from '@/domain/ledger'
 import { isWithin } from '@/domain/periods'
@@ -11,7 +11,7 @@ import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { DayTip } from '@/ui/day-tip'
 import { useEntryCount } from '@/ui/heat-grid'
-import { Icon } from '@/ui/icon'
+import { HowTitle } from '@/ui/how'
 import { moveInGrid } from '@/ui/move-in-grid'
 import { RollingNumber } from '@/ui/rolling-number'
 import { Segmented } from '@/ui/segmented'
@@ -20,11 +20,11 @@ import { useSite } from '../site/site-provider'
 import type { ShownMonth } from './shown-month'
 
 export type CalendarView = 'both' | 'spending' | 'income'
-type Props = ShownMonth & { picked: Day; onPick: (day: Day) => void; view: CalendarView; onView: (view: CalendarView) => void; onMonth: (month: Day) => void }
+type Props = ShownMonth & { picked: Day; onPick: (day: Day) => void; view: CalendarView; onView: (view: CalendarView) => void }
 const plain = (satang: number) => baht(satang).replace('฿', '')
 
 /** Money in and out of every day. Pointing at a day lists its entries, choosing it keeps them beside the calendar. */
-export function MonthCalendar({ period, entries, isNow, picked, onPick, view, onView, onMonth }: Props) {
+export function MonthCalendar({ period, entries, picked, onPick, view, onView }: Props) {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
   const entryAbout = useEntryAbout()
@@ -42,11 +42,10 @@ export function MonthCalendar({ period, entries, isNow, picked, onPick, view, on
   return (
     <section className="card is-roomy month-calendar" style={{ '--span': 8 }}>
       <div className="row">
-        <div className="row">
-          <button type="button" className="round-button" aria-label={t('Previous month')} onClick={() => onMonth(addMonths(period.month, -1))}><Icon name="left" /></button>
-          <h2 aria-live="polite">{dates.monthYear(period.month)}</h2>
-          <button type="button" className="round-button" aria-label={t('Next month')} disabled={isNow} onClick={() => onMonth(addMonths(period.month, 1))}><Icon name="right" /></button>
-        </div>
+        <HowTitle title={t('Calendar')}>
+          <p>{t('Left over is the income minus the spending of this month.')}</p>
+          <p>{t('Transfers, loans and corrections of a balance count as neither income nor spending.')}</p>
+        </HowTitle>
         <Segmented label={t('Show on the calendar')} value={view} onChange={onView} options={[{ value: 'both', label: t('Both') }, { value: 'spending', label: t('Spending') }, { value: 'income', label: t('Income') }]} />
       </div>
       <dl className="month-totals">

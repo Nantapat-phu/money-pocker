@@ -10,6 +10,7 @@ import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { FormError } from '@/ui/field'
+import { HowTitle } from '@/ui/how'
 import { Stepper } from '@/ui/stepper'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
@@ -30,7 +31,10 @@ export function MonthlyLimits({ period }: { period: Period }) {
   return (
     <section className="card is-roomy monthly-limits">
       <div className="row at-top">
-        <div><h2>{t('Monthly limits')}</h2><p className="sub note">{t('You are told at 80%, and again when you pass it. A change counts from this month on.')}</p></div>
+        <HowTitle title={t('Monthly limits')}>
+          <p>{t('What you spent this month next to its limit. You are told when a want reaches 80%, and when any category goes past its limit.')}</p>
+          <p>{t('A new limit counts from this month on.')}</p>
+        </HowTitle>
         <Link className="button" href={`${base}/settings#categories`}>{t('Edit categories')}</Link>
       </div>
       <p className="sub">{t('Wants {wants} of {wantLimit}. Needs {needs} of {needLimit}.', { wants: wants.spent, wantLimit: wants.limit, needs: needs.spent, needLimit: needs.limit })}</p>

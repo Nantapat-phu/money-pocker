@@ -1,6 +1,8 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
+import { daysBetween, isDay } from '@/domain/dates'
 import { calendarIn, unpaidUntil } from '@/domain/schedule'
 import type { Day } from '@/domain/types'
 import { fiveWeeks, groupOf, leavingSoon, type DueGroup } from '@/domain/upcoming'
@@ -21,10 +23,12 @@ export function UpcomingPage() {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
   const dueText = useDueText()
-  const [page, setPage] = useState(0)
   const [group, setGroup] = useState<DueGroup | 'all'>('all')
-  const [chosen, setChosen] = useState<Day | null>(null)
   const weekStart = ledger.profile.week_start_day
+  const day = useSearchParams().get('day')
+  const asked = isDay(day) ? day : null
+  const [chosen, setChosen] = useState<Day | null>(asked)
+  const [page, setPage] = useState(() => (asked ? Math.max(0, Math.floor(daysBetween(fiveWeeks(today, weekStart, 0).start, asked) / 35)) : 0))
   const range = fiveWeeks(today, weekStart, page)
   const { dues, unpaid } = useMemo(() => {
     const { start, end } = fiveWeeks(today, weekStart, page)
@@ -63,9 +67,11 @@ export function UpcomingPage() {
       </header>
       <Cards className="upcoming-page">
         <DueCalendar range={range} dues={shown} late={late} group={group} onGroup={pickGroup} picked={picked} onPick={setChosen} page={page} onPage={setPage} />
-        <DayDues key={picked} day={picked} dues={[...late, ...shown].filter((due) => due.day === picked)} until={range.end} toPay={leavingSoon(unpaid, today, range.end).total} />
+        <div className="stack" style={{ '--span': 4 }}>
+          <DayDues key={picked} day={picked} dues={[...late, ...shown].filter((due) => due.day === picked)} until={range.end} toPay={leavingSoon(unpaid, today, range.end).total} />
+          <InstallmentsCard />
+        </div>
         <SubscriptionsCard />
-        <InstallmentsCard />
         <RepeatingCosts />
       </Cards>
     </>

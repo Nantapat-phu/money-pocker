@@ -3,12 +3,13 @@
 import { useId, useMemo, useState } from 'react'
 import { dayOfMonth, daysBetween } from '@/domain/dates'
 import { balanceLine } from '@/domain/forecast'
-import { belowZero, totalOf } from '@/domain/ledger'
+import { belowZero } from '@/domain/ledger'
 import type { Day } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { joinList } from '@/i18n/join'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { HowTitle } from '@/ui/how'
 import { moveInGrid } from '@/ui/move-in-grid'
 import { smoothPath } from '@/ui/smooth-path'
 import { useSite } from '../site/site-provider'
@@ -20,7 +21,7 @@ const ROOM = 12
 const FEW_DAYS = 5
 
 /** The money in all accounts on every day of the month. A dashed line is an estimate. */
-export function BalanceCard({ now, period, entries }: ShownMonth) {
+export function BalanceCard({ now, period }: ShownMonth) {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
   const id = useId()
@@ -42,16 +43,13 @@ export function BalanceCard({ now, period, entries }: ShownMonth) {
 
   return (
     <section className="card is-roomy balance-card" style={{ '--span': 7 }}>
-      <div className="row at-top">
-        <div aria-live="polite">
-          <h2>{t('Balance')}</h2>
-          <p className="big">{baht(balance)}</p>
-          <p className="sub note">{day === today ? t('Today, {date}', { date: dates.long(day) }) : isEstimate ? t('{date}, estimated', { date: dates.long(day) }) : dates.long(day)}</p>
-        </div>
-        <dl>
-          <div><dt className="sub note">{t('Income')}</dt><dd>{baht(totalOf(entries, 'income'))}</dd></div>
-          <div><dt className="sub note">{t('Spending')}</dt><dd>{baht(totalOf(entries, 'expense'))}</dd></div>
-        </dl>
+      <HowTitle title={t('Balance')}>
+        <p>{t('What is in all your accounts and cards at the end of each day: what they started with, plus money in, minus money out.')}</p>
+        {estimate.length > 0 && <p>{t('After today it goes in a straight line to where the forecast of this month ends.')}</p>}
+      </HowTitle>
+      <div aria-live="polite">
+        <p className="big">{baht(balance)}</p>
+        <p className="sub note">{day === today ? t('Today, {date}', { date: dates.long(day) }) : isEstimate ? t('{date}, estimated', { date: dates.long(day) }) : dates.long(day)}</p>
       </div>
       <div className="balance-line">
         <svg aria-hidden viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" fill="none" strokeWidth="3" strokeLinecap="round">

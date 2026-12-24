@@ -190,3 +190,14 @@ test('a new user sees what to do', async ({ page }) => {
   await page.locator('.nothing-here').getByRole('link', { name: 'Add transaction' }).click()
   await expect(page).toHaveURL(/\/add$/)
 })
+test('TXN-41 pressing anywhere on an entry opens it', async ({ page }) => {
+  await openDemo(page, 'transactions')
+  const line = lines(page).filter({ hasText: 'Cinema with friends' })
+  await line.locator('.amount').click({ force: true })
+  await expect(page.locator('.line-form').getByLabel('Item name')).toHaveValue('Cinema with friends')
+  await line.locator('.amount').click({ force: true })
+  await expect(page.locator('.line-form')).toHaveCount(0)
+  // an address that names an entry which is not there is just the list
+  await page.goto('/demo/transactions?entry=999999&day=nothing')
+  await expect(total(page)).toHaveText('฿9,499')
+})

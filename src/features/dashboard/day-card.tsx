@@ -6,9 +6,13 @@ import type { Day, Transaction } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { RowLink } from '@/ui/row-opener'
 import { useEntryAbout } from '../entries/use-entry-about'
 import { useSite } from '../site/site-provider'
 import type { CalendarView } from './month-calendar'
+
+/** More than this would make the page jump when another day is chosen. */
+const SHOWN = 3
 
 /** The entries of the day that is chosen in the calendar. */
 export function DayCard({ day, entries, view }: { day: Day; entries: Transaction[]; view: CalendarView }) {
@@ -28,17 +32,19 @@ export function DayCard({ day, entries, view }: { day: Day; entries: Transaction
         {totals || (view === 'income' ? t('No income on this day.') : view === 'spending' || onDay.length ? t('No spending on this day.') : isMarked ? t('You marked this as a day without spending.') : t('Nothing logged on this day.'))}
       </p>
       <ul className="lines">
-        {shown.map((entry) => {
+        {shown.slice(0, SHOWN).map((entry) => {
           const { name, emoji, isWant, about, amount, isIn } = entryAbout(entry)
           return (
-            <li key={entry.id}>
+            <li key={entry.id} className="whole-row">
               <span className={cx('emoji-dot', isWant && 'is-want')} aria-hidden>{emoji}</span>
               <span className="main"><b>{name}</b><small className="sub">{about}</small></span>
               <span className={cx('amount', isIn && 'is-in')}>{amount}</span>
+              <RowLink href={`${base}/transactions?entry=${entry.id}`} label={t('Edit {name}', { name })} />
             </li>
           )
         })}
       </ul>
+      {shown.length > SHOWN && <p className="see-all"><Link href={`${base}/transactions?day=${day}`}>{t('See all {count}', { count: shown.length })}</Link></p>}
     </section>
   )
 }

@@ -5,6 +5,7 @@ import { BAHT } from '@/domain/money'
 import { monthlySpending, spendingTrend } from '@/domain/trends'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { HowTitle } from '@/ui/how'
 import { DIRECTION_NAMES } from '../goals/category-trends'
 import { useSite } from '../site/site-provider'
 
@@ -28,12 +29,15 @@ export function SixMonths() {
     <section className="card half-on-tablet six-months" style={{ '--span': 4 }}>
       <div className="row at-top">
         <div>
-          <h2>{t('Six months of spending')}</h2>
+          <HowTitle title={t('Six months of spending')}>
+            <p>{t('This month counts as what you spent so far plus what is still expected.')}</p>
+            <p>{t('The change is the middle one of the changes between every two months, so one unusual month does not decide it.')}</p>
+          </HowTitle>
           <p className="sub">
             {!trend ? t('The trend needs entries from at least 3 months.') : trend.direction === 'steady' ? t('About the same every month.') : trend.direction === 'up' ? t('About {amount} more each month.', { amount: baht(trend.change) }) : t('About {amount} less each month.', { amount: baht(-trend.change) })}
           </p>
         </div>
-        {trend && <span className={`pill is-${trend.direction}`}>{t(DIRECTION_NAMES[trend.direction])}</span>}
+        {trend && trend.direction !== 'steady' && <span className={`pill is-${trend.direction}`}>{t(DIRECTION_NAMES[trend.direction])}</span>}
       </div>
       <div className="month-bars" role="group" aria-label={t('Spending by month')}>
         {months.map((m, i) => (

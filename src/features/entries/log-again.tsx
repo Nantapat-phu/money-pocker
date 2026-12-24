@@ -8,6 +8,7 @@ import type { QuickItem } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { RowButton } from '@/ui/row-opener'
 import { FormError } from '@/ui/field'
 import { Icon } from '@/ui/icon'
 import { Picker } from '@/ui/picker'
@@ -49,7 +50,7 @@ export function LogAgain({ onUse }: { onUse: (form: Partial<EntryForm>) => void 
       <div className="row at-top">
         <div>
           <h2>{t('Log again')}</h2>
-          <p className="sub note">{draft ? t('Up to 5 things you buy often.') : items.length ? t('Press Use to fill in the form.') : t('Nothing here yet. Use Edit list to add what you buy often.')}</p>
+          {(draft || !items.length) && <p className="sub note">{draft ? t('Up to 5 things you buy often.') : t('Nothing here yet. Use Edit list to add what you buy often.')}</p>}
         </div>
         {draft ? (
           <button key="done" type="button" className="button" aria-label={t('Finish editing the list')} disabled={hasHoles || isSaving} onClick={finish}>{t('Done')}</button>
@@ -62,11 +63,11 @@ export function LogAgain({ onUse }: { onUse: (form: Partial<EntryForm>) => void 
           {items.map((item) => {
             const category = categoryOf(item.category_id)
             return (
-              <li key={item.position}>
+              <li key={item.position} className="whole-row">
                 <span className={cx('emoji-dot', category.necessity === 'want' && 'is-want')} aria-hidden>{category.emoji}</span>
                 <span className="main"><b>{item.name}</b><small className="sub">{tName(category.name)}</small></span>
                 <span className="amount">{bahtOf(item.amount)}</span>
-                <button type="button" className="button" aria-label={t('Use {name}', { name: item.name })} onClick={() => onUse({ kind: 'expense', name: item.name, amount: bahtTyped(item.amount), ...(!category.is_hidden && { categoryId: category.id }) })}>{t('Use')}</button>
+                <RowButton label={t('Use {name}', { name: item.name })} onClick={() => onUse({ kind: 'expense', name: item.name, amount: bahtTyped(item.amount), ...(!category.is_hidden && { categoryId: category.id }) })} />
               </li>
             )
           })}

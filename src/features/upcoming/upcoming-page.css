@@ -36,11 +36,11 @@
 .late-dues [aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--color-orange-dark); }
 
 .day-dues h2 { font-size: var(--text-text); font-weight: 400; }
-.day-dues > div { display: flex; flex: 1; flex-direction: column; gap: 0.75rem; margin: 0.875rem 0 1.25rem; }
-.day-dues article { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.375rem; padding: 1.125rem; border-radius: 1rem; background: var(--color-dark-fill); }
+.day-dues > div:first-of-type { display: flex; flex-direction: column; gap: 0.75rem; margin: 0.875rem 0 1.25rem; }
+.day-dues article { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; padding: 1.125rem; border-radius: 1rem; background: var(--color-dark-fill); }
 .day-dues article h3, .day-dues .lead { font-size: var(--text-lead); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
 .day-dues article .huge { font-size: var(--text-head); line-height: 1.15; }
-.day-dues article > div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; }
+.day-dues article > div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0; }
 .day-dues .form-error { color: #f0a489; }
 .day-dues .button.is-ghost { border-color: var(--color-field); background: transparent; color: #ffffff; }
 .day-dues .button.is-ghost:hover { border-color: #ffffff; }
@@ -50,10 +50,17 @@
 .subscriptions .lines, .repeating-costs .lines { margin-top: 0.375rem; }
 .subscriptions .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(14.5rem, 100%), 1fr)); }
 .subscriptions li.is-open .form { flex: 1; min-width: 0; margin: 0.25rem 0; }
-.subscriptions li .button, .installment .button { padding: 0 1rem; }
+.installments { flex: 1; }
+.installment .button { padding: 0 1rem; }
 .subscriptions .amount { min-width: 4rem; text-align: right; }
 .friend-shares { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.375rem; }
-.friend-shares .pill { min-height: 2.75rem; padding: 0 0.875rem; white-space: normal; overflow-wrap: anywhere; }
+.friend-shares .pill, .friend { min-height: 2.75rem; padding: 0 0.875rem; white-space: normal; overflow-wrap: anywhere; }
+.friend { position: relative; display: inline-flex; align-items: center; }
+.friend:first-child { padding-left: 0; }
+button.friend { text-decoration: underline; text-decoration-color: var(--color-field); text-underline-offset: 0.25em; }
+/* a line between two names, in the middle of their space */
+.friend + .friend { margin-left: -0.375rem; }
+.friend:has(+ .friend)::after { content: ''; position: absolute; right: 0; width: 1px; height: 1.125rem; background: var(--color-field); }
 .friend-shares .form-error { flex-basis: 100%; margin: 0; text-align: right; }
 .share-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.625rem 0.875rem; margin-top: 0.875rem; }
 .share-boxes legend { margin-bottom: 0.375rem; }
@@ -90,7 +97,6 @@
   .due.is-bills { background: #a9a9a1; }
   .due.is-income { background: var(--color-green); }
   .due.is-paid { background: #ffffff; box-shadow: inset 0 0 0 1.5px var(--color-field); }
-  .day-dues article { flex: none; }
   .payment-blocks { max-height: 2.125rem; }
   .repeating-costs li { flex-wrap: wrap; }
   .repeat-buttons { width: 100%; justify-content: flex-end; }

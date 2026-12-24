@@ -8,6 +8,7 @@ import type { Bill, Day, Satang } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { FormError } from '@/ui/field'
+import { How } from '@/ui/how'
 import { coinsFrom } from '@/ui/motion'
 import { RollingNumber } from '@/ui/rolling-number'
 import { useSite } from '../site/site-provider'
@@ -24,9 +25,10 @@ export function DayDues({ day, dues, until, toPay }: Props) {
   const { ledger, today } = useSite()
   const [paying, setPaying] = useState<Due | null>(null)
   const [bill, setBill] = useState<Bill | null>(null)
+  const total = t('Still to pay by {date}', { date: dates.short(until) })
   return (
     <>
-    <section className="card is-dark day-dues" style={{ '--span': 4 }}>
+    <section className="card is-dark day-dues">
       <h2 className="sub" aria-live="polite">{day === today ? t('Today, {date}', { date: dates.long(day) }) : dates.long(day)}</h2>
       <div>
         {dues.map((due) => (
@@ -34,7 +36,10 @@ export function DayDues({ day, dues, until, toPay }: Props) {
         ))}
         {!dues.length && <p className="lead">{t('Nothing due. Choose a marked day to see what it is for.')}</p>}
       </div>
-      <p className="row card-total"><span>{t('Still to pay by {date}', { date: dates.short(until) })}</span><b><RollingNumber value={toPay} format={bahtOf} /></b></p>
+      <div className="row card-total">
+        <span>{total}<How of={total}><p>{t('Everything until {date} that is not paid yet, also what is overdue. A shared subscription counts with your share only, and money that comes in is not taken off.', { date: dates.long(until) })}</p></How></span>
+        <b><RollingNumber value={toPay} format={bahtOf} /></b>
+      </div>
     </section>
       {paying && <PayDialog due={paying} onClose={() => setPaying(null)} />}
       {bill && <BillDialog bill={bill} onClose={() => setBill(null)} />}
@@ -62,7 +67,6 @@ function OneDue({ due, onPay, onEdit }: { due: Due; onPay: () => void; onEdit?: 
       <h3>{name}</h3>
       {amount !== null && <p className="huge">{isIncome && '+'}{bahtOf(amount)}</p>}
       {status !== 'due' && kind !== 'payday' && <p><span className={status === 'overdue' ? 'pill is-near' : 'pill is-good'}>{status === 'overdue' ? t('Overdue') : isIncome ? t('Received') : t('Paid')}</span></p>}
-      <p className="sub">{detail}</p>
       <FormError>{problem()}</FormError>
       {kind !== 'payday' && (
         <div>
@@ -78,6 +82,7 @@ function OneDue({ due, onPay, onEdit }: { due: Due; onPay: () => void; onEdit?: 
           {onEdit && <button type="button" className="button is-ghost" aria-label={t('Edit {name}', { name })} onClick={onEdit}>{t('Edit')}</button>}
         </div>
       )}
+      {detail && <p className="sub">{detail}</p>}
       <span className="sr-only">{dates.long(day)}</span>
     </article>
   )

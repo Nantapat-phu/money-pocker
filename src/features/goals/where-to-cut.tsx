@@ -5,6 +5,7 @@ import { baht } from '@/i18n/format'
 import { joinList } from '@/i18n/join'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { HowTitle } from '@/ui/how'
 import { Slider } from '@/ui/slider'
 import { useSite } from '../site/site-provider'
 import { planned, type Trial } from './trial'
@@ -32,7 +33,13 @@ export function WhereToCut({ now, plan, left, onTry }: Trial) {
   return (
     <section className="card is-roomy where-to-cut">
       <div className="row">
-        <div><h2>{t('Where to cut')}</h2><p className="lead">{text}</p></div>
+        <div>
+          <HowTitle title={t('Where to cut')}>
+            <p>{t('What is still expected on wants until {day}, split over the categories the way you spent on them so far.', { day: lastDay })}</p>
+            <p>{t('The plan starts with the category furthest past its limit, and takes about half of it before it moves on to the next.')}</p>
+          </HowTitle>
+          <p className="lead">{text}</p>
+        </div>
         {free > 0 && (
           <div className="cut-buttons">
             <button type="button" className="button" disabled={!left} onClick={() => onTry(null)}>{t('Back to usual')}</button>
@@ -59,15 +66,15 @@ export function WhereToCut({ now, plan, left, onTry }: Trial) {
                   onChange={(value) => onTry({ ...left, [category.id]: value })}
                 />
                 <span className="cut-left">{more}</span>
-                <span className="cut-change"><span className={cx('pill', less >= BAHT / 2 ? 'is-good' : less <= -BAHT / 2 && 'is-near')}>{less >= BAHT / 2 ? t('{amount} less', { amount: baht(less) }) : less <= -BAHT / 2 ? t('{amount} more', { amount: baht(-less) }) : t('As usual')}</span></span>
-                <span className="cut-plan sub note">{missing > 0 && isReachable && (cut >= BAHT / 2 ? t('Plan: {amount} less', { amount: baht(cut) }) : t('Plan: no change'))}</span>
+                <span className="cut-change">{Math.abs(less) >= BAHT / 2 && <span className={cx('pill', less > 0 ? 'is-good' : 'is-near')}>{less > 0 ? t('{amount} less', { amount: baht(less) }) : t('{amount} more', { amount: baht(-less) })}</span>}</span>
+                <span className="cut-plan sub note">{missing > 0 && isReachable && cut >= BAHT / 2 && t('Plan: {amount} less', { amount: baht(cut) })}</span>
               </li>
             )
           })}
         </ul>
       )}
       <p className="sub note">
-        {free > 0 ? t('The amounts are a forecast from this month so far. The plan starts with the category furthest past its limit and takes about half before moving on.') : t('This looks at the wants you logged this month and the days that are left.')}
+        {free > 0 ? t('The amounts are a forecast from this month so far.') : t('This looks at the wants you logged this month and the days that are left.')}
         {booked >= BAHT && ` ${t('Payments still due, {amount}, are left out.', { amount: baht(booked) })}`}
       </p>
     </section>

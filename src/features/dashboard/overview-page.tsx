@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { addMonths } from '@/domain/dates'
 import { outlook } from '@/domain/forecast'
 import { entriesIn } from '@/domain/ledger'
 import { isWithin, periodNamed, periodOf } from '@/domain/periods'
@@ -25,7 +26,7 @@ import { WantsCard } from './wants-card'
 import './overview-page.css'
 
 export function OverviewPage() {
-  const { t, dates } = useI18n()
+  const { t } = useI18n()
   const { ledger, today } = useSite()
   const startDay = ledger.profile.month_start_day
   const thisMonth = periodOf(today, startDay).month
@@ -37,6 +38,7 @@ export function OverviewPage() {
   const now = useMemo(() => outlook(ledger, today), [ledger, today])
   const period = useMemo(() => periodNamed(month ?? thisMonth, startDay), [month, thisMonth, startDay])
   const entries = useMemo(() => entriesIn(ledger.transactions, period), [ledger.transactions, period])
+  // one empty month before it can be reached too, to see that there is nothing earlier
   const first = useMemo(() => periodOf(ledger.transactions.reduce((day, { happened_on }) => (happened_on < day ? happened_on : day), today), startDay).month, [ledger.transactions, today, startDay])
   const isNow = period.month === thisMonth
   const lastWithEntry = entries.reduce((day, { happened_on }) => (happened_on > day ? happened_on : day), '')
@@ -47,9 +49,9 @@ export function OverviewPage() {
   return (
     <>
       <header className="page-head">
-        <div><h1>{t('Overview')}</h1><p>{dates.monthYear(period.month)}</p></div>
+        <h1>{t('Overview')}</h1>
         <div className="page-tools">
-          <MonthPicker value={period.month} min={period.month < first ? period.month : first} max={thisMonth} onChange={show} />
+          <MonthPicker value={period.month} min={addMonths(first, -1)} max={thisMonth} onChange={show} />
           <ShareButton period={period} />
           <ExportButton key={period.month} range={{ start: period.start, end: isNow ? today : period.end }} />
         </div>
@@ -59,7 +61,7 @@ export function OverviewPage() {
         <SpentCard {...shown} />
         <ForecastCard {...shown} onNow={() => setMonth(null)} />
         <BalanceCard key={period.month} {...shown} />
-        <MonthCalendar {...shown} picked={day} onPick={setPicked} view={view} onView={setView} onMonth={show} />
+        <MonthCalendar {...shown} picked={day} onPick={setPicked} view={view} onView={setView} />
         <div className="stack overview-side" style={{ '--span': 4 }}>
           <DayCard day={day} entries={entries} view={view} />
           <WantsCard {...shown} />

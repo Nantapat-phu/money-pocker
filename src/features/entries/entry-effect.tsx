@@ -6,6 +6,7 @@ import type { Transaction } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { HowTitle } from '@/ui/how'
 import { useSite } from '../site/site-provider'
 import type { EntryForm } from './use-entry-form'
 
@@ -46,7 +47,9 @@ export function EntryEffect({ form, effect, opened, isDone, dayNote }: Props) {
 
   return (
     <section className={cx('card is-roomy entry-effect', isOver ? 'is-orange' : 'is-dark')}>
-      <h2>{dayNote ? t('Saved') : isDone ? t('Now') : t('After you save')}</h2>
+      <HowTitle title={dayNote ? t('Saved') : isDone ? t('Now') : t('After you save')}>
+        <p>{t('The numbers count this entry as if it is saved. Overview shows what the forecast is made of.')}</p>
+      </HowTitle>
       <p className="effect-text" aria-live="polite">{dayNote ?? about()}</p>
       {isLimit && (
         <div className="effect-limit">

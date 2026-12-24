@@ -19,7 +19,7 @@
 .initial.is-borrowed { background: var(--color-ink); color: #ffffff; }
 
 /* two columns, and on a phone one list of cards: what is owed first, then paying it back */
-.loans-page .pay-back-place, .loans-page .history { flex: 1; }
+.loans-page .history { flex: 1; }
 .loans-page:has(.loan-new) > .stack { align-self: start; }
 @media (max-width: 900px) {
   .loans-page > .stack { display: contents; }
@@ -35,13 +35,12 @@
 .loan-new .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); }
 .loan-form .form-grid { margin-top: 1rem; }
 .loan-form .form-end > .warns { margin-right: auto; }
-.pay-back { flex: 1; }
 .pay-back .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(14.5rem, 100%), 1fr)); }
 .pay-back > .row p { margin-top: 0.25rem; }
 .pay-back > .row > div { flex: 1; }
 .pay-back > form:not(.loan-form) { display: flex; flex: 1; flex-direction: column; margin-top: 1.125rem; }
 .pay-back .is-large .field-box { font-size: var(--text-title); font-weight: 500; }
-.says { display: flex; flex: 1; align-items: center; min-height: 4rem; margin: 1rem 0; padding: 0.875rem; border-radius: 1rem; background: var(--color-page); font-weight: 500; }
+.says { margin: 1.125rem 0 0.875rem; font-weight: 500; }
 .pay-back > form:not(.loan-form) .form-error { margin: 0 0 0.75rem; }
 .pay-back > form:not(.loan-form) .form-end { margin-top: 0; }
 
@@ -52,9 +51,6 @@
 .loan-history small { display: block; font-size: var(--text-note); }
 .loan-history-end { margin-top: auto; padding-top: 0.75rem; }
 .loan-history-end .button { flex: none; }
-@media (max-width: 640px) {
-  .says { flex: none; min-height: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
   .loan-list li button { transition: none; }
   .loan-list li button:active { transform: none; }

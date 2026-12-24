@@ -7,6 +7,7 @@ import type { Installment } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { HowTitle } from '@/ui/how'
 import { Icon } from '@/ui/icon'
 import { useSite } from '../site/site-provider'
 import { InstallmentForm } from './installment-form'
@@ -18,9 +19,9 @@ export function InstallmentsCard() {
   const [open, setOpen] = useState<number | 'new' | null>(null)
   const plans = ledger.installments
   return (
-    <section className="card installments" style={{ '--span': 5 }}>
+    <section className="card installments">
       <div className="row">
-        <h2>{t('Installments')}</h2>
+        <HowTitle title={t('Installments')}><p>{t('What is left is the number of payments still to make, times the amount of each.')}</p></HowTitle>
         <button type="button" className="button" aria-expanded={open === 'new'} onClick={() => setOpen(open === 'new' ? null : 'new')}><Icon name="plus" />{t('Add installment')}</button>
       </div>
       {open === 'new' && <InstallmentForm onDone={() => setOpen(null)} />}

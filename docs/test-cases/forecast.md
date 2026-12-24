@@ -21,3 +21,4 @@ The forecast works out the Wants expected by the end of the month. The model is 
 | FCT-13 | J1 | py | The forecast is never below what is already spent | Force the model to give negative days, with wants of 1,979 so far | 1,979 or more |
 | FCT-14 | J2 | py | One user's data never changes another user's forecast | Forecast for user A. Add 500 entries for user B. Forecast for A again | The same number |
 | FCT-15 | J2 | unit | When the model fails, the formula answers | The ML service returns an error, then takes too long | The page shows the formula's number and says so. No error page |
+| FCT-16 | J1 | unit | The parts of the forecast add up in whole baht | The forecast of 22 Nov, then one with satang and nothing more expected | Income 12,500, spent 9,499, Wants 720, Needs 1,443, saving 838. What rounding leaves goes into the last guess, or into what is spent when there is none |

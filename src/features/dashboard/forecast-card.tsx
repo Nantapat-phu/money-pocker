@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { useMemo } from 'react'
 import { cutPlan } from '@/domain/cut-plan'
-import { lessADay } from '@/domain/forecast'
+import { lessADay, savingParts } from '@/domain/forecast'
 import { totalOf } from '@/domain/ledger'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { HowSum, HowTitle } from '@/ui/how'
 import { RollingNumber } from '@/ui/rolling-number'
 import { Segments } from '@/ui/segments'
 import { useSite } from '../site/site-provider'
@@ -34,9 +35,21 @@ export function ForecastCard({ now, period, entries, isNow, onNow }: ShownMonth 
     if (!isReachable) return t('Your goal is {goal}. That is out of reach this month, even with no more wants.', say)
     return t('Your goal is {goal}. Spend {less} less a day on wants and you reach it.', { ...say, less: baht(lessADay(missing, daysLeft)!) })
   }
+  const title = isNow ? t('Forecast saving') : t('Saved in {month}', { month: dates.month(period.month) })
+  const income = totalOf(entries, 'income')
+  const parts = isNow ? savingParts(now) : savingParts({ income, spent: income - saving, moreWants: 0, moreNeeds: 0, saving })
   return (
     <section className="card is-roomy is-orange on-dark forecast-card" style={{ '--span': 5 }}>
-      <h2>{isNow ? t('Forecast saving') : t('Saved in {month}', { month: dates.month(period.month) })}</h2>
+      <HowTitle title={title}>
+        <HowSum rows={[
+          // until the last payday of the month, last month's income is the better guess
+          [isNow && now.income > income ? t('Income, as last month') : t('Income'), baht(parts.income)],
+          [t('Spending'), baht(-parts.spent)],
+          ...(isNow ? [[t('Wants still expected'), baht(-parts.wants)], [t('Needs still expected'), baht(-parts.needs)]] as const : []),
+          [title, baht(parts.saving)],
+        ]} />
+        {isNow && daysLeft > 0 && <p>{now.method === 'ml' ? t('ML works out the wants from your own entries. The needs go on at your daily average, and payments still due are added.') : t('Wants and needs go on at your daily average, and payments still due are added.')}</p>}
+      </HowTitle>
       <p className="huge"><RollingNumber value={saving} format={baht} fromZero /></p>
       <p className="forecast-advice">{advice()}</p>
       <div className="forecast-end">

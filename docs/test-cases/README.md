@@ -1,17 +1,17 @@
 # Test cases
 
-479 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+484 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
 | [Counting rules](counting-rules.md) | LED | 21 |
 | [Accounts and cards](accounts.md) | ACC | 33 |
-| [Income, spending and transfers](transactions.md) | TXN | 40 |
+| [Income, spending and transfers](transactions.md) | TXN | 41 |
 | [Quick add](quick-add.md) | QCK | 26 |
 | [Guessing, odd amounts and repeating costs](smart-help.md) | GES | 26 |
 | [Categories](categories.md) | CAT | 15 |
-| [Overview page](overview.md) | OVW | 35 |
-| [Forecast](forecast.md) | FCT | 15 |
+| [Overview page](overview.md) | OVW | 37 |
+| [Forecast](forecast.md) | FCT | 16 |
 | [Goals and limits](goals.md) | GOL | 25 |
 | [Subscriptions](subscriptions.md) | SUB | 23 |
 | [Installments](installments.md) | INS | 10 |
@@ -23,7 +23,7 @@
 | [Feedback](feedback.md) | FBK | 7 |
 | [Sign in and demo](sign-in-and-demo.md) | AUT | 25 |
 | [Profile and settings](profile-and-settings.md) | SET | 17 |
-| [Whole site](whole-site.md) | WEB | 23 |
+| [Whole site](whole-site.md) | WEB | 24 |
 | [Database rules](database.md) | DBS | 9 |
 | [Thai inputs](thai-inputs.md) | THA | 20 |
 
@@ -36,10 +36,10 @@
 
 | Level | Runs with | Cases | Needs Supabase or Vercel |
 |---|---|---:|---|
-| unit | Vitest on `src/domain` and on server code with the outside service replaced | 266 | No |
+| unit | Vitest on `src/domain` and on server code with the outside service replaced | 267 | No |
 | py | pytest on `ml/` | 6 | No |
 | db | A local PostgreSQL 16 with the project's schema | 33 | No |
-| demo | Playwright on the demo, plus the signed-in pages with a local database | 140 | No |
+| demo | Playwright on the demo, plus the signed-in pages with a local database | 144 | No |
 | check | A person or a script reads the result | 8 | Some |
 | live | The deployed site with real sign in | 8 | Yes, so these wait |
 

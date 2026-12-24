@@ -66,6 +66,15 @@ export function outlook(ledger: Ledger, today: Day): Outlook {
   } // prettier-ignore
 }
 
+/** What the forecast is made of, in whole baht that add up. The rounding goes into what is still expected, because that is a guess anyway. */
+export function savingParts(now: Pick<Outlook, 'income' | 'spent' | 'moreWants' | 'moreNeeds' | 'saving'>) {
+  const whole = (amount: number) => Math.round(amount / BAHT) * BAHT
+  const [income, spent, wants, saving] = [now.income, now.spent, now.moreWants, now.saving].map(whole) as [number, number, number, number]
+  const rest = income - spent - saving
+  if (now.moreNeeds >= BAHT) return { income, spent, wants, needs: rest - wants, saving }
+  return wants ? { income, spent, wants: rest, needs: 0, saving } : { income, spent: income - saving, wants, needs: 0, saving }
+}
+
 /** Until the last payday of the month, last month's income is the better guess. */
 function expectedIncome({ transactions, paydays }: Ledger, period: Period, today: Day): Satang {
   const income = totalOf(entriesIn(transactions, period), 'income')

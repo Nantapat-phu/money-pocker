@@ -6,6 +6,7 @@ import type { Transaction } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { RowButton } from '@/ui/row-opener'
 import { useEntryAbout } from '../entries/use-entry-about'
 import { useSite } from '../site/site-provider'
 import { EditEntry } from './edit-entry'
@@ -55,12 +56,12 @@ function EntryLine({ entry, isOpen, onPress }: { entry: Transaction; isOpen: boo
   const { name, emoji, isWant, about, amount, isIn } = useEntryAbout()(entry)
   const accountName = (id: number | null) => tName(ledger.accounts.find((a) => a.id === id)?.name ?? '')
   return (
-    <div className="entry-line">
+    <div className="entry-line whole-row">
       <span className={cx('emoji-dot', isWant && 'is-want')} aria-hidden>{emoji}</span>
       <span className="main"><b>{name}</b><small className="sub">{about}</small></span>
       <span className="account sub note">{entry.kind === 'transfer' ? t('{from} to {to}', { from: accountName(entry.account_id), to: accountName(entry.to_account_id) }) : accountName(entry.account_id)}</span>
       <span className={cx('amount', isIn && 'is-in')}>{amount}</span>
-      <button id={`edit-${entry.id}`} type="button" className="button" aria-expanded={isOpen} aria-label={t('Edit {name}', { name })} onClick={onPress}>{t('Edit')}</button>
+      <RowButton id={`edit-${entry.id}`} aria-expanded={isOpen} label={t('Edit {name}', { name })} onClick={onPress} />
     </div>
   )
 }

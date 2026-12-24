@@ -17,7 +17,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | B5 | Accounts and cards | LED-03, ACC-28, ACC-29, ACC-30, ACC-31 |
 | B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09 |
 | B7 | Accounts and cards | ACC-15, ACC-16, DBS-07 |
-| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09 |
+| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09 |
 | C2 | Income and spending | LED-18, TXN-01, TXN-02, TXN-03, TXN-04, TXN-05, TXN-11, TXN-12, TXN-15, TXN-16, TXN-17, TXN-18 |
 | C3 | Income and spending | LED-17, TXN-06, TXN-07, TXN-08, TXN-09, TXN-10, IMP-19 |
 | C4 | Income and spending | LED-01, ACC-32, TXN-05, TXN-23, TXN-27 |
@@ -30,7 +30,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | D2 | Overview | OVW-04, OVW-05, OVW-06, OVW-07, OVW-08 |
 | D3 | Overview | OVW-06, OVW-09, OVW-10, OVW-11 |
 | D4 | Overview | LED-12, OVW-12, OVW-13, OVW-14 |
-| D5 | Overview | OVW-15, OVW-16, OVW-17, OVW-18 |
+| D5 | Overview | OVW-15, OVW-16, OVW-17, OVW-18, OVW-36 |
 | D6 | Overview | OVW-19, OVW-20, OVW-21 |
 | D7 | Overview | OVW-22, OVW-23, OVW-24, OVW-25, OVW-26, OVW-27, OVW-28 |
 | E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17 |
@@ -50,7 +50,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | I1 | Borrow and lend | LED-08, SUB-09, CAL-11, LON-01, LON-02, LON-03 |
 | I2 | Borrow and lend | LED-09, SUB-20, LON-04, LON-05, LON-06, LON-07, LON-08, LON-11, LON-12, LON-13, DBS-06, DBS-08 |
 | I3 | Borrow and lend | LON-09, LON-10, NOT-11 |
-| J1 | Forecast, alerts and smart help | CAT-07, FCT-01, FCT-02, FCT-03, FCT-04, FCT-05, FCT-06, FCT-07, FCT-08, FCT-12, FCT-13 |
+| J1 | Forecast, alerts and smart help | CAT-07, FCT-01, FCT-02, FCT-03, FCT-04, FCT-05, FCT-06, FCT-07, FCT-08, FCT-12, FCT-13, FCT-16, OVW-37 |
 | J2 | Forecast, alerts and smart help | FCT-09, FCT-10, FCT-11, FCT-12, FCT-14, FCT-15 |
 | J3 | Forecast, alerts and smart help | NOT-04, NOT-05, NOT-06, NOT-17, DBS-04 |
 | J4 | Forecast, alerts and smart help | NOT-15, NOT-16, NOT-17, NOT-20, NOT-21, NOT-22 |
@@ -60,7 +60,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J8 | Forecast, alerts and smart help | GES-16 |
 | J9 | Forecast, alerts and smart help | GES-17, GES-18, GES-19, GES-20, GES-21, GES-22, GES-23, GES-24, GES-25, GES-26 |
 | K1 | Whole site | WEB-01 |
-| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23 |
+| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24 |
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08 |
