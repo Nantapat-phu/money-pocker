@@ -92,22 +92,6 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=any
 
 Then run `npm run dev` and open http://localhost:3000/demo/overview.
 
-### With your own accounts
-
-1. Make a [Supabase](https://supabase.com) project and turn off sign-in with e-mail under Authentication, because the site uses only Google. In `supabase/migrations/20261224130100_job_schedule.sql`, change `money-pocker.vercel.app` to your own address. Then run the files of that folder in the order of their names.
-2. In the Google Cloud Console, make an OAuth client for a web application. Its redirect URIs are `https://your-address/auth/google` and `http://localhost:3000/auth/google`. Put its id in `src/features/auth/google.ts`, and under Authentication in Supabase turn on Google with the same client. On your own computer sign in with Chrome, Edge or Firefox, because Safari keeps no secure cookie without https.
-3. Fill in the settings, in `.env.local` and in the project on Vercel:
-
-| Setting | What it is |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Address of the Supabase project |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Its publishable key |
-| `SUPABASE_SECRET_KEY` | Its secret key. Server only, used by the schedule |
-| `GMAIL_USER` | The Gmail address that sends the emails |
-| `GMAIL_APP_PASSWORD` | An app password of that address, not its normal password |
-
-Emails and the nightly forecast only run on the deployed site, because the schedule in the database calls it.
-
 ## Tests
 
 The site was built test cases first. [docs/test-cases](docs/test-cases/README.md) has 527 of them, with the expected values worked out by hand, and the tests carry the ID of their case.
