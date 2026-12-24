@@ -12,8 +12,7 @@ const POLICY = [
   `connect-src 'self' data: blob:${isDev ? ' ws:' : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
-  // the way to Google
-  `form-action 'self' ${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://accounts.google.com').origin} https://accounts.google.com`,
+  `form-action 'self' ${process.env.GOOGLE_SIGN_IN_URL ? new URL(process.env.GOOGLE_SIGN_IN_URL).origin : 'https://accounts.google.com'}`,
   "frame-ancestors 'none'",
 ].join('; ')
 

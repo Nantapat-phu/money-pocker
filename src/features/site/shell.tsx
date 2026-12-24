@@ -7,6 +7,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useT } from '@/i18n/provider'
 import { Brand } from '@/ui/brand'
 import { Icon } from '@/ui/icon'
+import { signIn } from '../auth/actions'
 import { MainNav } from './main-nav'
 import { isReady } from './pages'
 import { SECTIONS, type Section } from './sections'
@@ -34,7 +35,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {mode === 'demo' && (
           <div className="demo-bar on-dark">
             <p><strong>{t('You are in the demo.')}</strong> {t('Try anything. The data is made up and nothing is saved.')}</p>
-            <Link className="button" href="/">{t('Sign in with Google')}</Link>
+            <form action={signIn}><button className="button">{t('Sign in with Google')}</button></form>
           </div>
         )}
         <header className="top-bar">

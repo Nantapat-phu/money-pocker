@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { FreshOnBack } from '@/features/auth/fresh-on-back'
+import { EndDemo } from '@/features/demo/demo-site'
 import { Shell } from '@/features/site/shell'
 import { SiteProvider } from '@/features/site/site-provider'
 import { loadDictionary } from '@/i18n/translate'
@@ -19,6 +20,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   return (
     <RootDocument language={language} size={ui_size}>
       <FreshOnBack />
+      <EndDemo />
       <SiteProvider mode="live" user={{ email: user.email }} ledger={ledger} today={serverToday()} dictionary={await loadDictionary(language)}>
         <Shell>{children}</Shell>
       </SiteProvider>

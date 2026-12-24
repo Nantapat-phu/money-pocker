@@ -23,7 +23,7 @@ export function DemoSite({ children }: { children: ReactNode }) {
   return <SiteProvider mode="demo" user={USER} {...start} onChange={keep}>{children}</SiteProvider>
 }
 
-/** Opening Sign in ends the demo, so the next one starts from the sample again. */
+/** Opening Sign in, or signing in from the demo, ends the demo, so the next one starts from the sample again. */
 export function EndDemo() {
   useEffect(forgetDemo, [])
   return null
