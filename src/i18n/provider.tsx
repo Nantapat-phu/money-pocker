@@ -7,7 +7,7 @@ import { translator, type Dictionary, type Language, type Translate } from './tr
 
 type I18n = { language: Language; t: Translate; dates: DateFormats; /** Translates the names the site made itself, never a name the user typed. */ tName: (name: string) => string }
 
-const SITE_NAMES = new Set([...STARTER_CATEGORIES.map((c) => c.name), 'Everyday', 'Cash'])
+const SITE_NAMES = new Set([...STARTER_CATEGORIES.map((c) => c.name), 'Everyday', 'Cash', 'Balance adjustment', 'Credit card payment'])
 const Context = createContext<I18n | null>(null)
 
 export function I18nProvider({ language, dictionary, children }: { language: Language; dictionary: Dictionary; children: ReactNode }) {

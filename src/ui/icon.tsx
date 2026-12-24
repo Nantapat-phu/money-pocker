@@ -15,6 +15,7 @@ const PATHS = {
   clock: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v4.5l3 2',
   play: 'M9 6.5v11l8-5.5z',
   pause: 'M9.5 7v10M14.5 7v10',
+  edit: 'M5 19l.9-3.6L15.6 5.7a1.8 1.8 0 0 1 2.6 2.6L8.6 18.1z',
   check: 'M5.5 12.5l4.5 4.5 8.5-10',
 } as const
 export type IconName = keyof typeof PATHS
