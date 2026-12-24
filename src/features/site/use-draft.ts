@@ -22,6 +22,8 @@ export function useDraft<T extends object>(saved: T) {
     isSaved: hasSaved && Object.keys(changed).length === 0,
     /** `goBack` shows what is saved again when it fails, for a form of switches. What somebody typed stays. */
     async submit<N extends CommandName>(name: N, { input = changed as CommandInput<N>, goBack = false } = {}): Promise<Ledger | null> {
+      // the switches went back when it failed, so there is nothing to save and the reason stays
+      if (state.problem() && Object.keys(input).length === 0) return null
       setSaved(false)
       const ledger = await save(name, input, goBack ? () => setChanged({}) : undefined)
       if (!ledger) return null

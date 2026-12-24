@@ -6,7 +6,7 @@ import { isCommand, plan } from '@/domain/commands'
 import { msg, RuleError, type Params } from '@/domain/errors'
 import type { Ledger } from '@/domain/types'
 import { serverToday } from '@/lib/today'
-import { loadLedger, ownerOfPage, saveChanges, type SavedRows } from '@/lib/user-ledger'
+import { isSaved, loadLedger, ownerOfPage, saveChanges, type SavedRows } from '@/lib/user-ledger'
 
 export type Refusal = { message: string; params: Params; field?: string }
 type Outcome = { ok: true; changes: Change[]; rows: SavedRows } | { ok: false; refusal: Refusal }
@@ -25,6 +25,8 @@ export async function runCommand(owner: string, name: string, input: object, req
     const rows = changes.length ? await saveChanges(changes, request) : []
     return rows ? { ok: true, changes, rows } : { ok: true, changes: [], rows: [] }
   } catch (error) {
+    // a try whose answer was lost can be the reason for this refusal
+    if (error instanceof RuleError && (await isSaved(request))) return { ok: true, changes: [], rows: [] }
     if (error instanceof RuleError) return { ok: false, refusal: { message: error.message, params: error.params, field: error.field } }
     throw error
   }

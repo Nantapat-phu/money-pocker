@@ -4,6 +4,8 @@
 .field-box:hover:not(:disabled) { border-color: var(--color-ink); }
 .field-box[aria-invalid='true'] { border-color: var(--color-orange-dark); box-shadow: inset 0 0 0 1px var(--color-orange-dark); }
 .field-box:disabled { background: var(--color-fill); color: var(--color-muted); }
+/* smaller than this makes an iPhone zoom in */
+@media (max-width: 900px) { .field-box { font-size: max(var(--text-text), 16px); } }
 textarea.field-box { padding: 0.75rem 0.875rem; line-height: 1.5; resize: none; }
 .field small { font-size: var(--text-note); line-height: 1.4; }
 .field small.is-wrong, .form-error { color: var(--color-orange-dark); font-weight: 500; }

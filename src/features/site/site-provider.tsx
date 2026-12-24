@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { applyChanges } from '@/domain/apply-changes'
+import type { Change } from '@/domain/changes'
 import { plan, type CommandInput, type CommandName } from '@/domain/commands'
 import { todayInThailand } from '@/domain/dates'
 import { msg, RuleError } from '@/domain/errors'
@@ -88,14 +89,21 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
   }, [mode, show, user.id])
 
   const run = useCallback<Site['run']>(async (name, input) => {
-    const planned = plan(name, latest.current, input, today)
+    const what = JSON.stringify(input)
+    const last = unanswered.current.get(name)
+    const isAgain = last?.what === what && Date.now() - last.at < STALE_AFTER
+    let planned: Change[] = []
+    try {
+      planned = plan(name, latest.current, input, today)
+    } catch (refusal) {
+      // what the first try saved can be the reason, and only the server knows whether it did
+      if (!isAgain) throw refusal
+    }
     if (mode === 'demo') {
       show(applyChanges(latest.current, planned))
       return latest.current
     }
-    const what = JSON.stringify(input)
-    const last = unanswered.current.get(name)
-    const request = last?.what === what && Date.now() - last.at < STALE_AFTER ? last.request : crypto.randomUUID()
+    const request = isAgain ? last.request : crypto.randomUUID()
     const noAnswer = () => {
       unanswered.current.set(name, { what, request, at: Date.now() })
       return new RuleError(msg('Not saved. Check your connection and try again.'))
@@ -106,11 +114,12 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
       throw noAnswer()
     })
     if (!outcome.ok) {
+      unanswered.current.delete(name)
       // it was fine with what this tab knows, so there is something newer to see
       await reloadLedger(user.id).then(show, () => {})
       throw new RuleError(outcome.refusal.message, outcome.refusal.params, outcome.refusal.field)
     }
-    if (planned.length && !outcome.changes.length) {
+    if ((isAgain || planned.length) && !outcome.changes.length) {
       // saved by the try before this one, so what is new has to be fetched
       show(await reloadLedger(user.id).catch(() => { throw noAnswer() }))
       unanswered.current.delete(name)

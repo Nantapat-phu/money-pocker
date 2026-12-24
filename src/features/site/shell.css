@@ -65,14 +65,17 @@
   .tab-bar > .tab-add { justify-self: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--color-ink); color: #ffffff; transition: transform 0.2s var(--ease-spring); }
   .tab-bar > .tab-add[aria-current] { background: var(--color-orange-deep); color: #ffffff; }
   .tab-add:active { transform: scale(0.92); }
-  .tab-more { position: absolute; left: 0.875rem; right: 0.875rem; bottom: calc(100% + 0.625rem); padding: 0.625rem; border-radius: 1.25rem; background: #ffffff; box-shadow: 0 0 0 100vmax rgb(30 30 23 / 0.4); }
+  .tab-more { position: absolute; left: 0.875rem; right: 0.875rem; bottom: calc(100% + 0.625rem); padding: 0.625rem; border-radius: 1.25rem; background: #ffffff; }
+  .tab-shade { position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: rgb(30 30 23 / 0.4); }
   .tab-more a { display: flex; align-items: center; min-height: 3.25rem; padding: 0 1rem; border-radius: 0.75rem; color: var(--color-ink); font-size: 1rem; font-weight: 500; text-decoration: none; }
   .tab-more a[aria-current] { background: var(--color-fill); font-weight: 600; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .user-menu.is-open .user-menu-list > div { animation: open-menu 0.26s var(--ease-spring); }
   .tab-more { animation: open-menu 0.26s var(--ease-out); }
+  .tab-shade { animation: shade-in 0.26s var(--ease-out); }
 }
+@keyframes shade-in { from { opacity: 0; } }
 @keyframes open-menu { from { opacity: 0; transform: scale(0.92) translateY(-0.5rem); } }
 @media (prefers-reduced-motion: reduce) {
   .user-menu-list, .top-add .icon, .main-nav a, .tab-add { transition: none; }

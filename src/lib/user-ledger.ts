@@ -2,7 +2,7 @@ import 'server-only'
 import { unauthorized } from 'next/navigation'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { Change } from '@/domain/changes'
-import { GONE } from '@/domain/commands/find'
+import { checkBalance, GONE } from '@/domain/commands/find'
 import { msg, RuleError } from '@/domain/errors'
 import type { Ledger } from '@/domain/types'
 import { changeToBaht, ledgerToSatang, rowToSatang } from './money-columns'
@@ -48,3 +48,10 @@ export async function saveChanges(changes: Change[], request?: string): Promise<
   if (refusal) throw new RuleError(refusal)
   throw new Error(`apply_changes: ${error.message}`)
 }
+
+/** Whether this request was saved before. The balance of no account never matches, so nothing is saved by asking. */
+export const isSaved = (request: string): Promise<boolean> =>
+  saveChanges([checkBalance(0, 0)], request).then((rows) => rows === null, (error) => {
+    if (error instanceof RuleError) return false
+    throw error
+  })

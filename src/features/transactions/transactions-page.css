@@ -4,7 +4,7 @@
 .list-filters .segmented { background: #ffffff; }
 .list-search { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; padding: 0 1.125rem; border: 1px solid var(--color-field); border-radius: 999px; background: #ffffff; }
 .list-search:focus-within { outline: 3px solid var(--color-orange-deep); outline-offset: 2px; }
-.list-search input { width: 100%; min-width: 0; min-height: 3.125rem; outline: 0; background: transparent; font-size: var(--text-text); }
+.list-search input { width: 100%; min-width: 0; min-height: 3.125rem; outline: 0; background: transparent; }
 .list-search input::placeholder { color: var(--color-muted); }
 .list-search input::-webkit-search-cancel-button { display: none; }
 .list-account { align-self: flex-start; }

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeEach, expect, test } from 'vitest'
 import type { Change } from '@/domain/changes'
+import { checkBalance } from '@/domain/commands/find'
 import type { Transaction } from '@/domain/types'
 import { apply, as, closePool, idsOf, ledgerOf, newUser, run } from './client'
 
@@ -97,6 +98,12 @@ test('DBS-10 a save that is tried again is saved once', async () => {
   await expect(apply(user, entry('income'), other)).rejects.toThrow('violates')
   await apply(user, entry('expense'), other)
   expect(await lunches(user)).toBe(1)
+  // asking whether it was saved answers yes or no, and saves nothing
+  const ask = [checkBalance(0, 0)]
+  expect(await apply(user, ask, request)).toBeNull()
+  const never = randomUUID()
+  await expect(apply(user, ask, never)).rejects.toThrow('changed_elsewhere')
+  await expect(apply(user, ask, never)).rejects.toThrow('changed_elsewhere')
   // the ids of somebody else do not matter
   const friend = await newUser()
   expect(await apply(friend, [change], request)).not.toBeNull()

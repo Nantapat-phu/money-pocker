@@ -12,6 +12,8 @@ const two = (n: number) => String(n).padStart(2, '0')
 const HOURS = Array.from({ length: 24 }, (_, i) => two(i))
 const MINUTES = Array.from({ length: 12 }, (_, i) => two(i * 5))
 const COLUMNS = 6
+/** The hour, then the minute after a colon or, as the keypad of a phone has none, right behind it. */
+const PARTS = /^(\d{1,2}?)(?:[:.](\d{0,2})|(\d{2}))?$/
 
 type Props = { label: string; /** 'HH:MM', or whatever has been typed so far. */ value: string; onChange: (value: string) => void; disabled?: boolean; error?: string; errorId?: string }
 
@@ -22,7 +24,7 @@ export function TimeField({ label, value, onChange, disabled, error, errorId }: 
     height: 420,
     onOpen: (panel) => (panel.querySelector<HTMLElement>('[aria-pressed=true]') ?? panel.querySelector('button'))?.focus(),
   })
-  const [hour = '', minute = ''] = value.split(/[:.]/)
+  const [, hour = '', typed, minute = typed ?? ''] = PARTS.exec(value.trim()) ?? []
   const grid = (name: string, of: string[], chosen: string, choose: (part: string) => string) => (
     <>
       <p>{name}</p>

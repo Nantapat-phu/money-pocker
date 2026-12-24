@@ -119,7 +119,7 @@ function RemoveCategory({ category, onCancel, onDone }: { category: Category; on
       ) : (
         <p className="sub">{t('Nothing uses this category, so nothing else changes.')}</p>
       )}
-      <FormError>{problem(needsHome ? 'moveTo' : '')}</FormError>
+      <FormError>{needsHome ? problem('moveTo') : problem()}</FormError>
       <div className="form-end">
         <button type="button" className="button" onClick={onCancel} autoFocus>{t('Cancel')}</button>
         <button type="button" className="button is-danger" disabled={isSaving} onClick={remove}>{needsHome ? t('Move and remove') : t('Remove category')}</button>
