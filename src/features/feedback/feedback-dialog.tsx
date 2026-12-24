@@ -34,6 +34,7 @@ export function FeedbackDialog({ section, draft, onDraft, onClose }: Props) {
   const isAboutText = refusal?.field === 'message'
 
   const change = (changed: Partial<Draft>) => {
+    if (isSending) return
     setRefusal(null)
     onDraft({ ...draft, ...changed })
   }
@@ -59,7 +60,7 @@ export function FeedbackDialog({ section, draft, onDraft, onClose }: Props) {
   }
 
   return (
-    <Dialog title={isDone ? t('Thank you') : t('Send feedback')} onClose={onClose}>
+    <Dialog title={isDone ? t('Thank you') : t('Send feedback')} isHeld={isSending} onClose={onClose}>
       {(close) => isDone ? (
         <>
           <p role="status">{mode === 'demo' ? t('This is the demo, so nothing was sent. Sign in to send real feedback.') : t('Your feedback was sent.')}</p>
@@ -71,7 +72,7 @@ export function FeedbackDialog({ section, draft, onDraft, onClose }: Props) {
           <Segmented label={t('What it is about')} value={draft.kind} onChange={(kind) => change({ kind })} options={KINDS.map(({ value, label }) => ({ value, label: t(label) }))} />
           <div className="field">
             <label htmlFor={id}>{t(question)}</label>
-            <textarea ref={box} id={id} className="field-box" rows={5} value={draft.message} aria-invalid={isAboutText} aria-describedby={`${id}-note`} onChange={(e) => change({ message: e.target.value })} />
+            <textarea ref={box} id={id} className="field-box" rows={5} readOnly={isSending} value={draft.message} aria-invalid={isAboutText} aria-describedby={`${id}-note`} onChange={(e) => change({ message: e.target.value })} />
             <small id={`${id}-note`}>
               <span className={cx(isAboutText && 'is-wrong')}>{isAboutText && problem}</span>
               <span className={cx(length > MESSAGE_LENGTH && 'is-wrong')}>{length.toLocaleString('en-US')} / {MESSAGE_LENGTH.toLocaleString('en-US')}</span>
@@ -80,7 +81,7 @@ export function FeedbackDialog({ section, draft, onDraft, onClose }: Props) {
           <p className="dialog-note note">{t('Sent with it: the page name, your screen size and your browser. Your money data is never included.')}</p>
           <FormError>{isAboutText ? undefined : problem}</FormError>
           <div className="form-end">
-            <button type="button" className="button" onClick={close}>{t('Close')}</button>
+            <button type="button" className="button" onClick={close} disabled={isSending}>{t('Close')}</button>
             <button className="button is-primary" disabled={isSending}>{t('Send')}</button>
           </div>
         </form>

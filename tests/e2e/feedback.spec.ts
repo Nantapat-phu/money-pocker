@@ -90,3 +90,30 @@ test('FBK-04 FBK-06 signed in it is saved without the search, and the 11th of a 
     await db.end()
   }
 })
+
+test('FBK-08 the window stays until the answer is there, and a message that did not go out is still in it', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/goals')
+  let answer = () => {}
+  const waiting = new Promise<void>((resolve) => (answer = resolve))
+  await page.route('**/goals', async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    await waiting
+    await route.abort()
+  })
+  const form = await openFeedback(page)
+  const box = form.getByRole('textbox')
+  await box.fill('The bars are hard to read')
+  await form.getByRole('button', { name: 'Send' }).click()
+  await expect(form.getByRole('button', { name: 'Close' })).toBeDisabled()
+  await expect(box).not.toBeEditable()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await page.mouse.click(2, 2)
+  await expect(form).toBeVisible()
+  answer()
+  await expect(form).toContainText('Not sent. Check your connection and try again.')
+  await expect(box).toHaveValue('The bars are hard to read')
+  await page.keyboard.press('Escape')
+  await expect(form).toBeHidden()
+})

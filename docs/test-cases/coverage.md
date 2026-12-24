@@ -88,5 +88,5 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | P5 | Import data | IMP-26 |
 | Q1 | Feedback | FBK-01, FBK-02, FBK-06, FBK-07, DBS-04 |
 | Q2 | Feedback | FBK-03, FBK-04 |
-| Q3 | Feedback | FBK-05 |
+| Q3 | Feedback | FBK-05, FBK-08 |
 | Rules | Counting rules | LED-01, LED-02, LED-03, LED-04, LED-05, LED-06, LED-07, LED-08, LED-09, LED-10, LED-11 |
