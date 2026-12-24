@@ -1,0 +1,54 @@
+'use client'
+
+import { useMemo } from 'react'
+import { periodOf, shiftPeriod } from '@/domain/periods'
+import { categoryTrends, type Direction } from '@/domain/trends'
+import { msg } from '@/domain/errors'
+import { baht } from '@/i18n/format'
+import { useI18n } from '@/i18n/provider'
+import { cx } from '@/ui/cx'
+import { useSite } from '../site/site-provider'
+
+export const DIRECTION_NAMES: Record<Direction, string> = { up: msg('Going up'), down: msg('Going down'), steady: msg('Steady') }
+
+/** Which categories take more or less each month. */
+export function CategoryTrends() {
+  const { t, tName, dates } = useI18n()
+  const { ledger, today } = useSite()
+  const trends = useMemo(() => categoryTrends(ledger, today), [ledger, today])
+  const thisMonth = periodOf(today, ledger.profile.month_start_day)
+  const most = Math.max(1, ...trends.map((trend) => Math.abs(trend.change)))
+  const up = trends.find((trend) => trend.direction === 'up')
+  const down = trends.findLast((trend) => trend.direction === 'down')
+  const about = ({ category, change }: { category: { name: string }; change: number }) => ({ category: tName(category.name), amount: baht(Math.abs(change)) })
+
+  return (
+    <section className="card is-roomy category-trends">
+      <h2>{t('Trend by category')}</h2>
+      <p className="lead">
+        {!trends.length
+          ? t('Too early to tell. It needs entries from at least 3 months.')
+          : up
+            ? t('{category} is going up the most, about {amount} more a month.', about(up))
+            : down
+              ? t('Nothing is going up. {category} goes down the most, about {amount} a month.', about(down))
+              : t('Every category is steady.')}
+      </p>
+      {trends.length > 0 && (
+        <>
+          <p className="trend-sides sub note" aria-hidden><span>{t('Less each month')}</span><span>{t('More each month')}</span></p>
+          <ul>
+            {trends.map(({ category, change, direction }) => (
+              <li key={category.id} className={`is-${direction}`}>
+                <b><span className="emoji" aria-hidden>{category.emoji}</span>{tName(category.name)}</b>
+                <span className={cx('trend-bar', change < 0 && 'is-less')} style={{ '--length': Math.abs(change) / most }}><i aria-hidden /><b className="note">{change >= 50 ? '+' : change <= -50 ? '−' : ''}{baht(Math.abs(change))}</b></span>
+                <span className={`pill is-${direction}`}>{t(DIRECTION_NAMES[direction])}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="sub note">{t('The usual change a month, {from} to {to}. {to} counts as if it goes on like this.', { from: dates.month(shiftPeriod(thisMonth, -5).month), to: dates.month(thisMonth.month) })}</p>
+        </>
+      )}
+    </section>
+  )
+}
