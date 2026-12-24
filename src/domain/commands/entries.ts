@@ -1,6 +1,7 @@
 import type { Change } from '../changes'
 import { ENTRY_KINDS, IN_FUTURE, isPlainEntry, MOST_LOG_AGAIN, NAME_LENGTH, NOTE_LENGTH, TRANSFER } from '../entries'
 import { msg, refuseIf } from '../errors'
+import { loanStates } from '../loans'
 import type { Day, Ledger, QuickItem, Transaction } from '../types'
 import { activeAccount, edit, find, GONE, insert, remove } from './find'
 import { read } from './read'
@@ -62,8 +63,24 @@ export function editEntry(ledger: Ledger, input: EntryInput & { opened: Transact
 }
 export function deleteEntry(ledger: Ledger, input: { id: number }): Change[] {
   const entry = find(ledger, 'transactions', input.id)
-  refuseIf(!isPlainEntry(entry), msg('This entry cannot be changed here.'))
-  return [remove('transactions', entry.id)]
+  // a loan does not exist without the entry that started it, and takes its repayments with it
+  const started = loanStates(ledger).find(({ start }) => start?.id === entry.id)
+  return [started ? remove('loans', started.loan.id) : remove('transactions', entry.id)]
+}
+/** What a counted balance was off by. It keeps its direction. */
+export function editAdjustment(ledger: Ledger, input: { opened: Transaction; name: string; amount: string; accountId: number }): Change[] {
+  const { opened } = input
+  refuseIf(find(ledger, 'transactions', opened?.id).kind !== 'adjustment', msg('This entry cannot be changed here.'))
+  const form = read(input)
+  const accountId = form.id('accountId')
+  const amount = form.amount('amount')
+  return [
+    edit('transactions', opened, {
+      name: form.optionalText('name', NAME_LENGTH) ?? opened.name,
+      amount: opened.amount < 0 ? -amount : amount,
+      account_id: accountId === opened.account_id ? accountId : activeAccount(ledger, accountId, 'accountId').id,
+    }),
+  ]
 }
 export function markCorrect(ledger: Ledger, input: { id: number }): Change[] {
   const entry = find(ledger, 'transactions', input.id)

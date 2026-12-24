@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, expect, test } from 'vitest'
 import type { Transaction } from '@/domain/types'
-import { as, closePool, idsOf, ledgerOf, newUser, run } from './client'
+import { apply, as, closePool, idsOf, ledgerOf, newUser, run } from './client'
 
 afterAll(closePool)
 
@@ -55,4 +55,21 @@ test('TXN-37 the Log again list is saved in its own order', async () => {
   await run(user, 'saveLogAgain', { opened: [], items })
   await run(user, 'saveLogAgain', { opened: (await ledgerOf(user)).quick_items, items: items.slice(1).toReversed() })
   expect((await ledgerOf(user)).quick_items).toEqual([1, 2].map((position) => ({ position, name: ['Iced tea', 'Lunch'][position - 1], category_id: id.Food, amount: 4500 })))
+})
+test('LON-11, LON-13 a loan, its entries and their names change and go together', async () => {
+  const moved = (name: string, kind: string, amount: number) => ({ op: 'insert' as const, table: 'transactions' as const, refs: { loan_id: 'l' }, rows: [{ happened_on: TODAY, name, kind, amount, account_id: id.Cash }] })
+  await apply(user, [
+    { op: 'insert', table: 'loans', ref: 'l', rows: [{ direction: 'lent', person: 'Mint' }] },
+    moved('Lent to Mint', 'loan_out', 300),
+    moved('Mint paid back', 'loan_in', 100),
+  ])
+  const { loans, transactions } = await ledgerOf(user)
+  const [start, repayment] = transactions
+  const form = { opened: loans[0]!, start: start!, person: 'Min', reason: '', amount: '200', accountId: id.Cash! }
+  await run(user, 'editLoan', form)
+  await run(user, 'editRepayment', { opened: { ...repayment!, name: 'Min paid back' }, amount: '200', accountId: id.Cash! })
+  expect((await ledgerOf(user)).transactions.map((e) => [e.name, e.amount])).toEqual([['Lent to Min', 20_000], ['Min paid back', 20_000]])
+  await expect(run(user, 'editLoan', form)).rejects.toThrow('changed_elsewhere')
+  await run(user, 'deleteEntry', { id: start!.id })
+  expect(await ledgerOf(user)).toMatchObject({ loans: [], transactions: [] })
 })

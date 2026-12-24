@@ -1,4 +1,4 @@
-import type { Params } from '@/domain/errors'
+import { fill, type Params } from '@/domain/errors'
 
 export type Language = 'en' | 'th'
 /** Thai by its English sentence. A sentence without a translation stays English. */
@@ -7,7 +7,7 @@ export type Translate = (text: string, params?: Params) => string
 
 export const translator =
   (dictionary: Dictionary): Translate =>
-  (text, params = {}) =>
-    (dictionary[text] ?? text).replace(/\{(\w+)\}/g, (whole, name: string) => String(params[name] ?? whole))
+  (text, params) =>
+    fill(dictionary[text] ?? text, params)
 
 export const loadDictionary = async (language: Language): Promise<Dictionary> => (language === 'th' ? (await import('./th')).th : {})
