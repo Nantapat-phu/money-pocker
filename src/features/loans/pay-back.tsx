@@ -29,7 +29,7 @@ export function PayBack({ state, onTouch }: { state?: LoanState; /** Keeps the l
         <p className="sub">{t('Add money you lent or borrowed and it shows here.')}</p>
       </section>
     )
-  const { loan, left } = state
+  const { loan } = state
   if (isEditing) return <section className="card is-roomy pay-back"><LoanForm direction={loan.direction} state={state} onDone={() => setEditing(false)} /></section>
   return (
     <section className="card is-roomy pay-back">
@@ -43,12 +43,12 @@ export function PayBack({ state, onTouch }: { state?: LoanState; /** Keeps the l
           setEditing(true)
         }}>{t('Edit')}</button>
       </div>
-      <Repayment key={left} state={state} onTouch={onTouch} onPaid={() => title.current?.focus()} />
+      <Repayment state={state} onTouch={onTouch} onPaid={() => title.current?.focus()} />
     </section>
   )
 }
 
-function Repayment({ state: { loan, left }, onTouch, onPaid }: { state: LoanState; onTouch: () => void; onPaid: () => void }) {
+function Repayment({ state: { loan, left, start }, onTouch, onPaid }: { state: LoanState; onTouch: () => void; onPaid: () => void }) {
   const { t } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, wrong, problem } = useSave()
@@ -57,7 +57,8 @@ function Repayment({ state: { loan, left }, onTouch, onPaid }: { state: LoanStat
   const [accountId, setAccountId] = useState(mainAccount(ledger.accounts)!.id)
   const isLent = loan.direction === 'lent'
   const paid = typedAmount(amount)
-  if (left <= 0) return <p className="says" aria-live="polite">{t('This one is settled.')}</p>
+  // the message stays, in case it was settled on another device while this was being paid
+  if (left <= 0) return <><p className="says" aria-live="polite">{t('This one is settled.')}</p><FormError>{problem()}</FormError></>
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -66,6 +67,7 @@ function Repayment({ state: { loan, left }, onTouch, onPaid }: { state: LoanStat
     onTouch()
     if (!(await save('repayLoan', { id: loan.id, amount, accountId, day }))) return
     throwCoins(box.left + box.width / 2, box.top, 14)
+    setAmount(bahtTyped(left - paid!))
     onPaid()
   }
   return (
@@ -74,7 +76,7 @@ function Repayment({ state: { loan, left }, onTouch, onPaid }: { state: LoanStat
         <Field className="is-large" label={t('Amount in baht')} value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" maxLength={20} error={wrong('amount')} />
         <AccountField label={isLent ? t('Received in') : t('Paid from')} value={accountId} onChange={setAccountId} error={wrong('accountId')} />
         <FieldGroup label={isLent ? t('Received on') : t('Paid on')} error={wrong('day')}>
-          {(errorId) => <DatePicker label={isLent ? t('Received on') : t('Paid on')} errorId={errorId} value={day} onChange={setDay} today={today} max={today} weekStart={ledger.profile.week_start_day} />}
+          {(errorId) => <DatePicker label={isLent ? t('Received on') : t('Paid on')} errorId={errorId} value={day} onChange={setDay} today={today} min={start?.happened_on} max={today} weekStart={ledger.profile.week_start_day} />}
         </FieldGroup>
       </div>
       <p className="says" aria-live="polite">

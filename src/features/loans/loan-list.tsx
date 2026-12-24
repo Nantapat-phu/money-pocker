@@ -19,7 +19,7 @@ export function LoanList({ direction, total, states, picked, onPick, isAdding, o
   // the one that was just settled stays in sight
   const shown = [...states.filter((state) => state.left > 0), ...settled.filter(({ loan }) => showsSettled || loan.id === picked)]
   return (
-    <section className={cx('card is-roomy loan-list', isLent ? 'is-orange' : 'is-dark')} style={{ '--span': 6 }}>
+    <section className={cx('card is-roomy on-dark loan-list', isLent ? 'is-orange' : 'is-dark')} style={{ '--span': 6 }}>
       <div className="row at-top">
         <div>
           <h2>{isLent ? t('Friends owe you') : t('You owe')}</h2>

@@ -61,13 +61,15 @@ export function editLoan(ledger: Ledger, input: LoanInput & { opened: Loan; star
 }
 /** Pays back all of a loan or a part of it, in either direction. */
 export function repayLoan(ledger: Ledger, input: { id: number; amount: string; accountId: number; day: Day }, today: Day): Change[] {
-  const { loan, left } = stateOf(ledger, input.id)
+  const { loan, left, start } = stateOf(ledger, input.id)
   refuseIf(left <= 0, msg('This is already paid back.'))
   const amount = read(input).amount('amount')
   refuseIf(amount > left, msg('Only {amount} is left. Enter {amount} or less.'), { amount: bahtOf(left) }, 'amount')
+  const happened_on = pastDay(input, today)
+  refuseIf(start !== undefined && happened_on < start.happened_on, msg('This is before the day of the loan. Choose a later one.'), {}, 'day')
   const kind = repayKind(loan)
   const account_id = activeAccount(ledger, read(input).id('accountId'), 'accountId').id
-  return [insert('transactions', { happened_on: pastDay(input, today), name: loanEntryName(loan, kind), kind, amount, account_id, loan_id: loan.id })]
+  return [insert('transactions', { happened_on, name: loanEntryName(loan, kind), kind, amount, account_id, loan_id: loan.id })]
 }
 export function editRepayment(ledger: Ledger, input: { opened: Transaction; amount: string; accountId: number }): Change[] {
   const { opened } = input

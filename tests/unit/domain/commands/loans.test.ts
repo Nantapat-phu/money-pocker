@@ -78,6 +78,12 @@ describe('changing a loan', () => {
     expect(loanStates(dated).find((s) => s.loan.id === opened.id)!.loan).toEqual({ ...opened, due_on: '2026-12-01' })
   })
 })
+test('nobody pays back before the day of the loan', () => {
+  const pay = (day: string) => repayLoan(nov, { id: loan.id, amount: '10', accountId: ACCOUNT.Everyday, day }, TODAY)
+  expect(refusal(() => pay('2026-11-01'))).toBe('This is before the day of the loan. Choose a later one.')
+  expect(pay('2026-11-02')).toHaveLength(1)
+})
+
 describe('changing a repayment', () => {
   const change = (amount: string) => applyChanges(nov, editRepayment(nov, { opened: repayments[0]!, amount, accountId: ACCOUNT.Everyday }))
   test('LON-12 it changes what is left', () => {

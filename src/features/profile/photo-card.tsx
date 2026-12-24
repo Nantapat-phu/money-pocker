@@ -31,7 +31,7 @@ export function PhotoCard() {
     await change(photo, msg('Photo updated.'))
   }
   return (
-    <section className="card is-orange photo-card" style={{ '--span': 5 }}>
+    <section className="card is-orange on-dark photo-card" style={{ '--span': 5 }}>
       <Avatar className="is-large" />
       <div className="photo-tools">
         <label className="button">

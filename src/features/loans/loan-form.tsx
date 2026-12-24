@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { mainAccount } from '@/domain/accounts'
 import { addDays, dayIn } from '@/domain/dates'
 import { totalBalance } from '@/domain/ledger'
@@ -32,6 +32,7 @@ export function LoanForm({ direction, state, onDone }: Props) {
     day: opened?.start!.happened_on ?? today,
     accountId: opened?.start!.account_id ?? mainAccount(ledger.accounts)!.id,
   })
+  const box = useRef<HTMLFormElement>(null)
   const [isDeleting, setDeleting] = useState(false)
   const change = (changed: Partial<typeof form>) => setForm({ ...form, ...changed })
   const isLent = direction === 'lent'
@@ -42,7 +43,8 @@ export function LoanForm({ direction, state, onDone }: Props) {
     event.preventDefault()
     const button = (event.nativeEvent as SubmitEvent).submitter
     const saved = opened ? await save('editLoan', { ...form, opened: opened.loan, start: opened.start! }) : await save('addLoan', { ...form, direction })
-    if (!saved) return
+    // another form can be open by the time this one is saved
+    if (!saved || !box.current?.isConnected) return
     if (!opened && button) throwCoinsFrom(button as HTMLElement, 12)
     onDone(opened ? opened.loan.id : saved.loans.at(-1)!.id)
   }
@@ -52,7 +54,7 @@ export function LoanForm({ direction, state, onDone }: Props) {
     </FieldGroup>
   )
   return (
-    <form className="loan-form" onSubmit={submit} noValidate>
+    <form ref={box} className="loan-form" onSubmit={submit} noValidate>
       <h2>{opened ? (isLent ? t('Edit money you lent') : t('Edit money you borrowed')) : isLent ? t('I lent money') : t('I borrowed money')}</h2>
       <div className="form-grid">
         {isOwn && <Field label={t('Name')} value={form.person} onChange={(e) => change({ person: e.target.value })} placeholder={t('Mint')} maxLength={PERSON_LENGTH} error={wrong('person')} autoFocus />}
