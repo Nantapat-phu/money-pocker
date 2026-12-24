@@ -1,6 +1,6 @@
 # Test cases
 
-459 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+460 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
@@ -21,7 +21,7 @@
 | [Reports](reports.md) | RPT | 11 |
 | [Import data](import.md) | IMP | 28 |
 | [Feedback](feedback.md) | FBK | 7 |
-| [Sign in and demo](sign-in-and-demo.md) | AUT | 20 |
+| [Sign in and demo](sign-in-and-demo.md) | AUT | 21 |
 | [Profile and settings](profile-and-settings.md) | SET | 17 |
 | [Whole site](whole-site.md) | WEB | 19 |
 | [Database rules](database.md) | DBS | 9 |

@@ -27,6 +27,13 @@ test('AUT-02 cancelling at Google returns to Sign in with a message', async ({ p
   await expect(page.getByText('You stopped at Google, so nothing was made.')).toBeVisible()
   await expect(page).toHaveURL(/\?problem=cancelled$/)
 })
+test('AUT-21 no script can read the session or call another site', async ({ page }) => {
+  await signIn(page)
+  expect(await page.evaluate(() => document.cookie)).not.toContain('auth')
+  expect((await page.context().cookies()).filter((c) => c.name.includes('auth-token')).every((c) => c.httpOnly)).toBe(true)
+  const isSent = await page.evaluate(() => fetch('http://localhost:54399/auth/v1/user', { mode: 'no-cors' }).then(() => true, () => false))
+  expect(isSent).toBe(false)
+})
 test('AUT-04 every page sends a signed-out visitor to Sign in', async ({ request }) => {
   for (const section of EVERY_ADDRESS) {
     const answer = await request.get(`/${section}`, { maxRedirects: 0 })

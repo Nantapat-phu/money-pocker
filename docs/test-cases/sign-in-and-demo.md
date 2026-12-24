@@ -26,3 +26,4 @@ Sign in uses Google only. There is no guest account: Watch demo opens the whole 
 | AUT-18 | A6 | demo | Deleting the account needs a clear confirmation | Press Delete my account, then Cancel | The window says it cannot be undone and offers to export first. After Cancel nothing changes |
 | AUT-19 | A6 | demo | A page says what the site keeps | Open the privacy page without signing in | It lists what is stored, why, who can read it and how to delete it |
 | AUT-20 | A1, K2 | demo | The Sign in slides move by themselves and can be stopped | Wait 3 seconds, press Pause and wait 6 seconds, then press Next and Previous | It moves to slide 2, stays there while paused, then goes to 3 and back to 2. There are 5 slides |
+| AUT-21 | A5 | demo | No script can read the session or call another site | Sign in, read the cookies from a script, then call another address from a script | The session is not among the cookies. The call is refused |

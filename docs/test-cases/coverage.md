@@ -8,7 +8,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | A2 | Sign in and demo | NOT-22, AUT-04, AUT-05, AUT-06, DBS-01, DBS-02 |
 | A3 | Sign in and demo | AUT-07 |
 | A4 | Sign in and demo | FBK-07, AUT-08, AUT-09, AUT-10, AUT-11, AUT-12, AUT-13 |
-| A5 | Sign in and demo | RPT-11, AUT-14, AUT-15, AUT-16, DBS-01 |
+| A5 | Sign in and demo | RPT-11, AUT-14, AUT-15, AUT-16, AUT-21, DBS-01 |
 | A6 | Sign in and demo | AUT-17, AUT-18, AUT-19, DBS-03 |
 | B1 | Accounts and cards | ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-08, ACC-09, ACC-33 |
 | B2 | Accounts and cards | ACC-10, ACC-11 |
