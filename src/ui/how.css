@@ -2,6 +2,7 @@
 .how { display: inline-flex; flex: none; vertical-align: middle; }
 /* easy to press, without making the line higher */
 .how > button { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; margin: -0.625rem 0 -0.625rem -0.25rem; border-radius: 50%; color: var(--color-muted); transition: color 0.15s; }
+.how .icon { width: 1.625rem; height: 1.625rem; }
 .how > button:hover { color: var(--color-ink); }
 .is-dark .how > button { color: var(--color-on-dark); }
 .is-orange .how > button, .is-dark .how > button:hover { color: #ffffff; }

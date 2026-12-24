@@ -6,7 +6,9 @@
 
 .alert-language { margin-top: 0.625rem; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
 .email-alerts .lines { display: flex; flex: 1; flex-direction: column; }
-.email-alerts .lines > li { flex: 1 1 auto; padding: 1rem 0; }
+.email-alerts .lines > li { flex: 1 1 auto; align-items: flex-start; padding: 1rem 0; }
+/* as high as the first line beside it */
+.email-alerts .check { margin-top: calc((1lh - 1.625rem) / 2); }
 .email-alerts label { display: block; cursor: pointer; }
 .email-alerts label :is(b, span) { display: block; }
 .email-alerts label b { font-weight: 600; }
@@ -19,7 +21,7 @@
   .settings-side { display: grid; grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
-  .email-alerts .lines > li { flex-wrap: wrap; align-items: flex-start; }
+  .email-alerts .lines > li { flex-wrap: wrap; }
   .email-alerts .lines .main { flex-basis: calc(100% - 2.5rem); }
   .alert-time { align-items: flex-start; margin-left: 2.375rem; }
   .alert-time .form-error { max-width: none; text-align: left; }

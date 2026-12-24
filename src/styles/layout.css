@@ -79,6 +79,7 @@
 
   .dot { display: inline-block; flex: none; width: 0.6875rem; height: 0.6875rem; border-radius: 3px; background: var(--color-ink); }
   .dot.is-want { background: var(--color-orange); }
+  .dot.is-over { background: var(--color-orange-deep); }
   .legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; }
   .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
   @media (max-width: 640px) {

@@ -49,7 +49,8 @@ test('FCT-18 a forecast of other wants or of another month is thrown away', asyn
   const category = async (name: string) => (await ledgerOf(user)).categories.find((c) => c.id === id[name])!
   await run(user, 'chooseLanguage', { language: 'th' })
   expect(await forecasts()).toBe(1)
-  await run(user, 'setNecessity', { opened: await category('Drinks'), necessity: 'need' })
+  const drinks = await category('Drinks')
+  await run(user, 'editCategory', { opened: drinks, name: drinks.name, emoji: drinks.emoji, description: '', kind: 'need', limit: '', openedLimit: null })
   expect(await forecasts()).toBe(0)
   await round([user], 100)
   await run(user, 'chooseMonthStart', { day: 25 })

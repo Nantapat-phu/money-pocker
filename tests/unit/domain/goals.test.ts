@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
-import { setNecessity, setSpendingLimit } from '@/domain/commands/goals'
+import { setSpendingLimit } from '@/domain/commands/goals'
 import { cutPlan, spreadOver, trySpending } from '@/domain/cut-plan'
 import { outlook } from '@/domain/forecast'
-import { limitIn, limitsIn, limitState, spendingUse } from '@/domain/limits'
+import { limitsIn, limitState, spendingUse } from '@/domain/limits'
 import { baht } from '@/domain/money'
 import { periodOf } from '@/domain/periods'
 import type { Ledger } from '@/domain/types'
@@ -45,19 +45,12 @@ describe('limits', () => {
   test('a limit that was changed somewhere else is not overwritten', () => {
     expect(refusal(() => setSpendingLimit(nov, { categoryId: CATEGORY.Food!, amount: '100', opened: 3_000 * B }, TODAY))).toMatch('somewhere else')
   })
-  test('income has no limit and is not a want or a need', () => {
+  test('income has no limit', () => {
     expect(refusal(() => setSpendingLimit(nov, { categoryId: CATEGORY.Wages!, amount: '100', opened: null }, TODAY))).not.toBeNull()
-    expect(refusal(() => setNecessity(nov, { opened: nov.categories.find((c) => c.name === 'Wages')!, necessity: 'want' }))).not.toBeNull()
   })
   test('a hidden category is only listed while it is used', () => {
     const hide = (name: string) => limitsIn({ ...nov, categories: nov.categories.map((c) => (c.name === name ? { ...c, is_hidden: true } : c)) }, NOVEMBER).some((l) => l.category.name === name)
     expect([hide('Travel'), hide('Drinks')]).toEqual([false, true])
-  })
-  test('a category can become a need', () => {
-    const drinks = nov.categories.find((c) => c.name === 'Drinks')!
-    const after = applyChanges(nov, setNecessity(nov, { opened: drinks, necessity: 'need' }))
-    expect(after.categories.find((c) => c.id === drinks.id)!.necessity).toBe('need')
-    expect(limitIn(after.spending_limits, drinks.id, '2026-11-01')).toBe(500 * B)
   })
 })
 

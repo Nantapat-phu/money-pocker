@@ -27,7 +27,6 @@ export function MonthlyLimits({ period }: { period: Period }) {
     const rows = limits.filter((l) => l.category.necessity === necessity)
     return { spent: baht(sum(rows, (l) => l.spent)), limit: baht(sum(rows, (l) => l.limit ?? 0)) }
   }
-  const [wants, needs] = [totals('want'), totals('need')]
   return (
     <section className="card is-roomy monthly-limits">
       <div className="row at-top">
@@ -37,7 +36,11 @@ export function MonthlyLimits({ period }: { period: Period }) {
         </HowTitle>
         <Link className="button" href={`${base}/settings#categories`}>{t('Edit categories')}</Link>
       </div>
-      <p className="sub">{t('Wants {wants} of {wantLimit}. Needs {needs} of {needLimit}.', { wants: wants.spent, wantLimit: wants.limit, needs: needs.spent, needLimit: needs.limit })}</p>
+      <p className="legend sub">
+        <span><i className="dot is-want" />{t('Wants {spent} of {limit}', totals('want'))}</span>
+        <span><i className="dot" />{t('Needs {spent} of {limit}', totals('need'))}</span>
+        <span><i className="dot is-over" />{t('Over the limit')}</span>
+      </p>
       <ul>
         <LimitRow use={spendingUse(ledger, period, null)} category={null} />
         {limits.map(({ category, isPaid, ...use }) => <LimitRow key={category.id} use={use} category={category} isPaid={isPaid} />)}
@@ -48,23 +51,14 @@ export function MonthlyLimits({ period }: { period: Period }) {
 
 function LimitRow({ use, category, isPaid }: { use: LimitUse; category: Category | null; isPaid?: boolean }) {
   const { t, tName } = useI18n()
-  const { save, isSaving, problem } = useSave()
   const name = category ? tName(category.name) : t('All spending')
   const isWant = category?.necessity === 'want'
   return (
     <li className={cx(!category && 'is-all')}>
       <b>{category && <span className="emoji" aria-hidden>{category.emoji}</span>}{name}</b>
-      <span className="limit-kind">
-        {category && (
-          <button type="button" className="button" disabled={isSaving} aria-label={isWant ? t('{name} is a want. Make it a need', { name }) : t('{name} is a need. Make it a want', { name })} onClick={() => save('setNecessity', { opened: category, necessity: isWant ? 'need' : 'want' })}>
-            <i className={cx('dot', isWant && 'is-want')} />{isWant ? t('Want') : t('Need')}
-          </button>
-        )}
-      </span>
       <span className="limit-spent"><span className="sub note">{t('{amount} spent', { amount: baht(use.spent) })}</span><LimitMeter use={use} isWant={isWant} /></span>
       <span className="limit-state"><LimitPill use={use} isPaid={isPaid} /></span>
       <LimitBox categoryId={category?.id ?? null} name={name} limit={use.limit} />
-      <FormError>{problem()}</FormError>
     </li>
   )
 }

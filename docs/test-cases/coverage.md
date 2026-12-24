@@ -33,7 +33,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | D5 | Overview | OVW-15, OVW-16, OVW-17, OVW-18, OVW-36 |
 | D6 | Overview | OVW-19, OVW-20, OVW-21 |
 | D7 | Overview | OVW-22, OVW-23, OVW-24, OVW-25, OVW-26, OVW-27, OVW-28 |
-| E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17 |
+| E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17, GOL-27 |
 | E2 | Goals and limits | GOL-05, GOL-06, GOL-07, NOT-01, NOT-02, NOT-03, NOT-06, NOT-12 |
 | E3 | Goals and limits | GOL-08, GOL-09, GOL-10, GOL-11, GOL-13, GOL-14, GOL-26, SET-02 |
 | E4 | Goals and limits | GOL-12, GOL-15, GOL-16, GOL-25 |
@@ -60,7 +60,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J8 | Forecast, alerts and smart help | GES-16 |
 | J9 | Forecast, alerts and smart help | GES-17, GES-18, GES-19, GES-20, GES-21, GES-22, GES-23, GES-24, GES-25, GES-26 |
 | K1 | Whole site | WEB-01 |
-| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24 |
+| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25 |
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08 |

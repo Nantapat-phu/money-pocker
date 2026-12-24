@@ -16,9 +16,11 @@
 .greeting ul a:hover i { transform: translateX(5px); }
 .greeting ul i { display: flex; flex: none; align-items: center; justify-content: center; width: 1.875rem; height: 1.875rem; border-radius: 0.625rem; background: var(--color-orange-pale); color: var(--color-orange-dark); }
 .greeting-picture { container-type: inline-size; position: relative; flex: 1; min-width: 0; }
-.pocker { position: absolute; z-index: 1; left: 0; bottom: -0.75rem; height: min(26.25rem, 64cqw); border-radius: 1.875rem; }
+/* Pocker and the thought stay side by side, in the middle of whatever room there is */
+.greeting-picture > * { --tall: min(26.25rem, 64cqw); --cloud: min(16.5625rem, 40cqw); --apart: calc(var(--tall) * 0.85 + var(--cloud) * 0.18); --free: max(0px, (100cqw - var(--apart) - var(--cloud)) / 2); }
+.pocker { position: absolute; z-index: 1; left: var(--free); bottom: -0.75rem; height: var(--tall); border-radius: 1.875rem; }
 .pocker img { width: auto; height: 100%; max-width: none; transform-origin: 50% 100%; }
-.pocker-cloud { position: absolute; right: 0; top: -4.75rem; display: grid; width: min(16.5625rem, 40cqw); aspect-ratio: 1.738; }
+.pocker-cloud { position: absolute; right: var(--free); top: -4.75rem; display: grid; width: var(--cloud); aspect-ratio: 1.738; }
 .pocker-cloud > * { grid-area: 1 / 1; }
 .pocker-cloud svg { width: 100%; height: 100%; fill: var(--color-orange-pale); }
 .pocker-cloud::before, .pocker-cloud::after { content: ''; position: absolute; border-radius: 50%; background: var(--color-orange-pale); }
@@ -135,7 +137,8 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
   .greeting ul { gap: 0.25rem 1.125rem; }
   .greeting ul a { gap: 0.5rem; min-height: 2.75rem; }
   .greeting ul i { width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; }
-  .pocker-cloud { top: -1.25rem; width: min(13.25rem, 46cqw); }
+  .greeting-picture > * { --cloud: min(13.25rem, 46cqw); }
+  .pocker-cloud { top: -1.25rem; }
   .pocker-says { font-size: var(--text-note); }
   .spent-card { padding: var(--pad); }
   .spent-bars { gap: 0.625rem 0.875rem; margin: 0.875rem 0; }
@@ -158,8 +161,9 @@ button.calendar-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--col
   .greeting h2 { max-width: none; font-size: 1.625rem; }
   .greeting ul { grid-template-columns: 1fr 1fr; gap: 0 0.625rem; margin-top: 0.875rem; }
   .greeting-picture { flex: none; height: 14.125rem; margin-top: 1.75rem; }
-  .pocker { bottom: 0.875rem; height: min(13.25rem, 64cqw); }
-  .pocker-cloud { top: 0; width: 50cqw; }
+  .greeting-picture > * { --tall: min(13.25rem, 64cqw); --cloud: 50cqw; }
+  .pocker { bottom: 0.875rem; }
+  .pocker-cloud { top: 0; }
   .spent-card { display: flex; gap: 0; align-items: stretch; }
   .spent-card > div { margin: 0; }
   .spent-card dl { margin-top: 1rem; padding: 0.875rem 0 0; border-top: 1px solid var(--color-line); border-left: 0; }

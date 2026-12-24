@@ -2,8 +2,8 @@ import type { Change } from '../changes'
 import { msg, refuseIf } from '../errors'
 import { limitIn, setLimit } from '../limits'
 import { periodOf } from '../periods'
-import type { Category, Day, Ledger, Satang } from '../types'
-import { edit, find, GONE } from './find'
+import type { Day, Ledger, Satang } from '../types'
+import { find, GONE } from './find'
 import { read } from './read'
 
 const onlySpending = (ledger: Ledger, id: number) => refuseIf(find(ledger, 'categories', id).kind === 'income', msg('This is only for categories of spending.'))
@@ -17,9 +17,4 @@ export function setSpendingLimit(ledger: Ledger, input: { categoryId: number | n
   const { month } = periodOf(today, ledger.profile.month_start_day)
   refuseIf(limitIn(ledger.spending_limits, category, month) !== (input.opened || null), GONE)
   return setLimit(ledger, category, amount, month)
-}
-
-export function setNecessity(ledger: Ledger, input: { opened: Category; necessity: string }): Change[] {
-  onlySpending(ledger, input.opened?.id)
-  return [edit('categories', input.opened, { necessity: read(input).oneOf('necessity', ['want', 'need']) })]
 }

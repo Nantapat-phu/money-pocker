@@ -170,3 +170,17 @@ test('WEB-24 every number that is worked out says how, and it fits on a phone', 
   }
   expect(found).toEqual({ overview: 8, goals: 4, upcoming: 3, loans: 2, accounts: 1, add: 1 })
 })
+test('WEB-25 Pocker stays with the thought, and a tick box with its first line', async ({ page }) => {
+  for (const width of [1920, 1280, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await openDemo(page)
+    const [card, pocker, cloud] = await Promise.all(['.greeting', '.pocker img', '.pocker-cloud'].map(async (part) => (await page.locator(part).boundingBox())!))
+    expect(cloud!.x - (pocker!.x + pocker!.width), `at ${width}`).toBeLessThan(cloud!.width / 3)
+    expect(cloud!.x + cloud!.width, `at ${width}`).toBeLessThanOrEqual(card!.x + card!.width)
+  }
+  await openDemo(page, 'settings')
+  for (const line of await page.locator('.email-alerts .lines > li').all()) {
+    const [tick, title] = [(await line.locator('.check').boundingBox())!, (await line.locator('label b').boundingBox())!]
+    expect(Math.abs(tick.y + tick.height / 2 - (title.y + title.height / 2))).toBeLessThan(2)
+  }
+})

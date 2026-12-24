@@ -148,11 +148,12 @@ test('the goal can be changed, and the form says what it takes', async ({ page }
   await expect(page.locator('.where-to-cut .lead')).toHaveText('Even with nothing more on wants, you would save ฿1,522, which is ฿78 short.')
   await expect(page.getByRole('button', { name: 'Out of reach this month' })).toBeDisabled()
 })
-test('a want can become a need, and the plan follows', async ({ page }) => {
+test('GOL-27 the colours of the limits are explained above them, and are chosen in Settings', async ({ page }) => {
   await openDemo(page, 'goals')
-  await page.getByRole('button', { name: 'Drinks is a want. Make it a need' }).click()
-  await expect(page.getByRole('button', { name: 'Drinks is a need. Make it a want' })).toBeVisible()
-  await expect(page.getByRole('slider', { name: 'Left to spend on Drinks' })).toHaveCount(0)
+  const card = page.locator('.monthly-limits')
+  await expect(card.locator('.legend > span')).toHaveText([/^Wants ฿[\d,]+ of ฿[\d,]+$/, /^Needs ฿[\d,]+ of ฿[\d,]+$/, 'Over the limit'])
+  await expect(card.getByRole('button', { name: /is a (want|need)/ })).toHaveCount(0)
+  await expect(card.getByRole('link', { name: 'Edit categories' })).toHaveAttribute('href', '/demo/settings#categories')
 })
 test('a new user sees what to do', async ({ page }) => {
   await signIn(page)
