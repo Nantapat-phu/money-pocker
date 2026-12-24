@@ -146,7 +146,12 @@ const ONE: Picture = {
       brush.text(text, { x: x + 36, y: value ? 624 : 500, width: width - 72, size: 30, color: PAPER, lines: 2, leading: 1.25 })
     }
     share(LEFT, WIDE, ORANGE, most.heading, most.share, most.text)
-    share(SECOND, NARROW, wrap.saved > 0 ? GREEN : INK, kept.title, kept.share, kept.pill ?? kept.text)
+    share(SECOND, NARROW, wrap.saved > 0 ? GREEN : INK, kept.title, kept.share, kept.text)
+    if (kept.pill) {
+      const width = brush.widthOf(kept.pill, 28, 600) + 48
+      brush.box(W - LEFT - width - 24, 358, width, 56, 28, PAPER, { color: GREEN, width: 5 })
+      brush.text(kept.pill, { x: W - LEFT - width, y: 367, width, size: 28, weight: 600, color: GREEN, lines: 1 })
+    }
 
     brush.box(LEFT, 736, WIDE, 494, R, INK)
     brush.text(days.title, { x: LEFT + 36, y: 762, width: WIDE - 72, size: 34, color: PAPER, lines: 1 })

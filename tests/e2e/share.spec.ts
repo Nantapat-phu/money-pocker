@@ -57,6 +57,17 @@ test('RPT-16 the pictures go to another app from a phone', async ({ page }) => {
   await window.getByRole('button', { name: 'Share', exact: true }).click()
   await expect.poll(() => page.evaluate(() => (globalThis as unknown as { sent: string[] }).sent.length)).toBe(5)
 })
+test('RPT-15 pictures that could not be made can be tried again', async ({ page }) => {
+  await openDemo(page, 'overview')
+  await page.route('**/logo.svg', (route) => route.abort())
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  const window = page.getByRole('dialog')
+  await expect(window.getByRole('alert')).toHaveText('The pictures could not be made. Check your connection.')
+  await page.unroute('**/logo.svg')
+  await window.getByRole('button', { name: 'Try again' }).click()
+  await expect(window.getByRole('img')).toHaveCount(5)
+  await expect(window.getByRole('alert')).toBeHidden()
+})
 test('RPT-14 a month without spending has no picture, and says so', async ({ page }) => {
   await signIn(page)
   await page.goto('/overview')

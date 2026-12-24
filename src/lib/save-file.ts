@@ -5,3 +5,11 @@ export function saveFile(file: Blob, name: string) {
   // some browsers read it a moment after the press
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
 }
+
+/** One after another, because some browsers keep only one of the downloads that start together. */
+export async function saveFiles(files: File[]) {
+  for (const [i, file] of files.entries()) {
+    if (i) await new Promise((resolve) => setTimeout(resolve, 400))
+    saveFile(file, file.name)
+  }
+}
