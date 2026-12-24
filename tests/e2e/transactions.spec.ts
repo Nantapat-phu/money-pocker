@@ -197,6 +197,14 @@ test('TXN-41 pressing anywhere on an entry opens it', async ({ page }) => {
   await expect(page.locator('.line-form').getByLabel('Item name')).toHaveValue('Cinema with friends')
   await line.locator('.amount').click({ force: true })
   await expect(page.locator('.line-form')).toHaveCount(0)
+  // what is typed is not lost by a stray press, only by the arrow itself
+  await line.locator('.amount').click({ force: true })
+  await page.locator('.line-form').getByLabel('Item name').fill('Cinema')
+  await line.locator('.amount').click()
+  await lines(page).filter({ hasText: 'Part-time job' }).locator('.amount').click()
+  await expect(page.locator('.line-form').getByLabel('Item name')).toHaveValue('Cinema')
+  await line.getByRole('button').click()
+  await expect(page.locator('.line-form')).toHaveCount(0)
   // an address that names an entry which is not there is just the list
   await page.goto('/demo/transactions?entry=999999&day=nothing')
   await expect(total(page)).toHaveText('฿9,499')

@@ -67,4 +67,8 @@ test('FCT-16 the parts of the forecast add up in whole baht', () => {
   // nothing more is expected, and the satang alone would be a baht of needs
   const last = savingParts({ income: 100.5 * B, spent: 50.25 * B, moreWants: 0, moreNeeds: 0, saving: 50.25 * B })
   expect(Object.values(last).map((n) => n / B)).toEqual([101, 51, 0, 0, 50])
+  // half a baht below zero is shown as 51
+  const minus = savingParts({ income: 100 * B, spent: 150.5 * B, moreWants: 0, moreNeeds: 0, saving: -50.5 * B })
+  expect(minus.saving).toBe(-51 * B)
+  expect(minus.income - minus.spent).toBe(minus.saving)
 })

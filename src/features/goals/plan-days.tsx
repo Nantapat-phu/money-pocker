@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { spreadOver } from '@/domain/cut-plan'
-import { BAHT, bahtTyped } from '@/domain/money'
+import { BAHT, bahtTyped, wholeBaht } from '@/domain/money'
 import { baht, bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
@@ -46,7 +46,7 @@ export function PlanDays({ now, plan, left, onTry, tried }: Trial) {
     if (await save('saveProfile', { goal: bahtTyped(asGoal) })) coins(12)
   }
   // from the rounded amounts, so that they add up
-  const more = (Math.round(now.saving / BAHT) - Math.round(tried.saving / BAHT)) * BAHT
+  const more = wholeBaht(now.saving) - wholeBaht(tried.saving)
   const title = now.daysLeft > 1 ? t('Plan the last {count} days', { count: now.daysLeft }) : now.daysLeft ? t('Plan the last day') : t('The last day of {month}', { month: dates.month(now.period.month) })
 
   return (

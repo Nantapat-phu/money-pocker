@@ -31,10 +31,12 @@ export function typedAmount(typed: string): Satang {
 
 const group = (n: number, decimals: number) => n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
 
-/** Whole baht, for totals. Half a baht rounds away from zero. */
+/** To whole baht, still in satang. Half a baht rounds away from zero. */
+export const wholeBaht = (satang: number) => Math.sign(satang) * Math.round(Math.abs(satang) / BAHT) * BAHT
+/** Whole baht, for totals. */
 export function baht(satang: number): string {
-  const whole = Math.round(Math.abs(satang) / BAHT)
-  return `${satang < 0 && whole ? '-' : ''}฿${group(whole, 0)}`
+  const whole = wholeBaht(satang) / BAHT
+  return `${whole < 0 ? '-' : ''}฿${group(Math.abs(whole), 0)}`
 }
 /** As it stands in a box to type in. */
 export const bahtTyped = (satang: Satang) => (satang / BAHT).toLocaleString('en-US')

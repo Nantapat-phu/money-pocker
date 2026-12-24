@@ -10,6 +10,7 @@ import { useI18n, useNameBox } from '@/i18n/provider'
 import { Field, FieldGroup, FormError } from '@/ui/field'
 import { Picker } from '@/ui/picker'
 import { Segmented } from '@/ui/segmented'
+import { useTyped } from '@/ui/row-opener'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { EmojiField } from './emoji-field'
@@ -36,16 +37,17 @@ export function CategoryForm({ category, onDone }: Props) {
     form.current?.scrollIntoView({ block: 'nearest' })
   }, [])
 
+  const input = { emoji, name: name.value, description: description.value, kind, limit }
+  const typed = useTyped(input)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    const input = { emoji, name: name.value, description: description.value, kind, limit }
     const saved = category ? await save('editCategory', { ...input, opened: category, openedLimit }) : await save('addCategory', input)
     if (saved) onDone(t(category ? 'Saved {name}.' : 'Added {name}.', { name: name.text.trim() }))
   }
   if (category && isRemoving) return <RemoveCategory category={category} onCancel={() => setRemoving(false)} onDone={onDone} />
 
   return (
-    <form ref={form} className="form category-form" onSubmit={submit} noValidate>
+    <form ref={form} className="form category-form" {...typed} onSubmit={submit} noValidate>
       <h3>{category ? t('Edit {name}', { name: title }) : t('New category')}</h3>
       <div className="category-fields">
         <EmojiField value={emoji} onChange={setEmoji} />

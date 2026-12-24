@@ -17,6 +17,7 @@ import { DatePicker } from '@/ui/date-picker'
 import { Field, FieldGroup, FormError } from '@/ui/field'
 import { coinsFrom } from '@/ui/motion'
 import { Picker } from '@/ui/picker'
+import { typedMark } from '@/ui/row-opener'
 import { Segmented } from '@/ui/segmented'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
@@ -69,7 +70,7 @@ export function EntryForm({ ref, entry, effect }: Props) {
   }
 
   return (
-    <form ref={ref} className="card is-roomy entry-form" style={{ '--span': 7 }} onSubmit={submit} noValidate>
+    <form ref={ref} className="card is-roomy entry-form" {...typedMark(entry.isTyped)} style={{ '--span': 7 }} onSubmit={submit} noValidate>
       <Segmented
         label={t('Type')}
         value={form.kind}

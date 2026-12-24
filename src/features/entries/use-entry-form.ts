@@ -19,10 +19,12 @@ type State = {
   /** The entry that is being changed, or was changed just now. */
   opened: Transaction | null
   isDone: boolean
+  /** Something was filled in by hand since it was opened or saved. */
+  isTyped: boolean
   /** What pressing No spending today said. It goes when the form is used again. */
   dayNote: string | null
 }
-const NEW: State = { form: {}, hasChosen: false, opened: null, isDone: false, dayNote: null }
+const NEW: State = { form: {}, hasChosen: false, opened: null, isDone: false, isTyped: false, dayNote: null }
 
 const opening = (entry: Transaction): State => ({
   ...NEW,
@@ -66,9 +68,10 @@ export function useEntryForm() {
     form,
     opened: state.isDone ? null : opened,
     isDone: state.isDone,
+    isTyped: state.isTyped,
     dayNote: state.dayNote,
     guessedFrom: guess && (guess.isOwn ? ('past' as const) : ('words' as const)),
-    change: (changed: Partial<EntryForm>) => set({ form: { ...state.form, ...changed } }),
+    change: (changed: Partial<EntryForm>) => set({ isTyped: true, form: { ...state.form, ...changed } }),
     pickCategory: (categoryId: number) => set({ hasChosen: true, form: { ...state.form, categoryId } }),
     /** Another kind has other categories, so the one that was chosen goes. */
     setKind: (kind: EntryKind) => set({ hasChosen: opened !== null, form: { ...state.form, kind, categoryId: null } }),
@@ -78,7 +81,7 @@ export function useEntryForm() {
     clear: () => setState(NEW),
     // these three come after something was saved, and the form may be about something else by then
     close: (id: number) => setState((now) => (now.opened?.id === id ? NEW : now)),
-    finish: () => setState((now) => (now === state ? { ...now, isDone: true, dayNote: null } : now)),
+    finish: () => setState((now) => (now === state ? { ...now, isDone: true, isTyped: false, dayNote: null } : now)),
     markDay: (dayNote: string) => setState((now) => ({ ...now, dayNote })),
   }
 }

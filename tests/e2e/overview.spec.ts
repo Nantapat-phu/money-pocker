@@ -73,6 +73,13 @@ test('OVW-17 pointing at a day, tapping it and reaching it with the keyboard sho
   await page.locator('.day-card').getByRole('link', { name: 'See all 4' }).click()
   await expect(page.locator('.list-weeks [aria-pressed=true]')).toContainText('Week 4')
   for (const name of NOV_20) await expect(page.locator('.entry-days')).toContainText(name)
+  // the first day of a week with more entries than one page holds
+  await openDemo(page)
+  await day(page, '16 November').click()
+  await page.locator('.day-card').getByRole('link', { name: 'See all 4' }).click()
+  const monday = page.locator('.entry-day').filter({ hasText: 'Monday 16 November' })
+  await expect(monday.locator('.entry-line')).toHaveCount(4)
+  await expect(monday.locator('.entry-line').first()).toBeInViewport()
 })
 test('OVW-36 a row can be pressed anywhere, and opens what it is about', async ({ page }) => {
   await openDemo(page)

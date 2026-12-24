@@ -9,6 +9,7 @@ import type { Day, Subscription } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { Field, FormError } from '@/ui/field'
+import { useTyped } from '@/ui/row-opener'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { CategoryField, DayField, FormEnd, PaidFromField } from './plan-fields'
@@ -35,13 +36,14 @@ export function SubscriptionForm({ plan, onDone }: { plan?: Subscription; onDone
   const names = peopleIn(people)
   const members = names.map((person) => ({ person, share: shares[person] ?? '' }))
 
+  const input = { name, price, nextDueOn: nextDueOn!, accountId: paidFrom.accountId, categoryId: categoryId!, members }
+  const typed = useTyped(input)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    const input = { name, price, nextDueOn: nextDueOn!, accountId: paidFrom.accountId, categoryId: categoryId!, members }
     if (opened ? await save('editSubscription', { ...input, opened, openedMembers }) : await save('addSubscription', input)) onDone()
   }
   return (
-    <form className="form" onSubmit={submit} noValidate>
+    <form className="form" {...typed} onSubmit={submit} noValidate>
       <h3>{opened ? t('Edit {name}', { name: opened.name }) : t('New subscription')}</h3>
       <div className="form-grid">
         <Field label={t('Name')} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Music plan')} maxLength={PLAN_NAME_LENGTH} error={wrong('name')} autoFocus />

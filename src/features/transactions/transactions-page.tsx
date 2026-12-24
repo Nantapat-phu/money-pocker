@@ -32,18 +32,21 @@ export function TransactionsPage() {
   const params = useSearchParams()
   const startDay = ledger.profile.month_start_day
   const thisMonth = periodOf(today, startDay).month
-  const [view, setView] = useState<View>(() => {
-    // Overview asks for one entry, or for the week of a day
+  // Overview asks for one entry, or for a day, which is shown in its week
+  const [asked] = useState(() => {
     const entry = ledger.transactions.find((e) => e.id === Number(params.get('entry')))
     const day = params.get('day')
     const period = periodOf(entry?.happened_on ?? (isDay(day) && day <= today ? day : today), startDay)
     const week = isDay(day) ? (weeksOf(period, ledger.profile.week_start_day).find((w) => isWithin(day, w))?.start ?? null) : null
-    return { month: period.month, filter: { ...ALL_ENTRIES, week, accountId: ledger.accounts.find((a) => a.id === Number(params.get('account')))?.id ?? null }, at: 0, hasPages: true, openId: entry?.id ?? null, from: 1, turn: 0, deleted: null }
+    const filter: EntryFilter = { ...ALL_ENTRIES, week, accountId: ledger.accounts.find((a) => a.id === Number(params.get('account')))?.id ?? null }
+    const { entries } = listEntries(ledger, period, filter, today)
+    const at = Math.max(0, entries.findIndex((e) => (entry ? e.id === entry.id : e.happened_on === day)))
+    return { month: period.month, filter, at, openId: entry?.id ?? null, firstId: entry || week ? entries[at]?.id : undefined }
   })
-  const [asked] = useState(view.openId)
+  const [view, setView] = useState<View>({ month: asked.month, filter: asked.filter, at: asked.at, hasPages: true, openId: asked.openId, from: 1, turn: 0, deleted: null })
   useEffect(() => {
-    if (asked) document.getElementById(`edit-${asked}`)?.scrollIntoView({ block: 'center' })
-  }, [asked])
+    if (asked.firstId) document.getElementById(`edit-${asked.firstId}`)?.scrollIntoView({ block: 'center' })
+  }, [asked.firstId])
   const top = useRef<HTMLDivElement>(null)
 
   const { filter, month } = view
