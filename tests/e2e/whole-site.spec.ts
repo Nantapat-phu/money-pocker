@@ -1,25 +1,39 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, openDemo, SECTIONS, signIn, test } from './site'
 
 const PAGES = ['/', '/privacy', '/terms', ...SECTIONS.map((section) => `/demo/${section}`)]
-const WIDTHS = [360, 390, 768, 1024, 1050, 1440]
+const WIDTHS = [320, 360, 390, 768, 1024, 1050, 1440]
 
-test('WEB-03 no page scrolls sideways or cuts text', async ({ page }) => {
-  for (const address of PAGES) {
-    await page.goto(address)
-    await expect(page.locator('main h1')).toBeVisible()
-    for (const size of address.startsWith('/demo') ? ['small', 'large'] : ['']) {
-      if (size) await page.evaluate((s) => (document.documentElement.dataset.size = s), size)
-      for (const width of WIDTHS) {
-        await page.setViewportSize({ width, height: 800 })
-        // the mark of a picked choice slides to its new place first
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${address} ${size} ${width}`).toBe(0)
-        expect([address, size, width, await page.evaluate(cutTexts)]).toEqual([address, size, width, []])
+/** The demo stays in the language it was put in. */
+async function useThai(page: Page) {
+  await openDemo(page, 'settings')
+  await page.locator('.settings-side').getByRole('button', { name: 'ไทย' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'th')
+}
+const LANGUAGES = [{ language: 'English', pages: PAGES }, { language: 'Thai', pages: PAGES.filter((address) => address.startsWith('/demo')) }] // prettier-ignore
+
+for (const { language, pages } of LANGUAGES)
+  test(`WEB-03 no page scrolls sideways or cuts text, in ${language}`, async ({ page }) => {
+    test.slow()
+    if (language === 'Thai') await useThai(page)
+    const wrong: string[] = []
+    for (const address of pages) {
+      await page.goto(address)
+      await expect(page.locator('main h1')).toBeVisible()
+      for (const size of address.startsWith('/demo') ? ['small', 'large'] : ['']) {
+        if (size) await page.evaluate((s) => (document.documentElement.dataset.size = s), size)
+        for (const width of WIDTHS) {
+          await page.setViewportSize({ width, height: 800 })
+          // the mark of a picked choice slides to its new place first
+          const isWide = await page.waitForFunction(() => document.documentElement.scrollWidth === document.documentElement.clientWidth, null, { timeout: 1500 }).then(() => false, () => true) // prettier-ignore
+          const cut = await page.evaluate(cutTexts)
+          if (isWide || cut.length) wrong.push(`${address} ${size} ${width}: ${isWide ? 'too wide ' : ''}${cut.join(' | ')}`)
+        }
       }
     }
-  }
-})
+    expect(wrong).toEqual([])
+  })
 /** Runs in the page: the texts that are wider than the box they are in. */
 function cutTexts() {
   return [...document.querySelectorAll<HTMLElement>('body *')]
@@ -44,17 +58,19 @@ test('WEB-11 no page uses the pickers of the browser', async ({ page }) => {
     await expect(page.locator('select, input[type=date], input[type=time], input[type=month]')).toHaveCount(0)
   }
 })
-test('WEB-13 every page passes the accessibility check', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const address of PAGES) {
-    await page.goto(address)
-    await expect(page.locator('main h1')).toBeVisible()
-    // a day's label says "2 November, spending ฿810" where the square shows "2" and "810"
-    const { violations } = await new AxeBuilder({ page }).disableRules('label-content-name-mismatch').analyze()
-    const serious = violations.filter((v) => ['serious', 'critical'].includes(v.impact!)).map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)
-    expect([address, serious]).toEqual([address, []])
-  }
-})
+for (const { language, pages } of LANGUAGES)
+  test(`WEB-13 every page passes the accessibility check, in ${language}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    if (language === 'Thai') await useThai(page)
+    for (const address of pages) {
+      await page.goto(address)
+      await expect(page.locator('main h1')).toBeVisible()
+      // a day's label says "2 November, spending ฿810" where the square shows "2" and "810"
+      const { violations } = await new AxeBuilder({ page }).disableRules('label-content-name-mismatch').analyze()
+      const serious = violations.filter((v) => ['serious', 'critical'].includes(v.impact!)).map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)
+      expect([address, serious]).toEqual([address, []])
+    }
+  })
 test('WEB-14 with reduced motion nothing moves, and everything is still shown', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const address of PAGES) {

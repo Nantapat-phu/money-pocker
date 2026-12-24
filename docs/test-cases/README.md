@@ -52,7 +52,7 @@ This follows test-driven development, one case at a time:
 3. Write the smallest code that makes it pass.
 4. Run the other tests of that module, tidy up, and commit.
 
-A case with several inputs can become one test per input. The tests are not in this folder yet on purpose: a failing test for code that does not exist would keep `main` red. Suggested order: LED, DBS, ACC, CAT, TXN, QCK, GES, OVW, FCT, GOL, SUB, INS, CAL, LON, NOT, RPT, IMP, FBK, AUT, SET, THA, WEB.
+A case with several inputs can become one test per input. The tests are in [`tests`](../../tests), with the ID in their names. The order they were made in: LED, DBS, ACC, CAT, TXN, QCK, GES, OVW, FCT, GOL, SUB, INS, CAL, LON, NOT, RPT, IMP, FBK, AUT, SET, THA, WEB.
 
 ## Shared starting point
 

@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|
 | WEB-01 | K1 | check | The site costs 0 baht | Read the plans of Vercel, Supabase, Google Cloud and Gmail | All are free plans with no card that could be charged |
 | WEB-02 | K2 | live | The public link works on a phone and a computer | Open the link on a real phone and a real computer, signed out | Sign in opens with no error, and Watch demo works on both |
-| WEB-03 | K2, N6 | demo | No page scrolls sideways or cuts text | Open every page at 360, 390, 768, 1024, 1050 and 1440 px, in both languages and both sizes | Nothing is wider than the screen and no text leaves its box |
+| WEB-03 | K2, N6 | demo | No page scrolls sideways or cuts text | Open every page at 320, 360, 390, 768, 1024, 1050 and 1440 px, in both languages and both sizes | Nothing is wider than the screen and no text leaves its box |
 | WEB-04 | K3 | unit | Every text exists in both languages | Compare the English and Thai text files | The same keys on both sides, none empty, and the same placeholders in each pair |
 | WEB-05 | K3 | demo | The first visit is in English | Open the site in a new browser whose language is Thai | English |
 | WEB-06 | K4 | unit | Rules do not depend on the screen or the database | Read every import in `src/domain` | None points to React, Next.js, Supabase, `src/features` or `src/app` |

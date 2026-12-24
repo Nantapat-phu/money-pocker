@@ -23,6 +23,7 @@
 @media (max-width: 640px) {
   .email-alerts .lines > li { flex-wrap: wrap; }
   .email-alerts .lines .main { flex-basis: calc(100% - 2.5rem); }
+  .email-alerts .main .segmented button { padding: 0 0.5rem; }
   .alert-time { align-items: flex-start; margin-left: 2.375rem; }
   .alert-time .form-error { max-width: none; text-align: left; }
   .alert-language { flex-wrap: wrap; }
