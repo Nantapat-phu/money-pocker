@@ -7,7 +7,7 @@ import { translator, type Dictionary, type Language, type Translate } from './tr
 
 type I18n = { language: Language; t: Translate; dates: DateFormats; /** Translates what the site wrote itself, such as starter names, never what the user typed. */ tName: (name: string) => string; /** The other way: a starter name typed in Thai is the starter name. */ nameOf: (text: string) => string }
 
-const SITE_NAMES = new Set([...STARTER_CATEGORIES.flatMap((c) => [c.name, c.description]), 'Everyday', 'Cash', 'Balance adjustment', 'Credit card payment'])
+const SITE_NAMES = new Set([...STARTER_CATEGORIES.flatMap((c) => [c.name, c.description]), 'Everyday', 'Cash', 'Transfer', 'Balance adjustment', 'Credit card payment'])
 const Context = createContext<I18n | null>(null)
 
 export function I18nProvider({ language, dictionary, children }: { language: Language; dictionary: Dictionary; children: ReactNode }) {

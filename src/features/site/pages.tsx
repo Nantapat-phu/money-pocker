@@ -5,6 +5,7 @@ import type { Section } from './sections'
 /** The screen of each page, loaded when it is opened. A page without one is not in the menu yet. */
 export const PAGES: Partial<Record<Section, ComponentType>> = {
   overview: dynamic(() => import('../dashboard/overview-page').then((m) => m.OverviewPage)),
+  add: dynamic(() => import('../entries/add-page').then((m) => m.AddPage)),
   accounts: dynamic(() => import('../accounts/accounts-page').then((m) => m.AccountsPage)),
   profile: dynamic(() => import('../profile/profile-page').then((m) => m.ProfilePage)),
   settings: dynamic(() => import('../settings/settings-page').then((m) => m.SettingsPage)),

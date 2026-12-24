@@ -41,7 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href={`${base}/overview`} className="top-brand" aria-label={t('Money Pocker, back to Overview')}><Brand /></Link>
           <MainNav current={section} />
           <div className="top-end">
-            {isReady('add') && (
+            {isReady('add') && section !== 'add' && (
               <Link className="button is-primary top-add" href={`${base}/add`} aria-label={t('Add transaction')}>
                 <Icon name="plus" /><span>{t('Add transaction')}</span>
               </Link>
