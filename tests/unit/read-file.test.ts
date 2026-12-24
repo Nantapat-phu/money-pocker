@@ -39,6 +39,17 @@ test('a CSV file from Excel on a Thai computer is read', async () => {
   const bytes = new Uint8Array([...new TextEncoder().encode('Date;Item;Amount\n1/11/2026;'), 0xaa, 0xd2, ...new TextEncoder().encode(';-5')])
   expect((await readFile(csv(bytes)))[0]!.table).toEqual({ header: ['Date', 'Item', 'Amount'], rows: [['1/11/2026', 'ชา', '-5']] })
 })
+test('THA-18 THA-19 a Thai file reads the same in the common codings, with its own column names and months', async () => {
+  const text = 'วันที่,รายการ,หมวด,จำนวนเงิน\n22 พ.ย. 2026,กาแฟ,เครื่องดื่ม,-65\n'
+  // Windows-874 has the Thai letters in the same order, from 0xa1
+  const windows = Uint8Array.from(text, (letter) => (letter > '\u0e00' ? letter.charCodeAt(0) - 0x0e00 + 0xa0 : letter.charCodeAt(0)))
+  for (const file of [csv(text), csv(`\ufeff${text}`), csv(windows)]) {
+    const [{ table }] = (await readFile(file)) as [Sheet]
+    expect(table!.header).toEqual(['วันที่', 'รายการ', 'หมวด', 'จำนวนเงิน'])
+    expect(guessFields(table!)).toEqual(['day', 'name', 'category', 'amount'])
+    expect(preview([{ table } as Sheet])[0]).toMatchObject({ day: '2026-11-22', name: 'กาแฟ', amount: 65 * 100, kind: 'expense' })
+  }
+})
 test('IMP-10 what cannot be read says why', async () => {
   const header = 'Date,Amount\n'
   expect(await refusal(csv('x', 'a.pdf'))).toContain('Choose an Excel file')

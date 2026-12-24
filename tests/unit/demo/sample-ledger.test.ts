@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { addDays, dayOfMonth, firstOfMonth } from '@/domain/dates'
-import { accountBalances, entriesIn, totalOf } from '@/domain/ledger'
+import { accountBalances, entriesIn, totalOf, wantsAndNeeds } from '@/domain/ledger'
 import { periodOf, shiftPeriod } from '@/domain/periods'
 import { sampleLedger } from '@/features/demo/sample-ledger'
 import { ACCOUNT, B, november, TODAY } from '../../support/november'
@@ -39,6 +39,7 @@ test('every day it can be opened gives sound data', () => {
     const loans = new Set(ledger.loans.map((l) => l.id))
     expect(ledger.transactions.every((t) => !t.loan_id || loans.has(t.loan_id)), today).toBe(true)
     expect(ledger.accounts.filter((a) => a.id !== ACCOUNT['Credit card']).every((a) => a.opening_balance >= 0), `${today} ${JSON.stringify(ledger.accounts.map((a) => a.opening_balance))}`).toBe(true)
+    expect(wantsAndNeeds(entriesIn(ledger.transactions, { start: firstOfMonth(today), end: today }), ledger.categories).want, today).toBeGreaterThan(0)
     if (dayOfMonth(today) > 1) expect(entriesIn(ledger.transactions, { start: firstOfMonth(today), end: today }).length).toBeGreaterThan(3)
   }
 })

@@ -91,6 +91,15 @@ describe('paying a subscription', () => {
     expect([balance(paid), spent(paid, '2026-12-01', '2026-12-31')]).toEqual([balance(nov) - 240, 60])
     expect(['Bank', 'Fah', 'Jane'].map((person) => owes(paid, person))).toEqual([[60], [60], [60]])
   })
+  test('LED-10 LED-11 only the own share is spending, and a friend paying back is not income', () => {
+    const paid = pay(addPlan({ price: '400', nextDueOn: TODAY, members: with_(['Bank'], ['Fah'], ['Jane']) }), 4, TODAY)
+    const owed = (ledger: Ledger) => (owedTotals(loanStates(ledger)).toUser - owedTotals(loanStates(nov)).toUser) / B
+    const income = (ledger: Ledger) => totalOf(ledger.transactions, 'income') / B
+    expect([balance(paid), spent(paid), owed(paid)]).toEqual([balance(nov) - 400, 9_599, 300])
+    const bank = loanStates(paid).find((s) => s.loan.person === 'Bank' && s.loan.subscription_id === 4)!
+    const back = applyChanges(paid, repayLoan(paid, { id: bank.loan.id, amount: '100', accountId: ACCOUNT.Everyday, day: TODAY }, TODAY))
+    expect([balance(back), spent(back), owed(back), income(back)]).toEqual([balance(nov) - 300, 9_599, 200, income(nov)])
+  })
   test('SUB-13 each round has its own shares', () => {
     const [round] = loanStates(nov).filter((s) => s.loan.subscription_id === VIDEO)
     const ticked = applyChanges(nov, repayLoan(nov, { id: round!.loan.id, amount: '219', accountId: ACCOUNT.Everyday, day: TODAY }, TODAY))
@@ -170,6 +179,12 @@ describe('an installment', () => {
     const paid = payOne(nov, '2026-12-05')
     expect([paymentsLeft(LAPTOP, paid), spent(paid, '2026-12-01', '2026-12-31')]).toEqual([5, 1_500])
     expect(paid.transactions.at(-1)).toMatchObject({ name: 'Laptop', category_id: CATEGORY.Installments, due_on: '2026-12-05' })
+  })
+  test('LED-07 it is spending one payment at a time', () => {
+    const before = addOne({ paid: '0', dueDay: '30' })
+    const tablet = before.installments.at(-1)!
+    const paid = payOne(before, TODAY, { id: tablet.id, dueOn: nextInstallment(tablet, before)!.day })
+    expect([spent(before), spent(paid)]).toEqual([9_499, 10_999])
   })
   test('INS-04 the same payment counts once, INS-05 and the oldest goes first', () => {
     const paid = payOne(nov, '2026-12-05')

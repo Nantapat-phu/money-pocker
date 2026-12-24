@@ -198,6 +198,8 @@ export function sampleLedger(today: Day): Ledger {
     entries.sort((a, b) => a.day - b.day).forEach((entry) => add(month, entry))
   })
   THIS_MONTH.filter((entry) => entry.day <= day).forEach((entry) => add(thisMonth, entry))
+  // the sample has its first want on the 4th, and Plan the last days needs one to try amounts with
+  if (day < 4) add(thisMonth, spend(day, 'Iced tea', 45, 'Drinks', CASH))
   transactions.forEach((entry, i) => (entry.id = i + 1))
 
   return {

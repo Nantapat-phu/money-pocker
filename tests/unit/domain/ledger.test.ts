@@ -23,6 +23,13 @@ describe('what counts as income and spending', () => {
     const after = plus(nov, { kind: 'transfer', amount: 500 * B, account_id: Everyday, to_account_id: Cash, category_id: null })
     expect(moved(nov, after)).toMatchObject({ everyday: -500, cash: 500, total: 0, income: 0, spending: 0 })
   })
+  test('LED-02 money moved to savings', () => {
+    const savings = 99
+    const before = { ...nov, accounts: [...nov.accounts, { ...nov.accounts[0]!, id: savings, name: 'Savings', opening_balance: 0 }] }
+    const after = plus(before, { kind: 'transfer', amount: 1_000 * B, account_id: Everyday, to_account_id: savings, category_id: null })
+    expect(accountBalances(after).get(savings)).toBe(1_000 * B)
+    expect(moved(before, after)).toMatchObject({ everyday: -1_000, total: 0, income: 0, spending: 0 })
+  })
   test('LED-03 an adjustment', () => {
     const adjust = { kind: 'adjustment' as const, category_id: null }
     const after = plus(nov, { ...adjust, amount: -130 * B }, { ...adjust, amount: 85 * B, account_id: Cash })
