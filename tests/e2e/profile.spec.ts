@@ -83,7 +83,7 @@ test('SET-12 several paydays can be set', async ({ page }) => {
 })
 test('AUT-18 deleting the account needs a clear confirmation', async ({ page }) => {
   await openDemo(page, 'profile')
-  await expect(page.getByText('This cannot be undone, so download a copy first.')).toBeVisible()
+  await expect(page.getByText('This cannot be undone, so download a copy of your entries first.')).toBeVisible()
   await page.getByRole('button', { name: 'Delete account' }).click()
   await page.getByRole('button', { name: 'Keep my account' }).click()
   await expect(page.getByText('Delete everything for good?')).toHaveCount(0)

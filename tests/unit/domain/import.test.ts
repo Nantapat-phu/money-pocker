@@ -158,7 +158,7 @@ describe('categories and accounts', () => {
       ['1/11/2026', 'Xyzzy', '', -5, '', ''],
       ['1/11/2026', 'Xyzzy', 'Qwerty', 5, '', ''],
       ['1/11/2026', 'Something', 'อาหาร', -5, '', ''],
-    ], { alsoCalled: (name) => (name === 'Food' ? 'อาหาร' : name) }) // prettier-ignore
+    ], { nameOf: (text) => (text === 'อาหาร' ? 'Food' : text) }) // prettier-ignore
     const c = CATEGORY
     expect(rows.map((row) => [row.categoryId, row.isUnsure])).toEqual([[c.Entertainment, false], [c.Transport, false], [c.Drinks, false], [c.Food, true], [c.Other, true], [c.Food, false]])
   })

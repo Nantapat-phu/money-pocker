@@ -68,7 +68,7 @@ function DeleteAccount() {
   return (
     <section className="card is-roomy" style={{ '--span': 5 }}>
       <h2>{t('Delete account')}</h2>
-      <p className="sub">{t('Removes your profile, accounts and every entry. This cannot be undone, so download a copy first.')}</p>
+      <p className="sub">{t('Removes your profile, accounts and every entry. This cannot be undone, so download a copy of your entries first.')}</p>
       <div className="card-end">
         <ExportButton label={t('Download a copy')} range={everyDay(ledger, today)} />
         <button type="button" className="button warns" aria-expanded={isAsking} disabled={isDeleting} onClick={() => ask(!isAsking)}>{t('Delete account')}</button>

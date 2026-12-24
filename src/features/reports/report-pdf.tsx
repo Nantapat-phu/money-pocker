@@ -1,5 +1,6 @@
 import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import type { Report } from '@/domain/report'
+import { sum } from '@/domain/money'
 import type { Day, Satang } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import type { DateFormats } from '@/i18n/format'
@@ -36,7 +37,27 @@ const thai = new Intl.Segmenter('th', { granularity: 'word' })
 export function registerFonts({ regular, semibold }: ReportFonts) {
   Font.register({ family: 'Anuphan', fonts: [{ src: regular, fontWeight: 400 }, { src: semibold, fontWeight: 600 }] })
   // Thai has no spaces between words, so a line may end after any word. Nothing gets a hyphen.
-  Font.registerHyphenationCallback((text) => Array.from(thai.segment(text), ({ segment }) => ({ string: segment, hyphen: null })))
+  Font.registerHyphenationCallback((text) => {
+    const parts: { string: string; hyphen: null }[] = []
+    for (const { segment, isWordLike } of thai.segment(text)) {
+      // a comma stays with the word before it
+      if (isWordLike || !parts.length) parts.push({ string: segment, hyphen: null })
+      else parts.at(-1)!.string += segment
+    }
+    return parts
+  })
+}
+
+/** The font has Thai and Latin letters. An emoji is left out, and a letter it does not have is a question mark. */
+export const printable = (name: string) =>
+  name.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u200d\ufe0f\u20e3]/gu, '').replace(/[^\p{Script=Thai}\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/gu, '?').trim() || '?'
+
+const LINES = 20
+/** How many categories fit on the page, when one more line tells the sum of the rest. A long name takes two lines. */
+function fitting(names: string[]) {
+  let left = LINES
+  const last = names.findIndex((name) => (left -= name.replace(/\p{M}/gu, '').length > 20 ? 1.6 : 1) < 0)
+  return last < 0 ? names.length : last
 }
 
 /** What Overview says of some days, on one page of paper. */
@@ -46,6 +67,9 @@ export function ReportPdf({ report, today, words: { t, tName, dates } }: { repor
   const title = period ? dates.monthYear(period.month) : days
   const most = Math.max(1, ...categories.map((c) => c.spent))
   const room = (spent: Satang, limit: Satang) => (spent > limit ? t('{amount} over', { amount: baht(spent - limit) }) : t('{amount} left', { amount: baht(limit - spent) }))
+  const names = categories.map(({ category }) => printable(tName(category.name)))
+  const shown = fitting(names)
+  const rest = categories.slice(shown)
   const side: [name: string, value: string, color?: string][] = [
     [t('Income'), baht(income), GREEN],
     [t('Left over'), baht(income - spent), income < spent ? ORANGE_DARK : undefined],
@@ -92,13 +116,13 @@ export function ReportPdf({ report, today, words: { t, tName, dates } }: { repor
           <Text style={css.money}>{t('Limit')}</Text>
           <Text style={css.result}>{' '}</Text>
         </View>
-        {categories.map(({ category, spent, limit, state }) => {
+        {categories.slice(0, shown).map(({ category, spent, limit, state }, i) => {
           const color = category.necessity === 'want' ? ORANGE : INK
           return (
             <View key={category.id} style={css.line} wrap={false}>
               <View style={css.name}>
                 <View style={[css.dot, { backgroundColor: color }]} />
-                <Text style={{ flex: 1 }}>{tName(category.name)}</Text>
+                <Text style={{ flex: 1 }}>{names[i]}</Text>
               </View>
               <View style={css.share}><View style={{ width: `${(spent / most) * 100}%`, height: 5, borderRadius: 2, backgroundColor: color }} /></View>
               <Text style={[css.money, css.bold]}>{baht(spent)}</Text>
@@ -107,6 +131,12 @@ export function ReportPdf({ report, today, words: { t, tName, dates } }: { repor
             </View>
           )
         })}
+        {rest.length > 0 && (
+          <View style={[css.line, css.sub]}>
+            <Text style={{ flex: 1 }}>{rest.length === 1 ? t('1 more category') : t('{count} more categories', { count: rest.length })}</Text>
+            <Text style={[css.money, { marginRight: css.money.width + css.result.width + 2 * css.line.gap }]}>{baht(sum(rest, (c) => c.spent))}</Text>
+          </View>
+        )}
 
         <View style={css.foot} fixed>
           <Text>{[months > 1 && t('The limits and the goal are for {count} months together.', { count: months }), t('Loans, transfers and balance adjustments are not part of these totals.')].filter(Boolean).join(' ')}</Text>

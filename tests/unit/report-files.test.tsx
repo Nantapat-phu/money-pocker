@@ -7,7 +7,7 @@ import type { Ledger } from '@/domain/types'
 import { guessFields, tableIn } from '@/domain/import/columns'
 import { readRows } from '@/domain/import/rows'
 import { entryCells, makeExcel } from '@/features/reports/excel'
-import { registerFonts, ReportPdf } from '@/features/reports/report-pdf'
+import { printable, registerFonts, ReportPdf } from '@/features/reports/report-pdf'
 import { dateFormats } from '@/i18n/format'
 import { translator } from '@/i18n/translate'
 import { th } from '@/i18n/th'
@@ -53,6 +53,16 @@ describe('Excel', () => {
     const rows = readRows({ ledger: { ...nov, transactions: [] }, today: TODAY, table, fields: guessFields(table), plainKind: 'expense', accountFor: {}, chosen: {} })
     expect(rows.filter((row) => !row.problem)).toHaveLength(49)
   })
+  test('IMP-14 a file made in Thai is known again, also what is called after its category', async () => {
+    const lunch = { ...nov, transactions: [entry({ name: 'Food', amount: 5000, happened_on: TODAY })] }
+    const thai = translator(th) as (text: string) => string
+    const file = await makeExcel(entryCells(lunch, NOVEMBER, { t: thai as never, tName: thai, entryName: ({ name }) => thai(name) }), 'Money Pocker')
+    const [sheet] = await readExcel(Buffer.from(await file.arrayBuffer()))
+    expect(sheet!.data[1]![1]).toBe(th.Food)
+    const table = tableIn(sheet!.data as never)!
+    const rows = readRows({ ledger: lunch, today: TODAY, table, fields: guessFields(table), plainKind: 'expense', accountFor: {}, chosen: {}, nameOf: (text) => (text === th.Food ? 'Food' : text) })
+    expect(rows[0]!.problem?.message).toBe('Already in your entries.')
+  })
 })
 
 describe('PDF', () => {
@@ -64,6 +74,9 @@ describe('PDF', () => {
     if (process.env.KEEP_FILES) writeFileSync(`${process.env.KEEP_FILES}/${name}.pdf`, bytes)
     return bytes.toString('latin1').match(/\/Type \/Page\b(?!s)/g)!.length
   }
+  test('letters that the font does not have are not left to chance', () => {
+    expect(['Coffee ☕', 'ครอบครัว 👨‍👩‍👧 2', '日本 trip', '🐶'].map(printable)).toEqual(['Coffee', 'ครอบครัว  2', '?? trip', '?'])
+  })
   test('RPT-09, THA-17 it fits one page, also with every category in use', async () => {
     const all = nov.categories.filter((c) => c.kind === 'expense')
     expect(all).toHaveLength(17)
@@ -72,5 +85,8 @@ describe('PDF', () => {
     expect(await make(full, 'full')).toBe(1)
     const long = { ...full, categories: full.categories.map((c) => (c.id === CATEGORY['Family and giving'] ? { ...c, name: 'ค่าใช้จ่ายสำหรับครอบครัวและการทำบุญ' } : c)) }
     expect(await make(long, 'thai', 'th')).toBe(1)
+    const many = Array.from({ length: 30 }, (_, i) => ({ ...all[0]!, id: 500 + i, name: `Everything for the workshop, part ${i}` }))
+    const crowded = { ...nov, categories: [...nov.categories, ...many], transactions: [...full.transactions, ...many.map((c, i) => entry({ id: 2000 + i, happened_on: TODAY, category_id: c.id, amount: 99_999_999 }))] }
+    expect(await make(crowded, 'many')).toBe(1)
   })
 })

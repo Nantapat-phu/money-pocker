@@ -29,7 +29,7 @@ type Props = { file: OpenedFile; onCancel: () => void; onDone: (batchId: number,
 
 /** What is in the file, row by row, and what it would change. Nothing is saved until Import is pressed. */
 export function PreviewImport({ file, onCancel, onDone }: Props) {
-  const { t, tName, dates } = useI18n()
+  const { t, tName, nameOf, dates } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, problem } = useSave()
   const model = useNameModel()
@@ -44,7 +44,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const accountFor = useMemo(() => Object.fromEntries(Object.entries(sentTo).filter(([, id]) => ledger.accounts.some((a) => a.id === id && !a.removed_at))), [sentTo, ledger.accounts])
   const missing = missingFields(fields)
   const isTooLong = table.rows.length > MOST_ROWS
-  const rows = useMemo(() => (missingFields(fields).length || isTooLong ? [] : readRows({ ledger, today, table, fields, plainKind, accountFor, chosen, alsoCalled: tName, model })), [ledger, today, table, isTooLong, fields, plainKind, accountFor, chosen, tName, model])
+  const rows = useMemo(() => (missingFields(fields).length || isTooLong ? [] : readRows({ ledger, today, table, fields, plainKind, accountFor, chosen, nameOf, model })), [ledger, today, table, isTooLong, fields, plainKind, accountFor, chosen, nameOf, model])
   const ready = useMemo(() => rows.filter((row) => !row.problem).sort((a, b) => Number(b.isUnsure) - Number(a.isUnsure)), [rows])
   const left = rows.filter((row) => row.problem)
   const input = useMemo(() => ({ fileName: file.name, lastBatchId: lastBatch(ledger), rows: ready.map((row) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId })) }), [file.name, ledger, ready])
