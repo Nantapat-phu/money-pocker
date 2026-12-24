@@ -5,6 +5,7 @@ import { entriesIn } from '@/domain/ledger'
 import { rangeProblem, reportOf, type Range } from '@/domain/report'
 import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { saveFile } from '@/lib/save-file'
 import { DatePicker } from '@/ui/date-picker'
 import { Dialog } from '@/ui/dialog'
 import { FieldGroup, FormError } from '@/ui/field'
@@ -45,7 +46,7 @@ export function ExportDialog({ range: first, onClose }: { range: Range; onClose:
     setMaking(format)
     setFailed(false)
     try {
-      save(await makers[format](), `money-pocker-${range.start}-to-${range.end}.${format}`)
+      saveFile(await makers[format](), `money-pocker-${range.start}-to-${range.end}.${format}`)
       close()
     } catch (error) {
       console.error(error)
@@ -84,11 +85,4 @@ export function ExportDialog({ range: first, onClose }: { range: Range; onClose:
       )}
     </Dialog>
   )
-}
-
-function save(file: Blob, name: string) {
-  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: name })
-  link.click()
-  // some browsers read it a moment after the press
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
 }

@@ -64,10 +64,11 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08 |
-| K6 | Whole site | TXN-40, NOT-21, RPT-05, AUT-13, WEB-09, WEB-10 |
+| K6 | Whole site | TXN-40, NOT-21, RPT-05, RPT-13, AUT-13, WEB-09, WEB-10 |
 | L1 | Reports | RPT-01, RPT-02, RPT-03, RPT-04, RPT-05, RPT-06, RPT-07 |
 | L2 | Reports | RPT-08, RPT-09 |
 | L3 | Reports | RPT-10, RPT-11, THA-16, THA-17 |
+| L4 | Reports | RPT-12, RPT-13, RPT-14, RPT-15, RPT-16 |
 | M1 | Logging reminder | NOT-23, NOT-24 |
 | M2 | Logging reminder | LED-18, NOT-25, NOT-26 |
 | M3 | Logging reminder | NOT-27, NOT-28, NOT-29 |

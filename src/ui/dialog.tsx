@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { cx } from './cx'
 import './dialog.css'
 
-type Props = { title: string; onClose: () => void; /** Gets a function that closes the window. */ children: (close: () => void) => ReactNode }
+type Props = { title: string; /** For pictures or tables. */ isWide?: boolean; onClose: () => void; /** Gets a function that closes the window. */ children: (close: () => void) => ReactNode }
 
 /** A window above the page. The browser keeps the focus inside, closes it on Escape and gives the focus back. */
-export function Dialog({ title, onClose, children }: Props) {
+export function Dialog({ title, isWide, onClose, children }: Props) {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
   const id = useId()
   // letting go outside after selecting text inside does not close it
@@ -22,7 +23,7 @@ export function Dialog({ title, onClose, children }: Props) {
   return (
     <dialog
       ref={setDialog}
-      className="dialog"
+      className={cx('dialog', isWide && 'is-wide')}
       aria-labelledby={id}
       onClose={onClose}
       onPointerDown={(e) => void (startedOutside.current = e.target === e.currentTarget)}

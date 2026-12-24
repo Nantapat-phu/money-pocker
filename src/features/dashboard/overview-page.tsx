@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n/provider'
 import { Cards } from '@/ui/cards'
 import { MonthPicker } from '@/ui/month-picker'
 import { ExportButton } from '../reports/export-button'
+import { ShareButton } from '../share/share-button'
 import { useSite } from '../site/site-provider'
 import { ActivityCard } from './activity-card'
 import { BalanceCard } from './balance-card'
@@ -49,6 +50,7 @@ export function OverviewPage() {
         <div><h1>{t('Overview')}</h1><p>{dates.monthYear(period.month)}</p></div>
         <div className="page-tools">
           <MonthPicker value={period.month} min={period.month < first ? period.month : first} max={thisMonth} onChange={show} />
+          <ShareButton period={period} />
           <ExportButton key={period.month} range={{ start: period.start, end: isNow ? today : period.end }} />
         </div>
       </header>
