@@ -30,7 +30,8 @@ export function Dialog({ title, isWide, isHeld, onClose, children }: Props) {
       // Escape: closedby for most browsers, onCancel for the ones that do not know it yet
       {...(isHeld && { closedby: 'none' })}
       onCancel={(e) => isHeld && e.target === e.currentTarget && e.preventDefault()}
-      onClose={onClose}
+      // React also tells this one when a window opened from inside it closes
+      onClose={(e) => e.target === e.currentTarget && onClose()}
       onPointerDown={(e) => void (startedOutside.current = e.target === e.currentTarget)}
       onClick={(e) => e.target === e.currentTarget && startedOutside.current && close()}
     >
