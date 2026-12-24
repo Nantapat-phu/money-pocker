@@ -6,6 +6,7 @@ import type { LoanState } from '@/domain/loans'
 import { bahtTyped, typedAmount } from '@/domain/money'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { cx } from '@/ui/cx'
 import { DatePicker } from '@/ui/date-picker'
 import { Field, FieldGroup, FormError } from '@/ui/field'
 import { coinsFrom } from '@/ui/motion'
@@ -34,6 +35,7 @@ export function PayBack({ state, onTouch }: { state?: LoanState; /** Keeps the l
   return (
     <section className="card is-roomy pay-back">
       <div className="row at-top">
+        <span className={cx('initial', loan.direction === 'lent' ? 'is-lent' : 'is-borrowed')} aria-hidden>{[...loan.person][0]!.toUpperCase()}</span>
         <div>
           <h2 ref={title} tabIndex={-1}>{loan.direction === 'lent' ? t('{person} pays you back', { person: loan.person }) : t('You pay {person} back', { person: loan.person })}</h2>
           {text(state).detail && <p className="sub">{text(state).detail}</p>}
@@ -86,8 +88,12 @@ function Repayment({ state: { loan, left, start }, onTouch, onPaid }: { state: L
       </p>
       <FormError>{problem('amount', 'accountId', 'day')}</FormError>
       <div className="form-end">
-        <button type="button" className="button" onClick={() => setAmount(bahtTyped(left))}>{t('Use the full amount')}</button>
-        <button className="button is-primary" disabled={isSaving || !paid || paid > left}>{t('Record payment')}</button>
+        {paid !== left && <button type="button" className="button" onClick={(e) => {
+          // this button goes away, so the focus moves to what it filled in
+          e.currentTarget.form!.querySelector('input')!.focus()
+          setAmount(bahtTyped(left))
+        }}>{t('Use the full amount')}</button>}
+        <button className="button is-primary" disabled={isSaving || !paid || paid > left}>{isLent ? t('Mark as received') : t('Mark as paid')}</button>
       </div>
     </form>
   )

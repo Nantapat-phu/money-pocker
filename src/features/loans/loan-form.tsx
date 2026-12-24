@@ -55,7 +55,7 @@ export function LoanForm({ direction, state, onDone }: Props) {
   )
   return (
     <form ref={box} className="loan-form" onSubmit={submit} noValidate>
-      <h2>{opened ? (isLent ? t('Edit money you lent') : t('Edit money you borrowed')) : isLent ? t('I lent money') : t('I borrowed money')}</h2>
+      <h2>{opened ? (isLent ? t('Edit money you lent') : t('Edit money you borrowed')) : isLent ? t('Money you lent') : t('Money you borrowed')}</h2>
       <div className="form-grid">
         {isOwn && <Field label={t('Name')} value={form.person} onChange={(e) => change({ person: e.target.value })} placeholder={t('Mint')} maxLength={PERSON_LENGTH} error={wrong('person')} autoFocus />}
         <Field label={t('Amount in baht')} value={form.amount} onChange={(e) => change({ amount: e.target.value })} inputMode="decimal" maxLength={20} error={wrong('amount')} autoFocus={!isOwn} />
@@ -75,7 +75,7 @@ export function LoanForm({ direction, state, onDone }: Props) {
       <div className="form-end">
         {opened && <button type="button" className="button warns" disabled={isSaving} onClick={() => setDeleting(true)}>{opened.repayments.length ? t('Delete loan and its repayments') : t('Delete loan')}</button>}
         <button type="button" className="button" onClick={() => onDone(opened?.loan.id)}>{t('Cancel')}</button>
-        <button className="button is-primary" disabled={isSaving}>{t('Save')}</button>
+        <button className="button is-primary" disabled={isSaving}>{opened ? t('Save') : isLent ? t('Add money lent') : t('Add money borrowed')}</button>
       </div>
       {isDeleting && <DeleteEntry entry={opened!.start!} onClose={() => setDeleting(false)} onDeleted={() => onDone()} />}
     </form>

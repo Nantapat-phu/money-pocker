@@ -1,16 +1,17 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { LoanState } from '@/domain/loans'
 import type { Loan, Satang } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { Icon } from '@/ui/icon'
 import { RollingNumber } from '@/ui/rolling-number'
 import { useLoanText } from './use-loan-text'
 
-type Props = { direction: Loan['direction']; total: Satang; states: LoanState[]; picked?: number; onPick: (id: number) => void; isAdding: boolean; onAdd: (button: HTMLElement) => void }
+type Props = { direction: Loan['direction']; total: Satang; states: LoanState[]; picked?: number; onPick: (id: number) => void; onAdd: (button: HTMLElement) => void; /** The form for a new one, while it is open. */ children: ReactNode }
 
 /** One direction: what is owed in total, and every loan. Choosing one opens it in the card below. */
-export function LoanList({ direction, total, states, picked, onPick, isAdding, onAdd }: Props) {
+export function LoanList({ direction, total, states, picked, onPick, onAdd, children }: Props) {
   const { t } = useI18n()
   const text = useLoanText()
   const [showsSettled, setShowsSettled] = useState(false)
@@ -19,14 +20,15 @@ export function LoanList({ direction, total, states, picked, onPick, isAdding, o
   // the one that was just settled stays in sight
   const shown = [...states.filter((state) => state.left > 0), ...settled.filter(({ loan }) => showsSettled || loan.id === picked)]
   return (
-    <section className={cx('card is-roomy on-dark loan-list', isLent ? 'is-orange' : 'is-dark')} style={{ '--span': 6 }}>
+    <section className={cx('card is-roomy on-dark loan-list', isLent ? 'is-orange' : 'is-dark')}>
       <div className="row at-top">
         <div>
           <h2>{isLent ? t('Friends owe you') : t('You owe')}</h2>
           <p className="huge" aria-live="polite"><RollingNumber value={total} format={bahtOf} /></p>
         </div>
-        <button type="button" className="button" aria-expanded={isAdding} onClick={(e) => onAdd(e.currentTarget)}>{isLent ? t('I lent money') : t('I borrowed money')}</button>
+        <button type="button" className="button" hidden={Boolean(children)} onClick={(e) => onAdd(e.currentTarget)}><Icon name="plus" />{isLent ? t('Add money lent') : t('Add money borrowed')}</button>
       </div>
+      {children && <div className="loan-new">{children}</div>}
       {shown.length > 0 && (
         <ul>
           {shown.map((state) => {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { dayOfMonth } from '@/domain/dates'
 import { isShare, loanStates, repayKind } from '@/domain/loans'
 import type { Loan, Transaction } from '@/domain/types'
@@ -8,14 +8,13 @@ import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { useSite } from '../site/site-provider'
 
-const SHOWN = 4
+export const FIRST_ROWS = 4
 const MORE = 12
 
-/** Everything that was lent, borrowed and paid back, the newest first. */
-export function LoanHistory() {
+/** Everything that was lent, borrowed and paid back, the newest first. The page remembers how many rows are open, because the card changes columns. */
+export function LoanHistory({ rows, onMore }: { rows: number; onMore: (rows: number) => void }) {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
-  const [shown, setShown] = useState(SHOWN)
   const moves = useMemo(
     () =>
       loanStates(ledger)
@@ -30,11 +29,11 @@ export function LoanHistory() {
     return isLent ? t('You lent {person}', { person }) : t('You borrowed from {person}', { person })
   }
   return (
-    <section className="card is-roomy" style={{ '--span': 6 }}>
+    <section className="card is-roomy history">
       <h2>{t('History')}</h2>
       {moves.length ? (
         <ul className="lines loan-history">
-          {moves.slice(0, shown).map(({ loan, entry }) => (
+          {moves.slice(0, rows).map(({ loan, entry }) => (
             <li key={entry.id}>
               <span className="date-box"><b>{dayOfMonth(entry.happened_on)}</b>{dates.shortMonth(entry.happened_on)}</span>
               <span className="main"><b>{title(loan, entry)}</b>{(loan.reason || entry.happened_on.slice(0, 4) !== today.slice(0, 4)) && <small className="sub">{[loan.reason, entry.happened_on.slice(0, 4) !== today.slice(0, 4) && dates.year(entry.happened_on)].filter(Boolean).join(', ')}</small>}</span>
@@ -47,7 +46,7 @@ export function LoanHistory() {
       )}
       <div className="row loan-history-end">
         <p className="sub note">{t('Loans change your balance. They are never counted as income or spending.')}</p>
-        {moves.length > shown && <button type="button" className="button" onClick={() => setShown(shown + MORE)}>{t('Show more')}</button>}
+        {moves.length > rows && <button type="button" className="button" onClick={() => onMore(rows + MORE)}>{t('Show more')}</button>}
       </div>
     </section>
   )

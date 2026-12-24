@@ -1,13 +1,14 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { loanStates, owedTotals, type LoanState } from '@/domain/loans'
 import type { Loan } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { Cards } from '@/ui/cards'
 import { useSite } from '../site/site-provider'
 import { LoanForm } from './loan-form'
-import { LoanHistory } from './loan-history'
+import { FIRST_ROWS, LoanHistory } from './loan-history'
 import { LoanList } from './loan-list'
 import { PayBack } from './pay-back'
 import './loans-page.css'
@@ -21,6 +22,7 @@ export function LoansPage() {
   const states = useMemo(() => loanStates(ledger).toSorted(byDate), [ledger])
   const [adding, setAdding] = useState<Loan['direction'] | null>(null)
   const [chosen, setChosen] = useState<number | null>(null)
+  const [rows, setRows] = useState(FIRST_ROWS)
   const payBack = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLElement>(null)
   const open = states.filter((state) => state.left > 0)
@@ -29,16 +31,32 @@ export function LoansPage() {
   const { toUser, byUser } = owedTotals(states)
 
   const pick = (id: number) => {
-    setChosen(id)
-    // on a phone the form is further down
+    // the card can move to the other column, so it is measured where it ends up
+    flushSync(() => setChosen(id))
     if (payBack.current!.getBoundingClientRect().top > window.innerHeight * 0.75) payBack.current!.scrollIntoView({ block: 'center' })
   }
   const list = (direction: Loan['direction'], total: number) => (
-    <LoanList direction={direction} total={total} states={states.filter(({ loan }) => loan.direction === direction)} picked={picked?.loan.id} onPick={pick} isAdding={adding === direction} onAdd={(button) => {
+    <LoanList direction={direction} total={total} states={states.filter(({ loan }) => loan.direction === direction)} picked={picked?.loan.id} onPick={pick} onAdd={(button) => {
         opener.current = button
         setAdding(adding === direction ? null : direction)
-      }} />
+      }}>
+      {adding === direction && (
+        <LoanForm
+          direction={direction}
+          onDone={(id) => {
+            flushSync(() => {
+              setAdding(null)
+              if (id) setChosen(id)
+            })
+            opener.current?.focus()
+          }}
+        />
+      )}
+    </LoanList>
   )
+  // in the column of the list it belongs to
+  const below = <div ref={payBack} className="stack pay-back-place"><PayBack key={picked?.loan.id} state={picked} onTouch={() => setChosen(picked!.loan.id)} /></div>
+  const history = <LoanHistory rows={rows} onMore={setRows} />
   return (
     <>
       <header className="page-head">
@@ -52,23 +70,14 @@ export function LoansPage() {
         </div>
       </header>
       <Cards className="loans-page">
-        {adding && (
-          <section className="card is-roomy">
-            <LoanForm
-              key={adding}
-              direction={adding}
-              onDone={(id) => {
-                setAdding(null)
-                opener.current?.focus()
-                if (id) setChosen(id)
-              }}
-            />
-          </section>
-        )}
-        {list('lent', toUser)}
-        {list('borrowed', byUser)}
-        <div ref={payBack} style={{ '--span': 6 }} className="stack"><PayBack key={picked?.loan.id} state={picked} onTouch={() => setChosen(picked!.loan.id)} /></div>
-        <LoanHistory />
+        <div className="stack" style={{ '--span': 6 }}>
+          {list('lent', toUser)}
+          {picked?.loan.direction === 'borrowed' ? history : below}
+        </div>
+        <div className="stack" style={{ '--span': 6 }}>
+          {list('borrowed', byUser)}
+          {picked?.loan.direction === 'borrowed' ? below : history}
+        </div>
       </Cards>
     </>
   )
