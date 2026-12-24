@@ -1,10 +1,10 @@
 import type { Change } from '../changes'
 import { msg, refuseIf, RuleError } from '../errors'
-import { isShare, loanEntryName, loanStates, PERSON_LENGTH, REASON_LENGTH } from '../loans'
+import { isShare, loanEntryName, loanStates, PERSON_LENGTH, REASON_LENGTH, repayKind } from '../loans'
 import { bahtOf } from '../money'
-import type { Ledger, Loan, Transaction } from '../types'
-import { activeAccount, edit, find, GONE } from './find'
-import { read } from './read'
+import type { Day, Ledger, Loan, Transaction } from '../types'
+import { activeAccount, edit, find, GONE, insert } from './find'
+import { pastDay, read } from './read'
 
 const stateOf = (ledger: Ledger, id: number) => {
   const loan = find(ledger, 'loans', id)
@@ -30,6 +30,16 @@ export function editLoan(ledger: Ledger, input: { opened: Loan; start: Transacti
   const loan = { person: form.text('person', PERSON_LENGTH), reason: form.optionalText('reason', REASON_LENGTH) }
   const names = (['loan_in', 'loan_out'] as const).map((kind): Change => ({ op: 'update', table: 'transactions', match: { loan_id: opened.id, kind }, set: { name: loanEntryName({ ...opened, ...loan }, kind) } }))
   return [entry, edit('loans', opened, loan), ...(loan.person === opened.person ? [] : names)]
+}
+/** Pays back all of a loan or a part of it, in either direction. */
+export function repayLoan(ledger: Ledger, input: { id: number; amount: string; accountId: number; day: Day }, today: Day): Change[] {
+  const { loan, left } = stateOf(ledger, input.id)
+  refuseIf(left <= 0, msg('This is already paid back.'))
+  const amount = read(input).amount('amount')
+  refuseIf(amount > left, msg('Only {amount} is left. Enter {amount} or less.'), { amount: bahtOf(left) }, 'amount')
+  const kind = repayKind(loan)
+  const account_id = activeAccount(ledger, read(input).id('accountId'), 'accountId').id
+  return [insert('transactions', { happened_on: pastDay(input, today), name: loanEntryName(loan, kind), kind, amount, account_id, loan_id: loan.id })]
 }
 export function editRepayment(ledger: Ledger, input: { opened: Transaction; amount: string; accountId: number }): Change[] {
   const { opened } = input

@@ -1,7 +1,8 @@
+import { isCardPayment } from './accounts'
 import { addMonths, dayIn, dayOfMonth, firstOfMonth, todayInThailand } from './dates'
 import { accountBalances } from './ledger'
 import { loanStates } from './loans'
-import { splitPrice } from './shares'
+import { splitOf } from './plans'
 import type { Bill, Day, Installment, Ledger, Satang, Subscription } from './types'
 
 export type DueKind = 'subscription' | 'installment' | 'bill' | 'card' | 'loan' | 'payday'
@@ -18,6 +19,10 @@ export type Due = {
   category_id: number | null
   /** Which payment this is, for an installment. */
   payment?: number
+  /** The oldest unpaid date of a plan goes first. */
+  isNext?: boolean
+  /** What paid it, when it is paid. */
+  entry_id?: number
 }
 
 type Range = { start: Day; end: Day }
@@ -26,14 +31,14 @@ type Payable = Pick<Ledger, 'transactions' | 'subscription_members' | 'loans'>
 const statusOn = (day: Day, today: Day) => (day < today ? 'overdue' : 'due')
 
 /** The months from one day's month to another's, first days. */
-function monthsBetween(from: Day, to: Day): Day[] {
+export function monthsBetween(from: Day, to: Day): Day[] {
   const months = []
   for (let month = firstOfMonth(from); month <= to; month = addMonths(month, 1)) months.push(month)
   return months
 }
 
 export const ownShare = (subscription: Subscription, { subscription_members }: Pick<Ledger, 'subscription_members'>) =>
-  splitPrice(subscription.price, subscription_members.filter((m) => m.subscription_id === subscription.id)).own
+  splitOf(subscription, { subscription_members }).own
 
 export const paymentsMade = (plan: Installment, { transactions }: Pick<Ledger, 'transactions'>) =>
   plan.paid_before + transactions.filter((t) => t.installment_id === plan.id).length
@@ -70,19 +75,19 @@ export function nextBillDay(bill: Bill, ledger: Pick<Ledger, 'transactions'>): D
 export function unpaidUntil(ledger: Ledger, until: Day, today: Day): Due[] {
   const dues: Due[] = []
   const add = (due: Omit<Due, 'status' | 'isIncome'> & { isIncome?: boolean }) =>
-    dues.push({ isIncome: false, ...due, status: statusOn(due.day, today) })
+    dues.push({ isIncome: false, isNext: true, ...due, status: statusOn(due.day, today) })
 
   for (const plan of ledger.subscriptions) {
     const amount = ownShare(plan, ledger)
     for (let n = 0, day = plan.next_due_on; day <= until; day = addMonths(plan.next_due_on, ++n))
-      add({ kind: 'subscription', id: plan.id, day, name: plan.name, amount, category_id: plan.category_id })
+      add({ kind: 'subscription', id: plan.id, day, name: plan.name, amount, category_id: plan.category_id, isNext: n === 0 })
   }
   for (const plan of ledger.installments) {
-    for (const { payment, day } of installmentsDue(plan, ledger))
-      if (day <= until) add({ kind: 'installment', id: plan.id, day, name: plan.name, amount: plan.payment_amount, category_id: plan.category_id, payment })
+    for (const [i, { payment, day }] of installmentsDue(plan, ledger).entries())
+      if (day <= until) add({ kind: 'installment', id: plan.id, day, name: plan.name, amount: plan.payment_amount, category_id: plan.category_id, payment, isNext: i === 0 })
   }
   for (const bill of ledger.bills)
-    for (const day of billDaysDue(bill, ledger, until)) add({ kind: 'bill', id: bill.id, day, name: bill.name, amount: bill.amount, category_id: bill.category_id })
+    for (const [i, day] of billDaysDue(bill, ledger, until).entries()) add({ kind: 'bill', id: bill.id, day, name: bill.name, amount: bill.amount, category_id: bill.category_id, isNext: i === 0 })
   const balances = accountBalances(ledger)
   for (const card of ledger.accounts) {
     const owed = -(balances.get(card.id) ?? 0)
@@ -104,24 +109,30 @@ export function nextOn(day: number, today: Day): Day {
   return thisMonth >= today ? thisMonth : dayIn(addMonths(firstOfMonth(today), 1), day)
 }
 
-function paidIn(ledger: Payable & Pick<Ledger, 'subscriptions' | 'installments' | 'bills'>, range: Range): Due[] {
+function paidIn(ledger: Payable & Pick<Ledger, 'subscriptions' | 'installments' | 'bills' | 'accounts'>, range: Range): Due[] {
   const paid = new Map<string, Due>()
   const inRange = (day: Day | null): day is Day => day !== null && day >= range.start && day <= range.end
-  const add = (kind: DueKind, row: { id: number; name: string; category_id: number }, day: Day, amount: Satang, payment?: number) =>
-    paid.set(`${kind}:${row.id}:${day}`, { kind, id: row.id, day, name: row.name, amount, isIncome: false, status: 'paid', category_id: row.category_id, ...(payment && { payment }) })
+  const add = (kind: DueKind, row: { id: number; name: string; category_id?: number }, day: Day, amount: Satang, more: Partial<Due> = {}) =>
+    paid.set(`${kind}:${row.id}:${day}`, { kind, id: row.id, day, name: row.name, amount, isIncome: false, status: 'paid', category_id: row.category_id ?? null, ...more })
   // a plan that friends pay in full leaves no expense, only their loans
   for (const loan of ledger.loans) {
     const plan = ledger.subscriptions.find((s) => s.id === loan.subscription_id)
     if (plan && inRange(loan.subscription_due_on)) add('subscription', plan, loan.subscription_due_on, 0)
   }
+  for (const { loan, left, total, repayments } of loanStates(ledger))
+    if (left <= 0 && repayments.length && inRange(loan.due_on)) add('loan', { id: loan.id, name: loan.person }, loan.due_on, total, { isIncome: loan.direction === 'lent', entry_id: repayments.at(-1)!.id })
   for (const entry of ledger.transactions) {
+    const card = isCardPayment(entry) && ledger.accounts.find((a) => a.id === entry.to_account_id && a.bill_day)
+    const billDay = card ? nextOn(card.bill_day!, entry.happened_on) : null
+    if (card && inRange(billDay)) add('card', card, billDay, entry.amount, { entry_id: entry.id })
     if (!inRange(entry.due_on)) continue
+    const entry_id = entry.id
     const subscription = ledger.subscriptions.find((s) => s.id === entry.subscription_id)
     const installment = ledger.installments.find((i) => i.id === entry.installment_id)
     const bill = ledger.bills.find((b) => b.id === entry.bill_id)
-    if (subscription) add('subscription', subscription, entry.due_on, entry.amount)
-    if (installment) add('installment', installment, entry.due_on, entry.amount, installment.paid_before + monthsBetween(installment.first_month, entry.due_on).length)
-    if (bill) add('bill', bill, entry.due_on, entry.amount)
+    if (subscription) add('subscription', subscription, entry.due_on, entry.amount, { entry_id })
+    if (installment) add('installment', installment, entry.due_on, entry.amount, { entry_id, payment: installment.paid_before + monthsBetween(installment.first_month, entry.due_on).length })
+    if (bill) add('bill', bill, entry.due_on, entry.amount, { entry_id })
   }
   return [...paid.values()]
 }

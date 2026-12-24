@@ -96,9 +96,9 @@ describe('removing', () => {
   test('ACC-22 the main account cannot be removed', () => {
     expect(refusal(() => without(adjust(nov, Everyday, '0'), Everyday))).toBe('This is your main account. Choose another main account first.')
   })
-  test('plans that were paid from it are paid from the main account', () => {
+  test('SUB-22 a plan that was paid from it still says so, so it can ask for another one', () => {
     const ledger = { ...emptyCash, bills: emptyCash.bills.map((b) => ({ ...b, account_id: Cash })) }
-    expect(without(ledger, Cash).bills.map((b) => b.account_id)).toEqual([Everyday, Everyday])
+    expect(without(ledger, Cash).bills.map((b) => b.account_id)).toEqual([Cash, Cash])
   })
   test('ACC-23 and ACC-24 bringing it back asks for a new name when the old one is taken', () => {
     const gone = without(emptyCash, Cash)

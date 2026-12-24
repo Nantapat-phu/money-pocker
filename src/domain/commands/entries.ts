@@ -1,11 +1,11 @@
 import type { Change } from '../changes'
-import { ENTRY_KINDS, IN_FUTURE, isPlainEntry, MOST_LOG_AGAIN, NAME_LENGTH, NOTE_LENGTH, TRANSFER } from '../entries'
+import { ENTRY_KINDS, isPlainEntry, MOST_LOG_AGAIN, NAME_LENGTH, NOTE_LENGTH, TRANSFER } from '../entries'
 import { msg, refuseIf } from '../errors'
 import { loanStates } from '../loans'
 import { undoRound } from '../rounds'
 import type { Day, Ledger, QuickItem, Transaction } from '../types'
-import { activeAccount, edit, find, GONE, insert, remove } from './find'
-import { read } from './read'
+import { activeAccount, edit, find, GONE, insert, remove, spentOn } from './find'
+import { pastDay, read } from './read'
 
 export type EntryInput = {
   kind: string
@@ -24,8 +24,7 @@ function entryIn(ledger: Ledger, input: EntryInput, today: Day, opened?: Transac
   const form = read(input)
   const kind = form.oneOf('kind', ENTRY_KINDS)
   const amount = form.amount('amount')
-  const happened_on = form.day('day')
-  refuseIf(happened_on > today, IN_FUTURE, {}, 'day')
+  const happened_on = pastDay(input, today)
 
   const accountIn = (field: 'accountId' | 'toAccountId') => {
     const id = form.id(field)
@@ -45,9 +44,7 @@ function entryIn(ledger: Ledger, input: EntryInput, today: Day, opened?: Transac
     note: form.optionalText('note', NOTE_LENGTH),
   } // prettier-ignore
 }
-/** Money that went out means the day was not one without spending. */
-const unmarkDay = ({ no_spend_days }: Ledger, { kind, happened_on }: { kind: string; happened_on: Day }): Change[] =>
-  kind === 'expense' && no_spend_days.some((d) => d.day === happened_on) ? [{ op: 'delete', table: 'no_spend_days', match: { day: happened_on } }] : []
+const unmarkDay = (ledger: Ledger, { kind, happened_on }: { kind: string; happened_on: Day }) => (kind === 'expense' ? spentOn(ledger, happened_on) : [])
 
 export function addEntry(ledger: Ledger, input: EntryInput & { /** Counts now, and waits to be looked at. */ toCheck?: boolean }, today: Day): Change[] {
   const entry = entryIn(ledger, input, today)

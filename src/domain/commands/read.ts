@@ -1,4 +1,5 @@
 import { isDay } from '../dates'
+import { IN_FUTURE } from '../entries'
 import { msg, refuseIf, RuleError } from '../errors'
 import { parseAmount } from '../money'
 import type { Day, Satang } from '../types'
@@ -74,4 +75,11 @@ export function read(input: object) {
       return items.map((item, i) => about(`${field}.${i}`, () => each(Object(item), i)))
     },
   }
+}
+
+/** The day money moved. That cannot be a day to come. */
+export function pastDay(input: { day: Day }, today: Day): Day {
+  const day = read(input).day('day')
+  refuseIf(day > today, IN_FUTURE, {}, 'day')
+  return day
 }

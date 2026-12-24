@@ -1,6 +1,6 @@
 import type { Change } from '../changes'
 import { msg, refuseIf, RuleError } from '../errors'
-import type { Account, Ledger, ListName, Satang } from '../types'
+import type { Account, Day, Ledger, ListName, Satang } from '../types'
 
 export const GONE = msg('This was changed or deleted somewhere else. Open it again to see it as it is now.')
 
@@ -26,3 +26,7 @@ export const edit = (table: ListName, opened: { id: number }, set: Record<string
 export const remove = (table: ListName, id: number): Change => ({ op: 'delete', table, match: { id }, count: 1 })
 export const checkBalance = (id: number, balance: Satang): Change => ({ op: 'check', table: 'accounts', match: { account_id: id, balance }, count: 1 })
 export const insert = (table: ListName, ...rows: Record<string, unknown>[]): Change => ({ op: 'insert', table, rows })
+
+/** Money that went out means the day was not one without spending. */
+export const spentOn = ({ no_spend_days }: Ledger, day: Day): Change[] =>
+  no_spend_days.some((d) => d.day === day) ? [{ op: 'delete', table: 'no_spend_days', match: { day } }] : []

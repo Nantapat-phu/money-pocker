@@ -65,17 +65,12 @@ export function adjustBalance(ledger: Ledger, input: { id: number; balance: stri
   ]
 }
 
-const PAID_FROM = ['subscriptions', 'installments', 'bills'] as const
-/** Hides the account. Its entries stay, and what was paid from it is paid from the main account from now on. */
+/** Hides the account. Its entries stay. What was paid from it asks for another account the next time. */
 export function removeAccount(ledger: Ledger, input: { id: number }, today: Day): Change[] {
   const account = activeAccount(ledger, input.id)
   const refusal = whyNotRemovable(account, balanceOf(ledger, account.id))
   if (refusal) throw refusal
-  const main = mainAccount(ledger.accounts)!.id
-  return [
-    edit('accounts', account, { removed_at: `${today}T12:00:00+07:00` }),
-    ...PAID_FROM.flatMap((table) => ledger[table].filter((plan) => plan.account_id === account.id).map((plan) => edit(table, plan, { account_id: main }))),
-  ]
+  return [edit('accounts', account, { removed_at: `${today}T12:00:00+07:00` })]
 }
 export function bringBack(ledger: Ledger, input: { id: number; name: string }): Change[] {
   const account = find(ledger, 'accounts', input.id)
