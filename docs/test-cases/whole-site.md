@@ -1,0 +1,23 @@
+# Whole site
+
+
+[How to read these tables](README.md)
+
+| ID | Covers | Level | What it proves | Given and when | Then |
+|---|---|---|---|---|---|
+| WEB-01 | K1 | check | The site costs 0 baht | Read the plans of Vercel, Supabase, Google Cloud and Gmail | All are free plans with no card that could be charged |
+| WEB-02 | K2 | live | The public link works on a phone and a computer | Open the link on a real phone and a real computer, signed out | Sign in opens with no error, and Watch demo works on both |
+| WEB-03 | K2, N6 | demo | No page scrolls sideways or cuts text | Open every page at 360, 390, 768, 1024, 1050 and 1440 px, in both languages and both sizes | Nothing is wider than the screen and no text leaves its box |
+| WEB-04 | K3 | unit | Every text exists in both languages | Compare the English and Thai text files | The same keys on both sides, none empty, and the same placeholders in each pair |
+| WEB-05 | K3 | demo | The first visit is in English | Open the site in a new browser whose language is Thai | English |
+| WEB-06 | K4 | unit | Rules do not depend on the screen or the database | Read every import in `src/domain` | None points to React, Next.js, Supabase, `src/features` or `src/app` |
+| WEB-07 | K4 | check | Each feature has its own folder | Read `src/features` | One folder per module in the system design. A feature uses another only through what it exports |
+| WEB-08 | K5 | check | The README explains the project and can be followed | Follow the README on a clean computer | It has the problem, features, system structure, how to run it and the live link. The site runs by following it |
+| WEB-09 | K6 | check | No secret or real data is in the repository | Scan every commit for keys, passwords, e-mail addresses and private files | Nothing is found. `.env` files are ignored and only names of settings are listed |
+| WEB-10 | K6 | check | No server secret reaches the browser | Build the site and search the browser files for the server key, the mail password and the job secret | None is there |
+| WEB-11 | K2 | demo | The site uses its own pickers | Look for `select` and for date, time and month inputs on every page | There are none. The site's own list, date and time pickers work with a mouse, a finger and a keyboard |
+| WEB-12 | K2 | demo | Everything can be used with a keyboard | Add an expense, open the bell and close a window without a mouse | The focus can always be seen. Escape closes a window and returns to the button that opened it |
+| WEB-13 | K2 | demo | Pages pass an automatic accessibility check | Run axe on every page, in both languages | No serious or critical problem |
+| WEB-14 | K2 | demo | Reduced motion is respected | Turn on reduced motion and open every page | Nothing slides, jumps or counts up. Every number and card is still shown |
+| WEB-15 | K2 | demo | A wrong address and a server error have their own pages | Open an address that does not exist. Then force an error on Overview | Both pages explain what happened and offer a way back. No code details are shown |
+| WEB-16 | K3 | unit | Money is written the same way everywhere | 1234.5, -640, 0 and 0.4 as whole baht. 1234.5 with satang | ฿1,235, -฿640, ฿0 and ฿0. Then ฿1,234.50 |

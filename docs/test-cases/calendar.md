@@ -1,0 +1,18 @@
+# Upcoming page
+
+
+[How to read these tables](README.md)
+
+| ID | Covers | Level | What it proves | Given and when | Then |
+|---|---|---|---|---|---|
+| CAL-01 | H1 | unit | December shows every due date in the sample | Load the sample and open December 2026 | 1 Dec Rent 1,500 and Payday. 5 Dec Laptop 1,500 and Credit card 640. 10 Dec Phone 550. 12 Dec Music family 60. 17 Dec Video plan 219. 20 Dec Payday. 25 Dec Cloud storage 35 |
+| CAL-02 | H1 | demo | Paid and unpaid dates look different without relying on colour | Look at Video plan (paid 17 Nov) and Cloud storage (due 25 Nov) | Video plan says Paid in words. Cloud storage does not |
+| CAL-03 | H1, F2 | demo | A shared plan shows the user's share and the full price | Open Music family on the calendar | 60, with a line that says it is the share of 240 split in 4 |
+| CAL-04 | H1 | demo | Paying from the calendar marks it as paid | Press Pay on Cloud storage on 25 Nov | It says Paid. One expense of 35 is added. The next one is on 25 Dec |
+| CAL-05 | H1 | unit | Something overdue does not disappear | Rent for 1 Dec is unpaid on 3 Dec, and still on 2 Jan | It is shown as overdue both days |
+| CAL-06 | H1 | unit | A due date is not spending until it is paid | Open December before paying anything | December spending is 0 |
+| CAL-07 | H2 | unit | Day 31 moves to the last day of a shorter month and comes back | A bill due on day 31. Look at Nov 2026, Dec 2026, Feb 2027 and Feb 2028 | 30 Nov, 31 Dec, 28 Feb, 29 Feb |
+| CAL-08 | H3 | demo | The calendar can be filtered by type | In December choose Subscriptions, Installments, Bills, then Money in | 3 plans. Laptop only. Rent, Phone and Credit card. The two paydays |
+| CAL-09 | B6, H1 | unit | A credit card bill is on its bill day with what is owed | Bill day 5, card at -640. Then a card at 0 | 5 Dec for 640. No event when nothing is owed |
+| CAL-10 | N5, H3 | unit | Paydays on the 30th and 31st show once in a 30-day month | Paydays 30 and 31, November then December | One payday on 30 Nov. Two in December |
+| CAL-11 | I1, H1 | unit | A loan is on the calendar only if it has a date | Mint's 300 is due 24 Nov, Ploy's 300 on 30 Nov, Mint's 219 has no date | 24 Nov and 30 Nov are shown. The 219 is only in Borrow and lend |
