@@ -4,8 +4,9 @@ import { useMemo, useState } from 'react'
 import { applyChanges } from '@/domain/apply-changes'
 import { importEntries } from '@/domain/commands/imports'
 import { FIELDS, guessFields, hasOnlyPlainAmounts, missingFields, withField, type Field } from '@/domain/import/columns'
+import { textOf } from '@/domain/import/cells'
 import { readRows, type ImportRow } from '@/domain/import/rows'
-import { accountBalances, entriesIn, totalOf } from '@/domain/ledger'
+import { accountBalances, entriesIn, lastBatch, totalOf } from '@/domain/ledger'
 import { baht } from '@/domain/money'
 import { periodOf } from '@/domain/periods'
 import type { Category } from '@/domain/types'
@@ -22,6 +23,7 @@ import { useSave } from '../site/use-save'
 import { ImportLine } from './import-line'
 import type { OpenedFile } from './import-page'
 import { Paged } from './paged'
+import { MOST_ROWS, tooMany, TOO_MANY } from './read-file'
 
 type Props = { file: OpenedFile; onCancel: () => void; onDone: (batchId: number, unsure: Set<number>) => void }
 
@@ -35,14 +37,17 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const { table } = file.sheets[sheet]!
   const [fields, setFields] = useState(() => guessFields(table))
   const [plainKind, setPlainKind] = useState<Category['kind']>('expense')
-  const [accountFor, setAccountFor] = useState<Record<string, number>>({})
+  const [sentTo, setSentTo] = useState<Record<string, number>>({})
   const [chosen, setChosen] = useState<Record<number, number>>({})
 
+  // an account can be removed on another device while this is open
+  const accountFor = useMemo(() => Object.fromEntries(Object.entries(sentTo).filter(([, id]) => ledger.accounts.some((a) => a.id === id && !a.removed_at))), [sentTo, ledger.accounts])
   const missing = missingFields(fields)
-  const rows = useMemo(() => (missingFields(fields).length ? [] : readRows({ ledger, today, table, fields, plainKind, accountFor, chosen, alsoCalled: tName, model })), [ledger, today, table, fields, plainKind, accountFor, chosen, tName, model])
+  const isTooLong = table.rows.length > MOST_ROWS
+  const rows = useMemo(() => (missingFields(fields).length || isTooLong ? [] : readRows({ ledger, today, table, fields, plainKind, accountFor, chosen, alsoCalled: tName, model })), [ledger, today, table, isTooLong, fields, plainKind, accountFor, chosen, tName, model])
   const ready = useMemo(() => rows.filter((row) => !row.problem).sort((a, b) => Number(b.isUnsure) - Number(a.isUnsure)), [rows])
   const left = rows.filter((row) => row.problem)
-  const input = useMemo(() => ({ fileName: file.name, rows: ready.map((row) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId })) }), [file.name, ready])
+  const input = useMemo(() => ({ fileName: file.name, lastBatchId: lastBatch(ledger), rows: ready.map((row) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId })) }), [file.name, ledger, ready])
   const after = useMemo(() => (input.rows.length ? applyChanges(ledger, importEntries(ledger, input, today)) : ledger), [ledger, input, today])
 
   const changeColumns = (next: Field[]) => {
@@ -62,7 +67,9 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   return (
     <div className="cards arrive import-preview">
       <section className="card is-roomy" style={{ '--span': 8 }}>
-        {missing.length > 0 ? (
+        {isTooLong ? (
+          <p className="hint is-warning" role="alert">{t(TOO_MANY, tooMany(table))}</p>
+        ) : missing.length > 0 ? (
           <>
             <h2 className="import-title">{t('Which column is it?')}</h2>
             <p className="hint is-warning" role="alert">
@@ -117,7 +124,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
             <button type="button" className="button is-plain" disabled={isSaving} onClick={onCancel}>{t('Cancel')}</button>
           </div>
         </AfterImport>
-        <Balances before={ledger} after={after} unknown={[...new Set(ready.flatMap((row) => (row.unknownAccount === null ? [] : [row.unknownAccount])))]} accountFor={accountFor} onChange={setAccountFor} />
+        <Balances before={ledger} after={after} unknown={[...new Set(ready.flatMap((row) => (row.unknownAccount === null ? [] : [row.unknownAccount])))]} accountFor={accountFor} onChange={setSentTo} />
         <section className="card import-columns">
           <h2>{t('Your columns')}</h2>
           <p className="sub note">{t('Left is your file, right is where it goes.')}</p>
@@ -134,7 +141,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
             const name = title || t('Column {number}', { number: i + 1 })
             return (
               <div key={i}>
-                <b>{name}</b>
+                <b>{name}{!title && <small className="sub">{textOf(table.rows[0]?.[i])}</small>}</b>
                 <Picker label={name} value={fields[i]!} onChange={(field) => changeColumns(withField(fields, i, field))} options={FIELDS.map((value) => ({ value, label: fieldName(t, value) }))} />
               </div>
             )

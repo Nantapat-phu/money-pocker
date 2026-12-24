@@ -6,6 +6,8 @@ import { countOf } from '@/i18n/format'
 export type Sheet = { name: string; table: Table }
 const MOST_BYTES = 5 * 1024 * 1024
 export const MOST_ROWS = 5000
+export const TOO_MANY = msg('There are {count} rows here. Bring in up to {max} at a time.')
+export const tooMany = ({ rows }: Table) => ({ count: countOf(rows.length), max: countOf(MOST_ROWS) })
 
 /** Opens a file on this device. The sheet that looks most like a list of entries comes first. */
 export async function readFile(file: File): Promise<Sheet[]> {
@@ -16,7 +18,8 @@ export async function readFile(file: File): Promise<Sheet[]> {
   if (file.size > MOST_BYTES) throw new RuleError(msg('This file is larger than 5 MB. Split it into smaller files.'))
 
   const read = type === 'xlsx' ? excelSheets(file) : csvSheet(file)
-  const sheets = await read.catch(() => {
+  const sheets = await read.catch((error) => {
+    if (error instanceof RuleError) throw error
     throw new RuleError(msg('This file could not be opened. It may be damaged, or not be what its name says.'))
   })
   const tables = sheets.flatMap(({ name, cells }) => {
@@ -24,10 +27,10 @@ export async function readFile(file: File): Promise<Sheet[]> {
     return table && table.rows.length ? [{ name, table }] : []
   })
   if (!tables.length) throw new RuleError(msg('There are no rows in this file.'))
-  const isUsable = ({ table }: Sheet) => missingFields(guessFields(table)).length === 0
+  const isUsable = ({ table }: Sheet) => missingFields(guessFields(table)).length === 0 && table.rows.length <= MOST_ROWS
   const sorted = tables.toSorted((a, b) => Number(isUsable(b)) - Number(isUsable(a)))
-  if (sorted[0]!.table.rows.length > MOST_ROWS) throw new RuleError(msg('This file has {count} rows. Bring in up to {max} at a time.'), { count: countOf(sorted[0]!.table.rows.length), max: countOf(MOST_ROWS) })
-  return sorted.filter(({ table }) => table.rows.length <= MOST_ROWS)
+  if (sorted[0]!.table.rows.length > MOST_ROWS) throw new RuleError(TOO_MANY, tooMany(sorted[0]!.table))
+  return sorted
 }
 
 async function excelSheets(file: File): Promise<{ name: string; cells: Cell[][] }[]> {
@@ -39,7 +42,11 @@ async function csvSheet(file: File): Promise<{ name: string; cells: Cell[][] }[]
   const text = decode(bytes)
   if (text.includes('\0')) throw new Error('not text')
   const { default: Papa } = await import('papaparse')
-  return [{ name: file.name, cells: Papa.parse<string[]>(text, { skipEmptyLines: 'greedy' }).data }]
+  const { data, errors } = Papa.parse<string[]>(text, { skipEmptyLines: 'greedy' })
+  // the lines after a quotation mark that is never closed all end up in one box
+  const broken = errors.find((error) => error.type === 'Quotes')
+  if (broken) throw new RuleError(msg('Row {row} has a quotation mark that is not closed. Correct it in the file, then choose it again.'), { row: countOf((broken.row ?? 0) + 1) })
+  return [{ name: file.name, cells: data }]
 }
 /** Excel on a Thai computer writes CSV in its own Thai letters, not in UTF-8. */
 function decode(bytes: ArrayBuffer): string {

@@ -8,7 +8,7 @@ import { accountNamed } from '../read-line'
 import type { Category, Day, Ledger, Satang } from '../types'
 import { timesUsual, usualAmount } from '../usual-amount'
 import { readAmount, readDay, textOf, type Cell } from './cells'
-import { hasOnlyPlainAmounts, isExpenseWord, isIncomeWord, type Field, type Table } from './columns'
+import { hasOnlyPlainAmounts, isEitherWay, isExpenseWord, isIncomeWord, type Field, type Table } from './columns'
 
 type Kind = Category['kind']
 export type Said = { message: string; params?: Params }
@@ -19,6 +19,8 @@ export type ImportRow = {
   /** The date and the amount as they are in the file, for a row that cannot be read. */
   typed: { day: string; amount: string }
   name: string
+  /** The file has no name for it, so it is called after its category. */
+  isNameless: boolean
   kind: Kind
   /** Above 0, or 0 when it cannot be read. */
   amount: Satang
@@ -103,6 +105,7 @@ export function readRows({ ledger, today, table, fields, plainKind, accountFor, 
     const known = typedAccount ? accountOf(typedAccount) : null
     return {
       index, name, kind, amount, notes,
+      isNameless: !typedName,
       day: date?.day ?? null,
       typed: { day: textOf(cell(row, 'day')), amount: ['amount', 'moneyIn', 'moneyOut'].map((field) => textOf(cell(row, field as Field))).filter(Boolean).join(' / ') },
       categoryId: category?.category.id ?? null,
@@ -131,7 +134,9 @@ function amountIn(cell: (field: Field) => Cell | undefined): { satang: Satang; i
   if (isIn && isOut) throw new RuleError(TWO_AMOUNTS)
   if (!isIn && !isOut) throw new RuleError(EMPTY_AMOUNT)
   const used = cell(isIn ? 'moneyIn' : 'moneyOut')
-  return { ...readAmount(used), cell: used, kind: isIn ? 'income' : 'expense' }
+  const amount = readAmount(used)
+  // less than nothing came in, such as a payment that was taken back. Money out is often written with a minus sign
+  return { ...amount, cell: used, kind: isIn && amount.satang > 0 ? 'income' : 'expense' }
 }
 
 /** Looks a category up by what was chosen, by what the file says, and then by the name of the entry. */
@@ -148,22 +153,23 @@ function categoryFinder(ledger: Ledger, alsoCalled: (name: string) => string, mo
     const category = byId(chosenId) ?? sure ?? fallback[kind]
     return category ? { category, isUnsure: !sure } : null
   }
-  return Object.assign(find, { isIncome: (typed: string) => typed !== '' && !called('expense', typed) && called('income', typed) !== undefined })
+  return Object.assign(find, { isIncome: (typed: string) => typed !== '' && !called('expense', typed) && called('income', typed) !== undefined && !isEitherWay(typed) })
 }
 
 /** Leaves out as many equal rows as the site has already, and tells of equal rows inside the file. */
 function markRepeats(rows: ImportRow[], ledger: Ledger): ImportRow[] {
   const keyOf = (day: Day, name: string, signed: Satang) => `${day} ${signed} ${lower(name)}`
   const there = countBy(ledger.transactions, (t) => keyOf(t.happened_on, t.name, change(t)))
-  const rowKey = (row: ImportRow) => (row.problem ? null : keyOf(row.day!, row.name, row.kind === 'income' ? row.amount : -row.amount))
+  const rowKey = (row: ImportRow, name = row.name) => (row.problem ? null : keyOf(row.day!, name, row.kind === 'income' ? row.amount : -row.amount))
   const marked = rows.map((row): ImportRow => {
-    const key = rowKey(row)
-    const left = key === null ? 0 : (there.get(key) ?? 0)
-    if (!left) return row
-    there.set(key!, left - 1)
+    // one that was called after its category had maybe another category then
+    const names = row.isNameless ? [row.name, ...ledger.categories.map((c) => c.name)] : [row.name]
+    const key = names.map((name) => rowKey(row, name)).find((key) => key !== null && there.get(key))
+    if (!key) return row
+    there.set(key, there.get(key)! - 1)
     return { ...row, problem: { message: msg('Already in your entries.') } }
   })
-  const inFile = countBy(marked, rowKey)
+  const inFile = countBy(marked, (row) => rowKey(row))
   return marked.map((row) => ((inFile.get(rowKey(row)) ?? 0) > 1 && !row.problem ? { ...row, notes: [...row.notes, { message: msg('Another row in this file looks the same.') }] } : row))
 }
 function countBy<T, K>(items: T[], key: (item: T) => K) {

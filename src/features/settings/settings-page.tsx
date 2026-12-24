@@ -75,7 +75,7 @@ function YourData() {
   return (
     <section className="card is-roomy your-data">
       <h2>{t('Your data')}</h2>
-      <p className="sub">{t('Bring in entries you already have, or take a copy of everything.')}</p>
+      <p className="sub">{t('Bring in the entries you already have.')}</p>
       <div className="row"><Link className="button" href={`${base}/import`}>{t('Import')}</Link></div>
     </section>
   )

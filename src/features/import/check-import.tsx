@@ -67,9 +67,9 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
             <ImportLine
               key={entry.id}
               name={entry.name}
-              kind={entry.kind as 'income' | 'expense'}
+              kind={entry.kind as 'income' | 'expense' | 'transfer'}
               amount={entry.amount}
-              categoryId={entry.category_id!}
+              categoryId={entry.category_id}
               onCategory={async (categoryId) => (await save('moveImported', { opened: entry, categoryId })) && setMoved((now) => new Set(now).add(entry.id))}
               isUnsure={entry.to_check && unsure.has(entry.id) && !moved.has(entry.id)}
               about={`${dates.shortYear(entry.happened_on)}, ${tName(ledger.accounts.find((a) => a.id === entry.account_id)!.name)}`}

@@ -58,3 +58,6 @@ export function longestRun(counts: number[]) {
   for (const count of counts) longest = Math.max(longest, (run = count ? run + 1 : 0))
   return longest
 }
+
+/** The newest file that was imported. */
+export const lastBatch = ({ import_batches }: Ledger) => import_batches.reduce((last, batch) => Math.max(last, batch.id), 0)

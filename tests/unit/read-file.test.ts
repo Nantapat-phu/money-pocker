@@ -29,6 +29,11 @@ test('a sheet with entries goes before one without', async () => {
   const sheets = await readFile(await excel({ Notes: [['Hello', 'there'], ['a', 'b']], Q4: [HEADER, [new Date('2026-10-01'), 'Tea', 'Food', -5, 'Cash', '']] }))
   expect(sheets.map((s) => s.name)).toEqual(['Q4', 'Notes'])
 })
+test('a sheet that is too long is still there to choose, after one that fits', async () => {
+  const rows = (count: number) => [['Date', 'Amount'], ...Array.from({ length: count }, () => ['1/10/2026', -5])]
+  const sheets = await readFile(await excel({ Long: rows(5001), Short: rows(3) }))
+  expect(sheets.map((s) => [s.name, s.table.rows.length])).toEqual([['Short', 3], ['Long', 5001]])
+})
 test('a CSV file from Excel on a Thai computer is read', async () => {
   // "ชา" in the letters of Windows
   const bytes = new Uint8Array([...new TextEncoder().encode('Date;Item;Amount\n1/11/2026;'), 0xaa, 0xd2, ...new TextEncoder().encode(';-5')])
@@ -43,5 +48,6 @@ test('IMP-10 what cannot be read says why', async () => {
   expect(await refusal(csv('%PDF-1.7 and so on', 'a.xlsx'))).toContain('could not be opened')
   expect(await refusal(csv('%PDF\0', 'a.csv'))).toContain('could not be opened')
   expect(await refusal(csv(header))).toBe('There are no rows in this file.')
-  expect(await refusal(csv(header + '1/11/2026,-5\n'.repeat(5001)))).toBe('This file has {count} rows. Bring in up to {max} at a time.')
+  expect(await refusal(csv(header + '1/11/2026,-5\n'.repeat(5001)))).toBe('There are {count} rows here. Bring in up to {max} at a time.')
+  expect(await refusal(csv(header + '1/11/2026,"5" baht\n2/11/2026,-6\n'))).toContain('Row {row} has a quotation mark that is not closed.')
 })

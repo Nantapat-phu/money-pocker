@@ -10,6 +10,7 @@
   },
   "type": ["type", "kind", "ประเภท", "ชนิด"],
   "ignored": ["balance", "คงเหลือ", "to account", "เข้าบัญชี"],
+  "eitherWay": ["other", "others", "gift", "gifts", "อื่น ๆ", "อื่นๆ", "ของขวัญ"],
   "income": ["income", "in", "money in", "credit", "รายรับ", "รับ", "เงินเข้า"],
   "expense": ["expense", "expenses", "spending", "out", "money out", "debit", "รายจ่าย", "จ่าย", "เงินออก"]
 }

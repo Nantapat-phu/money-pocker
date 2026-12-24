@@ -5,7 +5,6 @@ import { useState, useTransition } from 'react'
 import { useI18n } from '@/i18n/provider'
 import { FormError } from '@/ui/field'
 import { signOut } from '../auth/actions'
-import { isReady } from '../site/pages'
 import { useSite } from '../site/site-provider'
 import { deleteAccount } from './actions'
 import { AboutYou } from './about-you'
@@ -43,7 +42,7 @@ function SignedIn() {
 
 function DeleteAccount() {
   const { t } = useI18n()
-  const { base, mode } = useSite()
+  const { mode } = useSite()
   const [isAsking, setAsking] = useState(false)
   const [message, setMessage] = useState('')
   const [isDeleting, startDeleting] = useTransition()
@@ -69,7 +68,6 @@ function DeleteAccount() {
       <h2>{t('Delete account')}</h2>
       <p className="sub">{t('Removes your profile, accounts and every entry. This cannot be undone, so download a copy first.')}</p>
       <div className="card-end">
-        {isReady('import') && <Link className="button" href={`${base}/import#export`}>{t('Download a copy')}</Link>}
         <button type="button" className="button warns" aria-expanded={isAsking} disabled={isDeleting} onClick={() => ask(!isAsking)}>{t('Delete account')}</button>
       </div>
       {isAsking && (

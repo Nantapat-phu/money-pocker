@@ -1,4 +1,4 @@
-import { textOf, type Cell, readAmount } from './cells'
+import { isLikeDay, readAmount, textOf, type Cell } from './cells'
 import words from './column-words.json'
 
 /** What a column of a file can be. */
@@ -13,12 +13,29 @@ const isOneOf = (list: string[], cell: Cell | undefined) => list.includes(clean(
 
 export const isIncomeWord = (cell: Cell | undefined) => isOneOf(words.income, cell)
 export const isExpenseWord = (cell: Cell | undefined) => isOneOf(words.expense, cell)
+/** A category such as Gift can be money in or out, so its name does not tell. */
+export const isEitherWay = (category: string) => isOneOf(words.eitherWay, category)
+/** Too short to mean something inside a longer title, such as "Amount in THB". */
+const ONLY_ALONE = ['in', 'out']
+const holdsOne = (title: string, list: string[]) => list.some((word) => holds(title, word))
+const amountOf = (cell: Cell | undefined) => {
+  try {
+    return readAmount(cell).satang
+  } catch {
+    return null
+  }
+}
 
 /** What each column most likely is. A title that is exactly a known word goes before one that only holds it. */
 export function guessFields({ header, rows }: Table): Field[] {
   const fields = header.map((): Field => 'none')
   const titles = header.map(clean)
-  const isFree = (field: Field) => !fields.includes(field) && !(field === 'amount' && (fields.includes('moneyIn') || fields.includes('moneyOut')))
+  const isFree = (field: Field) => !clashesOf(field).some((other) => fields.includes(other))
+  /** The kind when the column holds words such as Income, or else this. */
+  const kindOr = (i: number, other: Field) => (rows.some((row) => isIncomeWord(row[i]) || isExpenseWord(row[i])) ? 'kind' : other)
+  const giveTitle = (i: number, field: Field) => {
+    if (fields[i] === 'none' && isFree(field)) fields[i] = field
+  }
   const give = (matches: (title: string, word: string) => boolean) => {
     for (const [field, known] of Object.entries(words.fields) as [Field, string[]][]) {
       const at = known.map((word) => titles.findIndex((title, i) => fields[i] === 'none' && title && matches(title, word) && !words.ignored.some((other) => holds(title, other)))).find((i) => i >= 0)
@@ -27,17 +44,19 @@ export function guessFields({ header, rows }: Table): Field[] {
   }
   give((title, word) => title === word)
   titles.forEach((title, i) => {
-    if (fields[i] !== 'none' || !words.type.includes(title)) return
-    const says = rows.some((row) => isIncomeWord(row[i]) || isExpenseWord(row[i])) ? 'kind' : 'category'
-    if (isFree(says)) fields[i] = says
+    if (words.type.includes(title)) giveTitle(i, kindOr(i, 'category'))
+    // one column for both, such as "Income/Expense"
+    else if (holdsOne(title, words.fields.moneyIn) && holdsOne(title, words.fields.moneyOut)) giveTitle(i, kindOr(i, 'amount'))
   })
-  give(holds)
+  give((title, word) => !ONLY_ALONE.includes(word) && holds(title, word))
   return fields
 }
 
-/** Another choice for one column. Every field is used once, and an amount is either one column or money in and out. */
+/** Every field is used once, and an amount is either one column or money in and out. */
+const clashesOf = (field: Field): Field[] => (field === 'none' ? [] : field === 'amount' ? ['amount', 'moneyIn', 'moneyOut'] : field === 'moneyIn' || field === 'moneyOut' ? [field, 'amount'] : [field])
+/** Another choice for one column. */
 export function withField(fields: Field[], at: number, field: Field): Field[] {
-  const clashes: Field[] = field === 'none' ? [] : field === 'amount' ? ['amount', 'moneyIn', 'moneyOut'] : field === 'moneyIn' || field === 'moneyOut' ? [field, 'amount'] : [field]
+  const clashes = clashesOf(field)
   return fields.map((now, i) => (i === at ? field : clashes.includes(now) ? 'none' : now))
 }
 /** What a file cannot do without. */
@@ -46,17 +65,10 @@ export const missingFields = (fields: Field[]): ('day' | 'amount')[] => [
   ...(['amount', 'moneyIn', 'moneyOut'] as const).some((field) => fields.includes(field)) ? [] : (['amount'] as const),
 ] // prettier-ignore
 
-/** True when nothing in the file says whether an amount came in or went out. */
+/** True when nothing says of some amounts whether they came in or went out. */
 export function hasOnlyPlainAmounts({ rows }: Table, fields: Field[]): boolean {
-  const at = fields.indexOf('amount')
-  return at >= 0 && !fields.includes('kind') && !rows.some((row) => isBelowZero(row[at]))
-}
-function isBelowZero(cell: Cell | undefined) {
-  try {
-    return readAmount(cell).satang < 0
-  } catch {
-    return false
-  }
+  const [at, kind] = [fields.indexOf('amount'), fields.indexOf('kind')]
+  return at >= 0 && (kind < 0 || rows.some((row) => textOf(row[kind]) === '' && textOf(row[at]) !== '')) && !rows.some((row) => (amountOf(row[at]) ?? 0) < 0)
 }
 
 const HEADER_WITHIN = 20
@@ -69,5 +81,7 @@ export function tableIn(cells: Cell[][]): Table | null {
   const isComplete = (row: Cell[]) => missingFields(guessFields({ header: headerOf(row), rows: [] })).length === 0
   const at = [first.findIndex(isComplete), first.findIndex((row) => row.filter((cell) => textOf(cell) !== '').length > 1)].find((i) => i >= 0)
   if (at === undefined) return null
-  return { header: headerOf(filled[at]!), rows: filled.slice(at + 1) }
+  // a file without names for its columns starts with an entry
+  const isEntry = !isComplete(filled[at]!) && filled[at]!.some(isLikeDay) && filled[at]!.some((cell) => amountOf(cell) !== null)
+  return isEntry ? { header: filled[at]!.map(() => ''), rows: filled.slice(at) } : { header: headerOf(filled[at]!), rows: filled.slice(at + 1) }
 }

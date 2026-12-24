@@ -167,14 +167,14 @@ function lastDayNumbered(number: number, today: Day): Day {
 function callsOf(all: Account[]) {
   const main = mainAccount(all)!
   const accounts = [main, ...all.filter((a) => !a.removed_at && a.id !== main.id)] // the main one is looked at first
-  return accounts.flatMap((account) => {
+  const names = accounts.map((account) => ({ word: account.name.toLowerCase(), account })) // a name goes before a bank with the same name
+  return names.concat(accounts.flatMap((account) => {
     const bank = account.bank_name?.toLowerCase()
     return [
-      account.name.toLowerCase(),
       ...(bank ? [bank, ...words.banks.filter((names) => names.some((name) => bank.includes(name))).flat()] : []),
       ...(account.kind === 'bank' ? [] : words.accountKinds[account.kind]),
     ].map((word) => ({ word, account }))
-  })
+  }))
 }
 /** The account that is called exactly this, or that a card with this name pays from. */
 export function accountNamed(name: string, { accounts, cards }: Pick<Ledger, 'accounts' | 'cards'>): Account | null {

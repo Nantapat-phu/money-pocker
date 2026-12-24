@@ -8,9 +8,10 @@ import { useSite } from '../site/site-provider'
 
 type Props = {
   name: string
-  kind: Category['kind']
+  kind: Category['kind'] | 'transfer'
   amount: Satang
-  categoryId: number
+  /** Nothing for an entry that was changed to a transfer. */
+  categoryId: number | null
   onCategory: (id: number) => unknown
   isUnsure: boolean
   about: string
@@ -23,18 +24,18 @@ type Props = {
 export function ImportLine({ name, kind, amount, categoryId, onCategory, isUnsure, about, tick, notes = [] }: Props) {
   const { t, tName } = useI18n()
   const { ledger } = useSite()
-  const category = ledger.categories.find((c) => c.id === categoryId)!
+  const category = ledger.categories.find((c) => c.id === categoryId)
   const choices = ledger.categories.filter((c) => c.kind === kind && (!c.is_hidden || c.id === categoryId))
   return (
     <li className={cx('import-line', tick !== undefined && 'has-tick')}>
       {tick}
-      <span className={cx('emoji-dot', category.necessity === 'want' && 'is-want')} aria-hidden>{category.emoji}</span>
+      <span className={cx('emoji-dot', category?.necessity === 'want' && 'is-want')} aria-hidden>{category?.emoji ?? '💸'}</span>
       <span className="main">
         <b>{name}</b> {isUnsure && <span className="pill is-near">{t('Not sure')}</span>}
         <small className="sub">{about}</small>
         {notes.map((note) => <small key={note} className="import-note">{note}</small>)}
       </span>
-      <Picker label={t('Category for {name}', { name })} value={categoryId} onChange={onCategory} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />
+      {categoryId !== null && <Picker label={t('Category for {name}', { name })} value={categoryId} onChange={onCategory} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />}
       <span className={cx('amount', kind === 'income' && 'is-in')}>{kind === 'income' && '+'}{bahtOf(amount)}</span>
     </li>
   )

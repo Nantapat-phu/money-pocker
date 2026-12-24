@@ -86,7 +86,9 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
       show(applyChanges(latest.current, planned))
       return latest.current
     }
-    const outcome = await runCommand(name, input).catch(() => {
+    const outcome = await runCommand(name, input).catch(async () => {
+      // it can be saved all the same, when only the answer was lost
+      reloadLedger().then(show, () => {})
       throw new RuleError(msg('Not saved. Check your connection and try again.'))
     })
     if (!outcome.ok) {

@@ -22,6 +22,16 @@ describe('columns', () => {
     expect(guessFields({ header: ['Transaction date', 'Description', 'Amount (THB)', 'Balance', 'Paid from'], rows: [] })).toEqual(['day', 'name', 'amount', 'none', 'account'])
     expect(guessFields({ header: ['วันที่', 'รายการ', 'หมวดหมู่', 'จำนวนเงิน (บาท)', 'บัญชี'], rows: [] })).toEqual(['day', 'name', 'category', 'amount', 'account'])
   })
+  test('a title that only holds a short word is not money in or out', () => {
+    expect(guessFields({ header: ['Date', 'Item', 'Amount in THB'], rows: [] })).toEqual(['day', 'name', 'amount'])
+    expect(guessFields({ header: ['Date', 'In', 'Out'], rows: [] })).toEqual(['day', 'moneyIn', 'moneyOut'])
+  })
+  test('one column for money in and out is a signed amount or the kind', () => {
+    for (const title of ['Debit/Credit', 'ถอนเงิน/ฝากเงิน', 'Money in/out']) expect(guessFields({ header: ['Date', title], rows: [['1/11/2026', -65]] })).toEqual(['day', 'amount'])
+    expect(guessFields({ header: ['Date', 'Amount', 'Income/Expense'], rows: [['1/11/2026', 65, 'Expense']] })).toEqual(['day', 'amount', 'kind'])
+    // an amount is there already
+    expect(guessFields({ header: ['Date', 'Amount', 'Total income'], rows: [] })).toEqual(['day', 'amount', 'none'])
+  })
   test('a column called Type is what it holds', () => {
     expect(guessFields({ header: ['Date', 'Type', 'Amount'], rows: [['1/11/2026', 'Expense', 5], ['2/11/2026', 'Income', 6]] })).toEqual(['day', 'kind', 'amount'])
     expect(guessFields({ header: ['Date', 'Type', 'Amount'], rows: [['1/11/2026', 'Food', 5]] })).toEqual(['day', 'category', 'amount'])
@@ -43,6 +53,8 @@ describe('columns', () => {
     expect(tableIn(cells)).toEqual({ header: ['Date', 'Item', 'Amount'], rows: [['1/11/2026', 'Tea', -45]] })
     expect(tableIn([['Detail', 'Group'], ['Tea', 'Drinks']])).toEqual({ header: ['Detail', 'Group'], rows: [['Tea', 'Drinks']] })
     expect(tableIn([])).toBeNull()
+    // without names the first row is an entry like the others
+    expect(tableIn([['1/11/2026', 'Tea', '-45'], ['2/11/2026', 'Pen', '-5']])).toEqual({ header: ['', '', ''], rows: [['1/11/2026', 'Tea', '-45'], ['2/11/2026', 'Pen', '-5']] })
     // a column without a name still has one to choose it by
     expect(tableIn([['Date', null, 'Amount'], ['1/11/2026', 'Tea', -45]])!.header).toEqual(['Date', '', 'Amount'])
   })
@@ -54,6 +66,9 @@ describe('dates', () => {
     expect(day('03/04/2026')).toBe('2026-04-03')
     expect(['22 Nov 2026', '22-Nov-26', 'Sunday 22 November 2026', '2026-11-22', '2026/11/22', '22.11.2026', '22/11/26', '22/11/2026 14:30', '2026-11-22T14:30:00', 'Nov 22, 2026', ' 22 พ.ย. 2569 ', '๒๒/๑๑/๒๕๖๙'].map(day)).toEqual(Array(12).fill(TODAY))
     expect(day(new Date('2026-11-22T14:30:00Z'))).toBe(TODAY)
+  })
+  test('the time after a date without a year is not its year', () => {
+    for (const cell of ['22/11 14:30', '22 Nov 14:30', '22/11 09.15']) expect(refusal(() => day(cell))).toBe('This date cannot be read.')
   })
   test('IMP-16 a wrong date says why', () => {
     expect(refusal(() => day('31/02/2026'))).toBe('This date does not exist.')
@@ -83,6 +98,7 @@ describe('amounts', () => {
     expect(readAmount('12.345')).toEqual({ satang: 1235, isRounded: true })
     expect(readAmount(-1.005)).toEqual({ satang: -101, isRounded: true })
     expect(readAmount('65.000')).toEqual({ satang: 6500, isRounded: false })
+    expect(refusal(() => satang('-9999999999.999'))).toBe('This amount cannot be read.')
     expect(readAmount(0.1 + 0.2).isRounded).toBe(false)
     expect(one(['1/11/2026', 'Tea', '', '-12.345', '', '']).notes).toEqual([{ message: 'The amount was rounded from {from}.', params: { from: '-12.345' } }])
   })
@@ -111,11 +127,25 @@ describe('amounts', () => {
     expect(preview(rows, { plainKind: 'income' }).map((row) => row.kind)).toEqual(['income', 'income', 'income'])
     // a category that is only for income says it by itself
     expect(one(['1/11/2026', 'From home', 'Allowance', 8000, '', '']).kind).toBe('income')
+    // these two can be either
+    expect(one(['1/11/2026', 'Stamps', 'Other', 65, '', ''])).toMatchObject({ kind: 'expense', isUnsure: true })
+    expect(one(['1/11/2026', 'Mug for Mint', 'Gift', 300, '', '']).kind).toBe('expense')
   })
   test('a column that says income or spending is followed', () => {
     const fields: Field[] = ['day', 'kind', 'amount']
     const rows = preview([], { table: { header: ['Date', 'Type', 'Amount'], rows: [['1/11/2026', 'Income', 500], ['1/11/2026', 'รายจ่าย', 65], ['1/11/2026', 'Transfer', 10], ['1/11/2026', '', -5]] }, fields })
     expect(rows.map((row) => (row.problem ? row.problem.message : row.kind))).toEqual(['income', 'expense', 'Only income and spending come in. Add this one by hand.', 'expense'])
+  })
+  test('a row without a kind, in a file without minus signs, is what the user says', () => {
+    const fields: Field[] = ['day', 'kind', 'amount']
+    const table = { header: ['Date', 'Type', 'Amount'], rows: [['1/11/2026', 'Income', 500], ['1/11/2026', '', 70]] as Cell[][] }
+    expect(hasOnlyPlainAmounts(table, fields)).toBe(true)
+    expect(preview([], { table, fields }).map((row) => row.kind)).toEqual(['income', 'expense'])
+    expect(hasOnlyPlainAmounts({ ...table, rows: table.rows.slice(0, 1) }, fields)).toBe(false)
+  })
+  test('less than nothing in Money in is money out', () => {
+    const table = { header: ['Date', 'In', 'Out'], rows: [['1/11/2026', -65, ''], ['1/11/2026', '', -45]] as Cell[][] }
+    expect(preview([], { table, fields: ['day', 'moneyIn', 'moneyOut'] }).map((row) => [row.kind, row.amount])).toEqual([['expense', 6500], ['expense', 4500]])
   })
 })
 
@@ -150,6 +180,10 @@ describe('categories and accounts', () => {
     expect(known.map((row) => [row.accountId, row.unknownAccount])).toEqual([[ACCOUNT.Cash, null], [ACCOUNT.Everyday, null], [ACCOUNT.Everyday, null], [ACCOUNT.Wallet, null], [ACCOUNT.Everyday, '']])
     expect(one(['1/11/2026', 'Tea', '', -45, '', ''], { accountFor: { '': ACCOUNT.Cash } }).accountId).toBe(ACCOUNT.Cash)
   })
+  test('the name of an account goes before the bank of another', () => {
+    const ledger = { ...nov, accounts: nov.accounts.map((a) => (a.id === ACCOUNT.Cash ? { ...a, name: 'KBank' } : a)) }
+    expect(one(['1/11/2026', 'Tea', '', -45, 'KBank', ''], { ledger }).accountId).toBe(ACCOUNT.Cash)
+  })
 })
 
 describe('rows that are there already', () => {
@@ -162,10 +196,16 @@ describe('rows that are there already', () => {
     const rows = preview([bts, bts])
     expect(rows.map((row) => [row.problem, said(row.notes[0])])).toEqual(Array(2).fill([null, 'Another row in this file looks the same.']))
   })
+  test('IMP-24 a row without a name is known again, also when its category was changed', () => {
+    const rows = preview([['1/11/2026', '', '', -65, '', '']], { chosen: { 0: CATEGORY.Shopping! } })
+    expect(rows[0]).toMatchObject({ name: 'Shopping', problem: null })
+    const after = applyChanges(nov, importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: rows.map(asInput) }, TODAY))
+    expect(said(one(['1/11/2026', '', '', -65, '', ''], { ledger: after }).problem)).toBe('Already in your entries.')
+  })
   test('IMP-24 the same file again adds nothing, and one more of the same does', () => {
     const bts: Cell[] = ['23/10/2026', 'BTS', '', -45, '', '']
     const ready = preview([bts, bts])
-    const after = applyChanges(nov, importEntries(nov, { fileName: 'a.csv', rows: ready.map(asInput) }, TODAY))
+    const after = applyChanges(nov, importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: ready.map(asInput) }, TODAY))
     expect(preview([bts, bts], { ledger: after }).map((row) => said(row.problem))).toEqual(Array(2).fill('Already in your entries.'))
     expect(preview([bts, bts, bts], { ledger: after }).map((row) => said(row.problem))).toEqual(['Already in your entries.', 'Already in your entries.', null])
   })
@@ -179,7 +219,7 @@ const asInput = (row: ReturnType<typeof one>) => ({ day: row.day!, name: row.nam
 
 describe('saving', () => {
   const rows = preview([['1/11/2026', 'Pen', 'Education', -100, 'Everyday', ''], ['1/11/2026', 'Snack', 'Food', -45, 'Cash', '']]).map(asInput)
-  const after = applyChanges(nov, importEntries(nov, { fileName: 'my-money.csv', rows }, TODAY))
+  const after = applyChanges(nov, importEntries(nov, { fileName: 'my-money.csv', lastBatchId: 0, rows }, TODAY))
   const added = after.transactions.slice(57)
   test('IMP-20 balances and spending change', () => {
     const balances = accountBalances(after)
@@ -204,7 +244,7 @@ describe('saving', () => {
     expect(refusal(() => tickImported(nov, { id: 1, isRight: false }))).not.toBeNull()
   })
   test('what the server is sent is checked like a form', () => {
-    const send = (changed: object, today = TODAY) => refusal(() => importEntries(nov, { fileName: 'a.csv', rows: [rows[0]!, { ...rows[1]!, ...changed }] as typeof rows }, today))
+    const send = (changed: object, today = TODAY) => refusal(() => importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: [rows[0]!, { ...rows[1]!, ...changed }] as typeof rows }, today))
     expect(send({})).toBeNull()
     expect(send({ day: '2026-11-23' })).toContain('future')
     expect(send({ amount: 0 })).not.toBeNull()
@@ -214,12 +254,17 @@ describe('saving', () => {
     expect(send({ accountId: 99 })).not.toBeNull()
     expect(send({ kind: 'transfer' })).not.toBeNull()
     expect(send({ name: '' })).not.toBeNull()
-    expect(refusal(() => importEntries(nov, { fileName: 'a.csv', rows: [] }, TODAY))).toBe('There is nothing to import.')
-    expect(refusal(() => importEntries(nov, { fileName: 'a.csv', rows: Array(5001).fill(rows[0]) }, TODAY))).toBe('Up to {max} are allowed.')
+    expect(refusal(() => importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: [] }, TODAY))).toBe('There is nothing to import.')
+    expect(refusal(() => importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: Array(5001).fill(rows[0]) }, TODAY))).toBe('Up to {max} are allowed.')
   })
-  test('a day with spending is no longer one without', () => {
-    const quiet = { ...nov, no_spend_days: [{ day: '2026-11-01' }, { day: '2026-11-02' }] }
-    expect(applyChanges(quiet, importEntries(quiet, { fileName: 'a.csv', rows }, TODAY)).no_spend_days).toEqual([{ day: '2026-11-02' }])
+  test('a file that came in already is not saved a second time', () => {
+    expect(refusal(() => importEntries(after, { fileName: 'my-money.csv', lastBatchId: 0, rows }, TODAY))).toContain('Another file came in just now.')
+    expect(refusal(() => importEntries(after, { fileName: 'my-money.csv', lastBatchId: 1, rows }, TODAY))).toBeNull()
+  })
+  test('spending of today takes the mark of a day without it, and older marks stay for an undo', () => {
+    const quiet = { ...nov, no_spend_days: [{ day: '2026-11-01' }, { day: TODAY }] }
+    const rows = preview([['1/11/2026', 'Pen', 'Education', -100, '', ''], ['22/11/2026', 'Snack', 'Food', -45, '', '']]).map(asInput)
+    expect(applyChanges(quiet, importEntries(quiet, { fileName: 'a.csv', lastBatchId: 0, rows }, TODAY)).no_spend_days).toEqual([{ day: '2026-11-01' }])
   })
   test('IMP-28 5,000 rows are read quickly', () => {
     const ledger = { ...nov, transactions: [...nov.transactions, ...Array.from({ length: 3000 }, (_, i) => entry({ id: 100 + i, name: `Thing ${i}` }))] }
