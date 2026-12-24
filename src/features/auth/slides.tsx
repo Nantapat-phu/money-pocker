@@ -8,8 +8,10 @@ import type { Day } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { DayTip } from '@/ui/day-tip'
 import { HeatGrid, HeatScale, useEntryCount } from '@/ui/heat-grid'
 import { RollingNumber } from '@/ui/rolling-number'
+import { Segments } from '@/ui/segments'
 import { spendingTone } from '@/ui/spending-tone'
 import { CardDeck } from '../accounts/card-deck'
 import type { Showcase } from './showcase-data'
@@ -29,8 +31,6 @@ export function CalendarSlide({ data }: Props) {
   const on = (day: Day) => data.entries.filter((e) => e.day === day)
   const total = (day: Day, kind: string) => sum(on(day), (e) => (e.kind === kind ? e.amount : 0))
   const place = open ? offset + dayOfMonth(open) - 1 : 0
-  const isLow = place >= 21
-  const isLeft = place % 7 < 4
 
   return (
     <>
@@ -68,8 +68,7 @@ export function CalendarSlide({ data }: Props) {
           )
         })}
         {open && (
-          <div role="tooltip" className={cx('slide-day-list', isLow && 'is-above', isLeft ? 'is-after' : 'is-before')} style={{ '--column': place % 7, '--row': Math.floor(place / 7) }}>
-            <p className="row"><strong>{dates.long(open)}</strong><span className="sub">{entries(on(open).length)}</span></p>
+          <DayTip place={place} rows={6} title={dates.long(open)} aside={entries(on(open).length)}>
             <ul className="lines">
               {on(open).map((e) => (
                 <li key={e.id}>
@@ -78,7 +77,7 @@ export function CalendarSlide({ data }: Props) {
                 </li>
               ))}
             </ul>
-          </div>
+          </DayTip>
         )}
       </div>
     </>
@@ -150,10 +149,8 @@ export function BalancesSlide({ data }: Props) {
   )
 }
 
-const SEGMENTS = 20
 export function ForecastSlide({ data }: Props) {
   const { t, dates } = useI18n()
-  const filled = Math.min(1, Math.max(0, data.saving / data.goal)) * SEGMENTS
   const missing = data.goal - data.saving
   return (
     <>
@@ -162,11 +159,7 @@ export function ForecastSlide({ data }: Props) {
       <p className="slide-advice">
         {t('Your goal is {goal}. Spend {amount} less a day on wants and you reach it.', { goal: baht(data.goal), amount: baht(Math.ceil(missing / data.daysLeft / 100) * 100) })}
       </p>
-      <div className="slide-segments" aria-hidden>
-        {Array.from({ length: SEGMENTS }, (_, i) => (
-          <i key={i} style={{ '--delay': `${160 + i * 28}ms`, '--filled': `${Math.min(1, Math.max(0, filled - i)) * 100}%` }} />
-        ))}
-      </div>
+      <Segments part={data.saving / data.goal} />
       <BalanceLine data={data} />
       <p className="row note"><span>{dates.long(data.period.start)}</span><span>{t('Dotted: estimated balance until {day}', { day: dates.long(data.period.end) })}</span></p>
     </>

@@ -1,0 +1,10 @@
+.segments { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 0.3125rem; }
+.segments i { height: var(--segment, 2.5rem); overflow: hidden; border-radius: 0.5rem; background: var(--color-orange-dark); transform-origin: bottom; }
+.segments i::before { content: ''; display: block; width: var(--filled); height: 100%; background: #ffffff; transition: width 0.4s var(--ease-out); }
+@media (prefers-reduced-motion: no-preference) {
+  .segments i { animation: segment 0.4s var(--ease-out) var(--delay) backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .segments i::before { transition: none; }
+}
+@keyframes segment { from { transform: scaleY(0); } }

@@ -1,0 +1,11 @@
+.day-tip { --cell: calc((100% + var(--space)) / 7); --line: calc((100% + var(--space)) / var(--rows)); position: absolute; z-index: 4; left: calc(var(--cell) * (var(--column) + 1)); top: calc(var(--line) * var(--row)); width: 17rem; padding: 0.875rem 1rem; border: 1px solid var(--color-edge); border-radius: 1.125rem; background: #ffffff; pointer-events: none; }
+.day-tip.is-dark { border-color: var(--color-ink); background: var(--color-ink); color: #ffffff; }
+.day-tip.is-before { left: calc(var(--cell) * var(--column) - 17rem - var(--space)); }
+.day-tip.is-above { top: calc(var(--line) * (var(--row) + 1) - var(--space)); transform: translateY(-100%); }
+.day-tip li { padding: 0.4375rem 0; line-height: 1.35; }
+.day-tip.is-dark li { border-color: #45453d; }
+.day-tip.is-dark .is-in { color: #a9dcbd; }
+@media (prefers-reduced-motion: no-preference) {
+  .day-tip { animation: day-tip 0.14s linear; transition: left 0.18s var(--ease-out), top 0.18s var(--ease-out); }
+}
+@keyframes day-tip { from { opacity: 0; } }

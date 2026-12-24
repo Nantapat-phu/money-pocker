@@ -35,3 +35,5 @@ export function addMonths(day: Day, n: number): Day {
 }
 export const eachDay = (start: Day, end: Day): Day[] =>
   Array.from({ length: Math.max(0, daysBetween(start, end) + 1) }, (_, i) => addDays(start, i))
+/** 0 to 23. */
+export const hourInThailand = (now = new Date()) => (now.getUTCHours() + 7) % 24

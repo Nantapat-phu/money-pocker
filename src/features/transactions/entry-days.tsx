@@ -1,13 +1,12 @@
 'use client'
 
-import { change } from '@/domain/ledger'
 import type { EntryList } from '@/domain/entry-list'
 import { sum } from '@/domain/money'
 import type { Transaction } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
-import { useEntryName } from '../entries/use-entry-name'
+import { useEntryAbout } from '../entries/use-entry-about'
 import { useSite } from '../site/site-provider'
 import { EditEntry } from './edit-entry'
 
@@ -53,20 +52,15 @@ export function EntryDays({ list, shown, openId, onOpen, onClose, onDeleted }: P
 function EntryLine({ entry, isOpen, onPress }: { entry: Transaction; isOpen: boolean; onPress: () => void }) {
   const { t, tName } = useI18n()
   const { ledger } = useSite()
-  const name = useEntryName()(entry)
-  const category = ledger.categories.find((c) => c.id === entry.category_id)
+  const { name, emoji, isWant, about, amount, isIn } = useEntryAbout()(entry)
   const accountName = (id: number | null) => tName(ledger.accounts.find((a) => a.id === id)?.name ?? '')
-  const amount = change(entry)
-  const about = category ? tName(category.name) : entry.kind === 'transfer' ? t('Transfer') : entry.kind === 'adjustment' ? t('Balance adjustment') : t('Borrow and lend')
   return (
     <div className="entry-line">
-      <span className={cx('emoji-dot', category?.necessity === 'want' && 'is-want')} aria-hidden>{category?.emoji ?? OTHER_EMOJI[entry.kind]}</span>
+      <span className={cx('emoji-dot', isWant && 'is-want')} aria-hidden>{emoji}</span>
       <span className="main"><b>{name}</b><small className="sub">{about}</small></span>
       <span className="account sub note">{entry.kind === 'transfer' ? t('{from} to {to}', { from: accountName(entry.account_id), to: accountName(entry.to_account_id) }) : accountName(entry.account_id)}</span>
-      <span className={cx('amount', entry.kind === 'income' && 'is-in')}>{entry.kind === 'transfer' ? bahtOf(entry.amount) : `${amount > 0 ? '+' : ''}${bahtOf(amount)}`}</span>
+      <span className={cx('amount', isIn && 'is-in')}>{amount}</span>
       <button id={`edit-${entry.id}`} type="button" className="button" aria-expanded={isOpen} aria-label={t('Edit {name}', { name })} onClick={onPress}>{t('Edit')}</button>
     </div>
   )
 }
-/** Entries without a category get a sign of their own. */
-const OTHER_EMOJI: Partial<Record<Transaction['kind'], string>> = { transfer: '💸', loan_in: '🤝', loan_out: '🤝', adjustment: '⚖️' }

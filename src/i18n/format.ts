@@ -36,6 +36,8 @@ export function dateFormats(language: Language) {
     shortYear: (day: Day) => `${dayOfMonth(day)} ${shortMonth(day)} ${year(day)}`,
     /** 22 November */
     long: (day: Day) => `${dayOfMonth(day)} ${month(day)}`,
+    /** 22 November 2026 */
+    longYear: (day: Day) => `${dayOfMonth(day)} ${month(day)} ${year(day)}`,
     /** Sunday 22 November */
     full: (day: Day) => `${weekday(day)}${language === 'th' ? 'ที่' : ''} ${dayOfMonth(day)} ${month(day)}`,
     /** 0 is Sunday. */

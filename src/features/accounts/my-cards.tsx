@@ -14,7 +14,7 @@ import { EditCard } from './edit-card'
 type OwnCard = DeckCard & { account: Account; card?: Card }
 
 /** Cards linked to an account, and credit cards, which are accounts themselves. */
-function useCards(): OwnCard[] {
+export function useCards(): OwnCard[] {
   const { t, dates, tName } = useI18n()
   const { ledger, today } = useSite()
   const accounts = activeAccounts(ledger.accounts)

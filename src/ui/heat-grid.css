@@ -4,6 +4,7 @@
 .heat-months span:first-child { grid-column: 2; }
 .heat-weekday { color: var(--color-on-dark); line-height: 1; }
 .heat-day { height: var(--square, 1.625rem); border-radius: 0.4375rem; transition: transform 0.18s; }
+.heat-day.is-no-spend { box-shadow: inset 0 0 0 2px #6b3a28; }
 .heat-day:hover { transform: scale(1.18); }
 .heat-tip { position: absolute; z-index: 3; left: calc(var(--label) + var(--gap) + (100% - var(--label)) / var(--weeks) * (var(--week) + 0.5)); top: calc(1.3125rem + var(--gap) + (100% - 1.3125rem) / 7 * var(--row) - 0.5rem); display: grid; padding: 0.5625rem 0.875rem; border-radius: 0.75rem; background: #ffffff; color: var(--color-ink); white-space: nowrap; transform: translate(var(--shift), -100%); pointer-events: none; }
 .heat-tip strong { font-weight: 600; }
@@ -14,7 +15,7 @@
 @media (max-width: 640px) {
   /* room above for the box that names a day, without moving anything */
   .heat-scroll { margin-top: -3.875rem; padding-top: 3.875rem; overflow-x: auto; scrollbar-width: none; }
-  .heat { min-width: 40rem; }
+  .heat { min-width: calc(var(--weeks) * 1.5rem + 2.5rem); }
   .heat-weekday { position: sticky; left: 0; z-index: 2; display: flex; align-items: center; align-self: stretch; background: var(--color-ink); }
 }
 @media (prefers-reduced-motion: no-preference) {
