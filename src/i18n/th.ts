@@ -986,6 +986,8 @@ export const th: Record<string, string> = {
   "Due today": "ครบกำหนดวันนี้",
   "1 day late": "เลยกำหนด 1 วัน",
   "{count} days late": "เลยกำหนด {count} วัน",
+  "From {date}": "ตั้งแต่ {date}",
+  "Since {date}": "มีผลแล้วตั้งแต่ {date}",
   "Student": "นักศึกษา",
   "Working": "คนทำงาน",
   "About you": "เกี่ยวกับคุณ",

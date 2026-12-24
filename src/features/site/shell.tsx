@@ -8,6 +8,7 @@ import { useT } from '@/i18n/provider'
 import { Brand } from '@/ui/brand'
 import { Icon } from '@/ui/icon'
 import { signIn } from '../auth/actions'
+import { NoticeBar } from '../notices/notice-bar'
 import { MainNav } from './main-nav'
 import { isReady } from './pages'
 import { SECTIONS, type Section } from './sections'
@@ -19,7 +20,7 @@ import './shell.css'
 /** The frame around every page: the bar on top, and the bar at the bottom on a phone. */
 export function Shell({ children }: { children: ReactNode }) {
   const t = useT()
-  const { base, mode } = useSite()
+  const { base, mode, today } = useSite()
   const { section } = useParams<{ section: Section }>()
   const title = SECTIONS[section]?.title
 
@@ -38,6 +39,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <form action={signIn}><button className="button">{t('Sign in with Google')}</button></form>
           </div>
         )}
+        {mode === 'live' && <NoticeBar today={today} />}
         <header className="top-bar">
           <Link href={`${base}/overview`} className="top-brand" aria-label={t('Money Pocker, back to Overview')}><Brand /></Link>
           <MainNav current={section} />

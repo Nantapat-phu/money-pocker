@@ -9,7 +9,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | A3 | Sign in and demo | AUT-07 |
 | A4 | Sign in and demo | FBK-07, AUT-08, AUT-09, AUT-10, AUT-11, AUT-12, AUT-13, AUT-23 |
 | A5 | Sign in and demo | RPT-11, AUT-14, AUT-15, AUT-16, AUT-21, AUT-22, DBS-01 |
-| A6 | Sign in and demo | AUT-17, AUT-18, AUT-19, AUT-24, DBS-03 |
+| A6 | Sign in and demo | AUT-17, AUT-18, AUT-19, AUT-24, DBS-03, WEB-21 |
 | B1 | Accounts and cards | ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-08, ACC-09, ACC-33 |
 | B2 | Accounts and cards | ACC-10, ACC-11 |
 | B3 | Accounts and cards | LED-12, ACC-01, ACC-02, ACC-27, DBS-05 |
@@ -60,7 +60,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J8 | Forecast, alerts and smart help | GES-16 |
 | J9 | Forecast, alerts and smart help | GES-17, GES-18, GES-19, GES-20, GES-21, GES-22, GES-23, GES-24, GES-25, GES-26 |
 | K1 | Whole site | WEB-01 |
-| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19 |
+| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20 |
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08 |
