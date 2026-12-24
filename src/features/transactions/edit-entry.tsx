@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { activeAccounts } from '@/domain/accounts'
 import { NAME_LENGTH } from '@/domain/entries'
 import { isShare, loanStates, PERSON_LENGTH, REASON_LENGTH } from '@/domain/loans'
 import { bahtTyped, typedAmount } from '@/domain/money'
@@ -11,6 +10,7 @@ import { bahtOf } from '@/i18n/format'
 import { useI18n, useNameBox } from '@/i18n/provider'
 import { Field, FieldGroup } from '@/ui/field'
 import { Picker } from '@/ui/picker'
+import { AccountField } from '../accounts/account-field'
 import { useSite } from '../site/site-provider'
 import { LineForm } from './line-form'
 
@@ -28,13 +28,6 @@ export function EditEntry(props: Props) {
   return entry.kind === 'adjustment' ? <EditAdjustment {...props} entry={entry} /> : <EditPlain {...props} entry={entry} />
 }
 
-const AccountField = ({ label, value, onChange }: { label: string; value: number; onChange: (id: number) => void }) => {
-  const { tName } = useI18n()
-  const { ledger } = useSite()
-  const [first] = useState(value)
-  const accounts = [...activeAccounts(ledger.accounts), ...ledger.accounts.filter((a) => a.removed_at && a.id === first)]
-  return <FieldGroup label={label}>{() => <Picker label={label} value={value} onChange={onChange} options={accounts.map((a) => ({ value: a.id, label: tName(a.name) }))} />}</FieldGroup>
-}
 const AmountField = ({ value, onChange }: { value: string; onChange: (amount: string) => void }) => {
   const { t } = useI18n()
   return <Field label={t('Amount in baht')} inputMode="decimal" maxLength={20} value={value} onChange={(e) => onChange(e.target.value)} />
@@ -67,8 +60,8 @@ function EditPlain({ entry, ...rest }: Props) {
         </FieldGroup>
       )}
       <AmountField value={form.amount} onChange={(amount) => change({ amount })} />
-      <AccountField label={isTransfer ? t('Move from') : entry.kind === 'income' ? t('Received in') : t('Paid from')} value={form.accountId} onChange={(accountId) => change({ accountId })} />
-      {isTransfer && <AccountField label={t('Move to')} value={form.toAccountId!} onChange={(toAccountId) => change({ toAccountId })} />}
+      <AccountField keepsFirst label={isTransfer ? t('Move from') : entry.kind === 'income' ? t('Received in') : t('Paid from')} value={form.accountId} onChange={(accountId) => change({ accountId })} />
+      {isTransfer && <AccountField keepsFirst label={t('Move to')} value={form.toAccountId!} onChange={(toAccountId) => change({ toAccountId })} />}
     </LineForm>
   )
 }
@@ -82,7 +75,7 @@ function EditAdjustment({ entry, ...rest }: Props) {
     <LineForm {...rest} entry={entry} command="editAdjustment" input={{ opened: entry, name: name.value, amount, accountId }} title={t('Edit this entry')} message={t('Your balance changes. It is not counted as income or spending.')} deleteLabel={t('Delete entry')}>
       <Field label={t('Item name')} value={name.text} maxLength={NAME_LENGTH} onChange={(e) => name.setText(e.target.value)} />
       <AmountField value={amount} onChange={setAmount} />
-      <AccountField label={t('Account')} value={accountId} onChange={setAccountId} />
+      <AccountField keepsFirst label={t('Account')} value={accountId} onChange={setAccountId} />
     </LineForm>
   )
 }
@@ -111,7 +104,7 @@ function EditLoan({ entry, state: { loan, total, left, repayments }, ...rest }: 
         </>
       )}
       <AmountField value={form.amount} onChange={(amount) => change({ amount })} />
-      <AccountField label={isLent ? t('Paid from') : t('Received in')} value={form.accountId} onChange={(accountId) => change({ accountId })} />
+      <AccountField keepsFirst label={isLent ? t('Paid from') : t('Received in')} value={form.accountId} onChange={(accountId) => change({ accountId })} />
     </LineForm>
   )
 }
@@ -130,7 +123,7 @@ function EditRepayment({ entry, state: { loan, left }, ...rest }: LoanProps) {
       deleteLabel={t('Delete entry')}
     >
       <AmountField value={amount} onChange={setAmount} />
-      <AccountField label={loan.direction === 'lent' ? t('Received in') : t('Paid from')} value={accountId} onChange={setAccountId} />
+      <AccountField keepsFirst label={loan.direction === 'lent' ? t('Received in') : t('Paid from')} value={accountId} onChange={setAccountId} />
     </LineForm>
   )
 }

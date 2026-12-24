@@ -1,0 +1,101 @@
+.upcoming-page .form { margin: 0.875rem 0; }
+.upcoming-page .form h3 { margin-bottom: 0.75rem; }
+.upcoming-page .form .is-below { margin-top: 0.875rem; }
+.upcoming-page .form-end > .warns { margin-right: auto; }
+.upcoming-page .lines small { display: block; font-size: var(--text-note); }
+.upcoming-page .lines b { font-weight: 600; }
+.card-total { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--color-line); }
+.pay-form .form-grid { margin-top: 1rem; }
+.pay-form .big { margin-top: 0.5rem; }
+
+.due-calendar > .row { min-height: 2.75rem; margin-bottom: 0.625rem; }
+.due-calendar > .row > div { display: flex; align-items: center; gap: 0.375rem; }
+.due-calendar .segmented { align-self: flex-start; margin-bottom: 0.875rem; }
+.due-weekdays, .due-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4375rem; }
+.due-weekdays span { padding: 0 0.625rem; }
+.due-weekdays { margin-bottom: 0.4375rem; }
+.due-days { flex: 1; grid-auto-rows: minmax(6.875rem, auto); }
+.due-day { display: flex; flex-direction: column; gap: 0.3125rem; min-width: 0; padding: 0.5625rem; border-radius: 0.875rem; background: var(--color-page); text-align: left; transition: background-color 0.2s, transform 0.18s; }
+.due-day:hover { background: var(--color-fill-strong); }
+.due-day:active { transform: scale(0.96); }
+.due-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.due-day .is-marked { font-weight: 600; }
+.due { display: flex; flex-direction: column; padding: 0.25rem 0.5rem; border-radius: 0.5rem; font-size: var(--text-note); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.due.is-subscriptions { background: var(--color-orange-deep); color: #ffffff; }
+.due.is-installments { background: var(--color-ink); color: #ffffff; }
+.due.is-bills { background: var(--color-edge); }
+.due.is-income { background: var(--color-green-pale); color: var(--color-green); }
+.due.is-paid { background: #ffffff; color: var(--color-muted); }
+.due.is-paid > :first-child { text-decoration: line-through; }
+.due-dot { display: inline-block; width: 0.6875rem; height: 0.6875rem; margin-right: 0.5rem; border-radius: 3px; background: var(--color-orange-deep); box-shadow: 0 0 0 2px #ffffff; }
+.due-dot.is-installments { background: var(--color-ink); }
+.due-dot.is-bills { background: #a9a9a1; }
+.due-dot.is-income { background: var(--color-green); }
+.late-dues { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 0.875rem; }
+.late-dues .pill, .friend-shares button.pill { min-height: 2.75rem; padding: 0 0.875rem; transition: background-color 0.25s, color 0.25s; }
+.late-dues [aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--color-orange-dark); }
+
+.day-dues h2 { font-size: var(--text-text); font-weight: 400; }
+.day-dues > div { display: flex; flex: 1; flex-direction: column; gap: 0.75rem; margin: 0.875rem 0 1.25rem; }
+.day-dues article { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.375rem; padding: 1.125rem; border-radius: 1rem; background: var(--color-dark-fill); }
+.day-dues article h3, .day-dues .lead { font-size: var(--text-lead); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
+.day-dues article .huge { font-size: var(--text-head); line-height: 1.15; }
+.day-dues article > div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; }
+.day-dues .form-error { color: #f0a489; }
+.day-dues .button.is-ghost { border-color: var(--color-field); background: transparent; color: #ffffff; }
+.day-dues .button.is-ghost:hover { border-color: #ffffff; }
+.day-dues .card-total { margin-top: 0; padding-top: 1rem; border-color: #4a4a41; }
+.day-dues .card-total b { font-size: var(--text-title); font-weight: 600; }
+
+.subscriptions .lines, .repeating-costs .lines { margin-top: 0.375rem; }
+.subscriptions .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(14.5rem, 100%), 1fr)); }
+.subscriptions li.is-open .form { flex: 1; min-width: 0; margin: 0.25rem 0; }
+.subscriptions li .button, .installment .button { padding: 0 1rem; }
+.subscriptions .amount { min-width: 4rem; text-align: right; }
+.friend-shares { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.375rem; }
+.friend-shares .pill { min-height: 2.75rem; padding: 0 0.875rem; white-space: normal; overflow-wrap: anywhere; }
+.friend-shares .form-error { flex-basis: 100%; margin: 0; text-align: right; }
+.share-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.625rem 0.875rem; margin-top: 0.875rem; }
+.share-boxes legend { margin-bottom: 0.375rem; }
+
+.installment { padding: 0.875rem 0 0.375rem; }
+.installment + .installment { margin-top: 0.875rem; border-top: 1px solid var(--color-line); }
+.installment h3 { font-size: var(--text-text); font-weight: 500; }
+.installment:nth-child(2):last-child { display: flex; flex: 1; flex-direction: column; }
+.payment-blocks { display: grid; flex: 1; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 0.25rem; max-height: 6.875rem; margin: 0.75rem 0 0.625rem; }
+.payment-blocks i { min-height: 2.125rem; border-radius: 0.5rem; background: repeating-linear-gradient(135deg, var(--color-edge) 0 3px, var(--color-page) 3px 0.375rem); }
+.payment-blocks .is-paid { background: var(--color-ink); }
+.payment-blocks .is-next { background: var(--color-orange); }
+.payment-blocks.is-many { gap: 2px; }
+.payment-blocks.is-many i { border-radius: 2px; }
+
+.repeating-costs li { gap: 0.875rem; }
+.repeat-buttons { display: flex; flex: none; gap: 0.5rem; }
+
+@media (max-width: 1180px) {
+  .due { font-size: 0.75rem; }
+  .subscriptions li:not(.is-open) { flex-wrap: wrap; }
+  .friend-shares { order: 4; flex-basis: 100%; justify-content: flex-start; }
+  .friend-shares .form-error { text-align: left; }
+}
+@media (max-width: 640px) {
+  .due-calendar .segmented { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .due-weekdays, .due-days { gap: 0.25rem; }
+  .due-weekdays span { padding: 0; text-align: center; }
+  .due-days { grid-auto-rows: minmax(3.625rem, auto); }
+  .due-day { align-items: center; gap: 0.25rem; padding: 0.375rem 0.25rem; border-radius: 0.75rem; text-align: center; }
+  .due-day > .note { font-size: 0.75rem; line-height: 1.25; }
+  /* a line of its colour. The panel under the calendar has the words. */
+  .due { width: 100%; max-width: 1.75rem; height: 0.5rem; padding: 0; border-radius: 0.25rem; font-size: 0; }
+  .due.is-bills { background: #a9a9a1; }
+  .due.is-income { background: var(--color-green); }
+  .due.is-paid { background: #ffffff; box-shadow: inset 0 0 0 1.5px var(--color-field); }
+  .day-dues article { flex: none; }
+  .payment-blocks { max-height: 2.125rem; }
+  .repeating-costs li { flex-wrap: wrap; }
+  .repeat-buttons { width: 100%; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .due-day, .friend-shares button.pill { transition: none; }
+  .due-day:active { transform: none; }
+}

@@ -14,12 +14,14 @@ export type SubscriptionInput = PlanInput & { price: string; nextDueOn: Day; mem
 
 function subscriptionIn(ledger: Ledger, input: SubscriptionInput, kept?: Subscription) {
   const form = read(input)
+  const plan = planIn(ledger, input, kept)
   const price = form.amount('price')
+  const next_due_on = form.day('nextDueOn')
   const members = form.list('members', MOST_FRIENDS, (member) => ({ person: read(member).text('person', PERSON_LENGTH), share_amount: read(member).optionalAmount('share') }))
   const twice = members.find((m, i) => members.slice(0, i).some((other) => other.person.toLowerCase() === m.person.toLowerCase()))
   refuseIf(Boolean(twice), msg('{person} is in there twice.'), { person: twice?.person ?? '' }, 'members')
   splitPrice(price, members)
-  return { values: { ...planIn(ledger, input, kept), price, next_due_on: form.day('nextDueOn') }, members }
+  return { values: { ...plan, price, next_due_on }, members }
 }
 
 export function addSubscription(ledger: Ledger, input: SubscriptionInput): Change[] {
