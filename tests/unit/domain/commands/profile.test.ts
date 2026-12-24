@@ -25,12 +25,13 @@ test('SET-15 the month can start on days 1 to 28 only', () => {
   expect([1, 28, 29, 0].map((day) => refusal(() => chooseMonthStart(nov, { day })) !== null)).toEqual([false, false, true, true])
 })
 
-const MAIL: EmailInput = { language: null, log: true, logAt: '20:30', summary: true, every: 'daily', summaryAt: '21:00', limits: true, payments: true, loans: false }
+const mail = (input: Partial<EmailInput>, from = nov) => applyChanges(from, saveEmailAlerts(from, input)).profile
 test('SET-11 the time of a mail can be typed', () => {
-  const at = (logAt: string) => applyChanges(nov, saveEmailAlerts(nov, { ...MAIL, logAt })).profile.log_reminder_at
-  expect([at('07:05'), at('7.05'), refusal(() => at('25:00')), refusal(() => at('24:00'))]).toEqual(['07:05:00', '07:05:00', 'Use a time from 00:00 to 23:59.', 'Use a time from 00:00 to 23:59.'])
+  expect(['07:05', '7.05', '0705', '705', '2045'].map((logAt) => mail({ logAt }).log_reminder_at)).toEqual(['07:05:00', '07:05:00', '07:05:00', '07:05:00', '20:45:00'])
+  expect(['25:00', '24:00', '2500', '12:60', '12', ''].map((logAt) => refusal(() => mail({ logAt })))).toEqual(Array(6).fill('Use a time from 00:00 to 23:59.'))
 })
-test('SET-17 the language of mail is separate from the language of the website', () => {
-  const { profile } = applyChanges(nov, saveEmailAlerts(nov, { ...MAIL, language: 'th', every: 'weekly' }))
-  expect([profile.language, profile.email_language, profile.summary_every, profile.email_loans]).toEqual(['en', 'th', 'weekly', false])
+test('SET-17 the language of mail is separate from the language of the website, and only what changed is saved', () => {
+  const profile = mail({ language: 'th', every: 'weekly', loans: false })
+  expect(profile).toEqual({ ...nov.profile, email_language: 'th', summary_every: 'weekly', email_loans: false })
+  expect(saveEmailAlerts(nov, {})).toEqual([])
 })

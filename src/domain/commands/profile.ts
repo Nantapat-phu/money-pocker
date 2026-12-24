@@ -1,6 +1,6 @@
 import type { Change } from '../changes'
 import { msg } from '../errors'
-import type { Ledger } from '../types'
+import type { Ledger, Profile } from '../types'
 import { read } from './read'
 
 const change = (set: Record<string, unknown>): Change[] => [{ op: 'update', table: 'profiles', match: {}, set, count: 1 }]
@@ -30,8 +30,7 @@ export const chooseMonthStart = (_: Ledger, input: { day: number }): Change[] =>
 export const chooseWeekStart = (_: Ledger, input: { day: number }): Change[] => change({ week_start_day: read(input).oneOf('day', [0, 1]) })
 
 export type EmailInput = {
-  /** null follows the website. */
-  language: string | null
+  language: string
   log: boolean
   logAt: string
   summary: boolean
@@ -41,17 +40,20 @@ export type EmailInput = {
   payments: boolean
   loans: boolean
 }
-export function saveEmailAlerts(_: Ledger, input: EmailInput): Change[] {
+const EMAIL_FIELDS: { [K in keyof EmailInput]: (form: ReturnType<typeof read>) => Partial<Profile> } = {
+  language: (form) => ({ email_language: form.oneOf('language', ['en', 'th']) }),
+  log: (form) => ({ email_log_reminder: form.flag('log') }),
+  logAt: (form) => ({ log_reminder_at: form.time('logAt') }),
+  summary: (form) => ({ email_summary: form.flag('summary') }),
+  every: (form) => ({ summary_every: form.oneOf('every', ['daily', 'weekly', 'monthly']) }),
+  summaryAt: (form) => ({ summary_at: form.time('summaryAt') }),
+  limits: (form) => ({ email_limits: form.flag('limits') }),
+  payments: (form) => ({ email_payments: form.flag('payments') }),
+  loans: (form) => ({ email_loans: form.flag('loans') }),
+}
+/** Saves only what is given, so an older tab does not put the rest back. */
+export function saveEmailAlerts(_: Ledger, input: Partial<EmailInput>): Change[] {
   const form = read(input)
-  return change({
-    email_language: input.language === null ? null : form.oneOf('language', ['en', 'th']),
-    email_log_reminder: form.flag('log'),
-    log_reminder_at: form.time('logAt'),
-    email_summary: form.flag('summary'),
-    summary_every: form.oneOf('every', ['daily', 'weekly', 'monthly']),
-    summary_at: form.time('summaryAt'),
-    email_limits: form.flag('limits'),
-    email_payments: form.flag('payments'),
-    email_loans: form.flag('loans'),
-  })
+  const set = Object.assign({}, ...Object.entries(EMAIL_FIELDS).filter(([field]) => field in input).map(([, get]) => get(form)))
+  return Object.keys(set).length ? change(set) : []
 }

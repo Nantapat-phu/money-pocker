@@ -21,3 +21,9 @@ test('the same limit again saves nothing', () => {
   expect(setLimit(november(), Food, 3_300 * B, '2026-11-01')).toEqual([])
   expect(setLimit(november(), CATEGORY.Travel!, null, '2026-11-01')).toEqual([])
 })
+test('a limit that was set for a later month goes when a new one is set', () => {
+  const nov = november()
+  const december = applyChanges(nov, setLimit(nov, Food, 5_000 * B, '2026-12-01'))
+  const now = applyChanges(december, setLimit(december, Food, 3_000 * B, '2026-11-01'))
+  expect(limitIn(now.spending_limits, Food, '2026-12-01')).toBe(3_000 * B)
+})

@@ -21,12 +21,12 @@ export function CategoryForm({ category, onDone }: Props) {
   const { t, tName } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, wrong, problem, clear } = useSave()
-  const limitNow = category && limitIn(ledger.spending_limits, category.id, periodOf(today, ledger.profile.month_start_day).month)
+  const [openedLimit] = useState(category && limitIn(ledger.spending_limits, category.id, periodOf(today, ledger.profile.month_start_day).month))
   const [emoji, setEmoji] = useState(category?.emoji ?? '🏷️')
   const name = useNameBox(category?.name ?? '')
   const description = useNameBox(category?.description ?? '')
   const [kind, setKind] = useState<string>(category ? (category.necessity ?? 'income') : 'want')
-  const [limit, setLimit] = useState(limitNow ? String(limitNow / BAHT) : '')
+  const [limit, setLimit] = useState(openedLimit ? String(openedLimit / BAHT) : '')
   const [isRemoving, setRemoving] = useState(false)
   const form = useRef<HTMLFormElement>(null)
   const title = category ? tName(category.name) : ''
@@ -39,7 +39,7 @@ export function CategoryForm({ category, onDone }: Props) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     const input = { emoji, name: name.value, description: description.value, kind, limit }
-    const saved = category ? await save('editCategory', { ...input, opened: category }) : await save('addCategory', input)
+    const saved = category ? await save('editCategory', { ...input, opened: category, openedLimit }) : await save('addCategory', input)
     if (saved) onDone(t(category ? 'Saved {name}.' : 'Added {name}.', { name: name.text.trim() }))
   }
   if (category && isRemoving) return <RemoveCategory category={category} onCancel={() => setRemoving(false)} onDone={onDone} />
@@ -117,7 +117,7 @@ function RemoveCategory({ category, onCancel, onDone }: { category: Category; on
       ) : (
         <p className="sub">{t('Nothing uses this category, so nothing else changes.')}</p>
       )}
-      <FormError>{problem('moveTo')}</FormError>
+      <FormError>{problem(needsHome ? 'moveTo' : '')}</FormError>
       <div className="form-end">
         <button type="button" className="button" onClick={onCancel} autoFocus>{t('Cancel')}</button>
         <button type="button" className="button is-danger" disabled={isSaving} onClick={remove}>{needsHome ? t('Move and remove') : t('Remove category')}</button>

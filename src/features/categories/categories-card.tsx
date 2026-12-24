@@ -19,12 +19,18 @@ export function CategoriesCard() {
   const { t } = useI18n()
   const { ledger: { categories } } = useSite() // prettier-ignore
   const [isListOpen, setListOpen] = useState(true)
-  const [opened, setOpened] = useState<Category | 'new' | null>(null)
+  const [opened, setOpened] = useState<{ category: Category | null; nth: number } | null>(null)
   const [done, setDone] = useState('')
-  const open = (what: typeof opened) => {
-    setOpened(what)
+  const open = (category: Category | null) => {
+    // a form that is opened again starts from what is saved now
+    setOpened({ category, nth: (opened?.nth ?? 0) + 1 })
     setDone('')
   }
+  const close = (message = '') => {
+    setOpened(null)
+    setDone(message)
+  }
+  const isAdding = opened !== null && !opened.category
   const of = (group: string) => categories.filter((c) => (c.necessity ?? 'income') === group)
   const count = { wants: of('want').length, needs: of('need').length, income: of('income').length }
 
@@ -34,19 +40,10 @@ export function CategoriesCard() {
         <div><h2>{t('Categories')}</h2><p className="sub">{t('What each one covers. Change anything and every page follows right away.')}</p></div>
         <div className="category-tools">
           <button type="button" className="button" aria-expanded={isListOpen} aria-controls="category-list" onClick={() => setListOpen(!isListOpen)}>{isListOpen ? t('Hide categories') : t('Show categories')}</button>
-          <button type="button" className="button" aria-expanded={opened === 'new'} onClick={() => open(opened === 'new' ? null : 'new')}><Icon name="plus" />{t('Add category')}</button>
+          <button type="button" className="button" aria-expanded={isAdding} onClick={() => (isAdding ? close() : open(null))}><Icon name="plus" />{t('Add category')}</button>
         </div>
       </div>
-      {opened && (
-        <CategoryForm
-          key={opened === 'new' ? 'new' : opened.id}
-          category={opened === 'new' ? null : opened}
-          onDone={(message = '') => {
-            open(null)
-            setDone(message)
-          }}
-        />
-      )}
+      {opened && <CategoryForm key={opened.nth} category={opened.category} onDone={close} />}
       <p role="status" className={cx(done && 'done-note')}>{done}</p>
       {isListOpen ? (
         <div id="category-list" className="category-columns">

@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import * as commands from '@/domain/commands/categories'
+import { GONE } from '@/domain/commands/find'
 import { entriesIn, spendingByCategory, totalOf, wantsAndNeeds } from '@/domain/ledger'
-import { limitIn } from '@/domain/limits'
+import { limitIn, setLimit } from '@/domain/limits'
 import type { Ledger } from '@/domain/types'
 import { B, CATEGORY, november, refusal, TODAY } from '../../../support/november'
 
@@ -13,7 +14,7 @@ const month = (ledger: Ledger) => entriesIn(ledger.transactions, { start: '2026-
 const category = (ledger: Ledger, id: number) => ledger.categories.find((c) => c.id === id)
 const asForm = (id: number) => {
   const c = category(nov, id)!
-  return { opened: c, name: c.name, emoji: c.emoji, description: c.description ?? '', kind: c.necessity ?? 'income', limit: '' }
+  return { opened: c, name: c.name, emoji: c.emoji, description: c.description ?? '', kind: c.necessity ?? 'income', limit: '3300', openedLimit: 3_300 * B }
 }
 const add = (changed: object) => applyChanges(nov, commands.addCategory(nov, { ...BOOKS, ...changed }, TODAY))
 
@@ -36,13 +37,19 @@ describe('adding and changing', () => {
     expect(refusal(() => add({ name: 'Food', kind: 'income' }))).toBeNull()
   })
   test('CAT-07 changing Need to Want moves its spending', () => {
-    const ledger = applyChanges(nov, commands.editCategory(nov, { ...asForm(Food), kind: 'want', limit: '3300' }, TODAY))
+    const ledger = applyChanges(nov, commands.editCategory(nov, { ...asForm(Food), kind: 'want' }, TODAY))
     expect(wantsAndNeeds(month(ledger), ledger.categories)).toEqual({ want: 4_399 * B, need: 5_100 * B })
     expect(refusal(() => commands.editCategory(nov, { ...asForm(Food), kind: 'income' }, TODAY))).not.toBeNull()
   })
   test('an empty limit takes the limit away from this month on', () => {
-    const ledger = applyChanges(nov, commands.editCategory(nov, asForm(Food), TODAY))
+    const ledger = applyChanges(nov, commands.editCategory(nov, { ...asForm(Food), limit: '' }, TODAY))
     expect(limitIn(ledger.spending_limits, Food, '2026-11-01')).toBeNull()
+  })
+  test('DBS-09 a limit changed somewhere else is not put back', () => {
+    const elsewhere = applyChanges(nov, setLimit(nov, Food, 3_000 * B, '2026-11-01'))
+    const ledger = applyChanges(elsewhere, commands.editCategory(elsewhere, { ...asForm(Food), emoji: '🍚' }, TODAY))
+    expect(limitIn(ledger.spending_limits, Food, '2026-11-01')).toBe(3_000 * B)
+    expect(refusal(() => commands.editCategory(elsewhere, { ...asForm(Food), limit: '4000' }, TODAY))).toBe(GONE)
   })
 })
 

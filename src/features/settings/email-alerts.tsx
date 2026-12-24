@@ -16,8 +16,9 @@ const EVERY = {
   weekly: msg('What you spent and what is left, at the end of each week.'),
   monthly: msg('What you spent and what is left, at the end of each month.'),
 }
-const asForm = (p: Profile): EmailInput => ({
-  language: p.email_language, log: p.email_log_reminder, logAt: p.log_reminder_at.slice(0, 5), summary: p.email_summary, every: p.summary_every,
+const asForm = (p: Profile, language: string): EmailInput => ({
+  // it follows the website until another one is chosen
+  language: p.email_language ?? language, log: p.email_log_reminder, logAt: p.log_reminder_at.slice(0, 5), summary: p.email_summary, every: p.summary_every,
   summaryAt: p.summary_at.slice(0, 5), limits: p.email_limits, payments: p.email_payments, loans: p.email_loans,
 }) // prettier-ignore
 
@@ -25,18 +26,25 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
   const { t, language } = useI18n()
   const { ledger, user } = useSite()
   const { save, isSaving, wrong, problem } = useSave()
-  const [form, setForm] = useState(() => asForm(ledger.profile))
-  const [isSaved, setSaved] = useState(false)
-  const change = (part: Partial<EmailInput>) => {
-    setForm({ ...form, ...part })
-    setSaved(false)
-  }
+  const [changed, setChanged] = useState<Partial<EmailInput>>({})
+  const [hasSaved, setSaved] = useState(false)
+  const form = { ...asForm(ledger.profile, language), ...changed }
+  const isSaved = hasSaved && Object.keys(changed).length === 0
+  const change = (part: Partial<EmailInput>) => setChanged({ ...changed, ...part })
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    const saved = await save('saveEmailAlerts', form, () => setForm(asForm(ledger.profile)))
-    if (!saved) return
-    setForm(asForm(saved.profile))
+    setSaved(false)
+    if (!(await save('saveEmailAlerts', changed, () => setChanged({})))) return
+    // unless something was changed while it was being saved
+    setChanged((now) => (now === changed ? {} : now))
     setSaved(true)
+  }
+  const turn = (field: 'log' | 'summary' | 'limits' | 'payments' | 'loans', isOn: boolean) => {
+    const next = { ...changed, [field]: isOn }
+    // the box of a time goes grey with its alert, so a time that is not right could not be corrected
+    if (!isOn && field === 'log') delete next.logAt
+    if (!isOn && field === 'summary') delete next.summaryAt
+    setChanged(next)
   }
   const time = (field: 'logAt' | 'summaryAt', label: string, isOn: boolean) => (
     <div className="alert-time">
@@ -46,7 +54,7 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
   )
   const alert = (field: 'log' | 'summary' | 'limits' | 'payments' | 'loans', title: string, text: string, more?: ReactNode, at?: ReactNode) => (
     <li>
-      <input className="check" type="checkbox" id={`mail-${field}`} checked={form[field]} onChange={(e) => change({ [field]: e.target.checked })} />
+      <input className="check" type="checkbox" id={`mail-${field}`} checked={form[field]} onChange={(e) => turn(field, e.target.checked)} />
       <div className="main">
         <label htmlFor={`mail-${field}`}><b>{title}</b><span className="sub">{text}</span></label>
         {more}
@@ -61,7 +69,7 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
       <p className="sub">{t('Sent to {email}, the Google address you sign in with.', { email: user.email })}</p>
       <div className="row alert-language">
         <div><h3>{t('Email language')}</h3><p className="sub">{t('Can differ from the website.')}</p></div>
-        <Segmented label={t('Email language')} options={[...languages]} value={(form.language ?? language) as 'en' | 'th'} onChange={(value) => change({ language: value })} />
+        <Segmented label={t('Email language')} options={[...languages]} value={form.language as 'en' | 'th'} onChange={(value) => change({ language: value })} />
       </div>
       <ul className="lines">
         {alert('log', t('Remind me to log'), t('Only on days with nothing logged.'), null, time('logAt', t('Reminder time'), form.log))}

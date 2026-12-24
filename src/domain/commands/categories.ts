@@ -1,10 +1,10 @@
 import { isUsed, USES_CATEGORY, visibleOf } from '../categories'
 import type { Change } from '../changes'
 import { msg, refuseIf } from '../errors'
-import { setLimit } from '../limits'
+import { limitIn, setLimit } from '../limits'
 import { periodOf } from '../periods'
-import type { Category, Day, Ledger } from '../types'
-import { edit, find, insert, remove } from './find'
+import type { Category, Day, Ledger, Satang } from '../types'
+import { edit, find, GONE, insert, remove } from './find'
 import { read } from './read'
 
 /** `kind` is want, need or income: a spending category is always one of the first two. */
@@ -32,11 +32,14 @@ export function addCategory(ledger: Ledger, input: CategoryInput, today: Day): C
   ]
 }
 
-export function editCategory(ledger: Ledger, input: CategoryInput & { opened: Category }, today: Day): Change[] {
+export function editCategory(ledger: Ledger, input: CategoryInput & { opened: Category; /** What it was when the form opened. */ openedLimit: Satang | null }, today: Day): Change[] {
   const { id, kind } = find(ledger, 'categories', input.opened?.id)
+  const month = thisMonth(ledger, today)
   const { values: { kind: chosen, ...values }, limit } = categoryIn(ledger, input, id) // prettier-ignore
   refuseIf(chosen !== kind, msg('Income cannot become spending, or the other way round.'), {}, 'kind')
-  return [edit('categories', input.opened, values), ...(kind === 'expense' ? setLimit(ledger, id, limit, thisMonth(ledger, today)) : [])]
+  const isNewLimit = kind === 'expense' && (limit || null) !== (input.openedLimit || null)
+  refuseIf(isNewLimit && limitIn(ledger.spending_limits, id, month) !== (input.openedLimit || null), GONE)
+  return [edit('categories', input.opened, values), ...(isNewLimit ? setLimit(ledger, id, limit, month) : [])]
 }
 
 const LAST_ONE = {

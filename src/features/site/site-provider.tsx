@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { applyChanges } from '@/domain/apply-changes'
 import { plan, type CommandInput, type CommandName } from '@/domain/commands'
-import { GONE } from '@/domain/commands/find'
 import { todayInThailand } from '@/domain/dates'
 import { msg, RuleError } from '@/domain/errors'
 import type { Day, Ledger } from '@/domain/types'
@@ -88,7 +87,8 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
       throw new RuleError(msg('Not saved. Check your connection and try again.'))
     })
     if (!outcome.ok) {
-      if (outcome.refusal.message === GONE) await reloadLedger().then(show, () => {})
+      // it was fine with what this tab knows, so there is something newer to see
+      await reloadLedger().then(show, () => {})
       throw new RuleError(outcome.refusal.message, outcome.refusal.params, outcome.refusal.field)
     }
     show(applyChanges(latest.current, outcome.changes, outcome.rows))

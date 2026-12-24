@@ -3,7 +3,7 @@ import { msg, refuseIf, RuleError } from '../errors'
 import { parseAmount } from '../money'
 import type { Day, Satang } from '../types'
 
-const TIME = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/
+const TIME = /^([01]?\d|2[0-3])[:.]?([0-5]\d)$/
 
 /**
  * Reads the fields of a form. The server runs the same code on whatever was sent to it, so nothing is taken on trust.
@@ -57,12 +57,12 @@ export function read(input: object) {
     id,
     optionalId: (field: string) => (value(field) == null ? null : id(field)),
     flag: (field: string) => value(field) === true,
-    oneOf<T extends string | number>(field: string, choices: readonly T[]): T {
+    oneOf<const T extends string | number>(field: string, choices: readonly T[]): T {
       const chosen = value(field) as T
       if (!choices.includes(chosen)) throw new RuleError(msg('Choose one.'), {}, field)
       return chosen
     },
-    /** 7:05 and 07.05 are both 07:05. */
+    /** 7:05, 07.05 and 0705 are all 07:05. The keypad of a phone has no colon. */
     time(field: string) {
       const match = TIME.exec(String(value(field) ?? '').trim())
       if (!match) throw new RuleError(msg('Use a time from 00:00 to 23:59.'), {}, field)

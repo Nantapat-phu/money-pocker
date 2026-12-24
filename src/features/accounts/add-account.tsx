@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { useI18n } from '@/i18n/provider'
+import { useI18n, useNameBox } from '@/i18n/provider'
 import { Field, FieldGroup, FormError } from '@/ui/field'
 import { Picker } from '@/ui/picker'
 import { useSite } from '../site/site-provider'
@@ -14,16 +14,16 @@ export function AddAccount({ onDone, onAdded }: { onDone: () => void; onAdded: (
   const { t, tName } = useI18n()
   const { ledger } = useSite()
   const { save, isSaving, wrong, problem } = useSave()
-  const [name, setName] = useState('')
+  const name = useNameBox('')
   const [kind, setKind] = useState<(typeof KINDS)[number]>('bank')
   const [bank, setBank] = useState('')
   const [balance, setBalance] = useState('')
-  const same = name.trim().toLowerCase()
-  const removed = ledger.accounts.find((a) => a.removed_at && [a.name, tName(a.name)].some((n) => n.toLowerCase() === same))
+  const same = name.value.trim().toLowerCase()
+  const removed = ledger.accounts.find((a) => a.removed_at && a.name.toLowerCase() === same)
 
   const add = async (event: FormEvent) => {
     event.preventDefault()
-    const saved = await save('addAccount', { name, kind, bank, balance })
+    const saved = await save('addAccount', { name: name.value, kind, bank, balance })
     if (!saved) return
     onAdded(saved.accounts.at(-1)!.id)
     onDone()
@@ -36,7 +36,7 @@ export function AddAccount({ onDone, onAdded }: { onDone: () => void; onAdded: (
   return (
     <form className="form" onSubmit={add} noValidate>
       <div className="form-grid">
-        <Field label={t('Account name')} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Savings')} maxLength={40} error={wrong('name')} autoFocus />
+        <Field label={t('Account name')} value={name.text} onChange={(e) => name.setText(e.target.value)} placeholder={t('Savings')} maxLength={40} error={wrong('name')} autoFocus />
         <FieldGroup label={t('Kind')} error={wrong('kind')}>
           {(errorId) => <Picker label={t('Kind')} errorId={errorId} value={kind} onChange={setKind} options={KINDS.map((value) => ({ value, label: t(KIND_NAMES[value]) }))} />}
         </FieldGroup>
