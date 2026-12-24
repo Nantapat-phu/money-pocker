@@ -16,7 +16,8 @@ const TIME_TO_SEND = 200_000
 
 const call: Call = async (name, input) => {
   const { data, error } = await adminClient().rpc(name, input)
-  if (error) throw new Error(`${name}: ${error.message}`)
+  // the code of the database goes in the log, its message can hold more than that
+  if (error) throw Object.assign(new Error(`${name}: ${error.message}`), { code: `${name} ${error.code}` })
   return data
 }
 

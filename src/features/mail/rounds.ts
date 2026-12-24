@@ -97,7 +97,8 @@ async function forEveryone({ hasTime }: Tools, people: MailPerson[], work: (pers
       outcome.sent += await work(person)
     } catch (error) {
       // no address and no amounts in the log, and the message of a mail server can hold both
-      console.error(`mail for ${person.id} failed:`, (error as { code?: string }).code ?? (error as Error).name)
+      const { code, responseCode, name } = error as Error & { code?: string; responseCode?: number }
+      console.error(`mail for ${person.id} failed:`, code ?? name, responseCode ?? '')
       outcome.failed += 1
     }
   }
