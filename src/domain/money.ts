@@ -20,6 +20,15 @@ export function parseAmount(typed: string, { allowZero = false, allowNegative = 
   return negative ? -satang : satang
 }
 
+/** What is typed so far, or 0 while it is not an amount. */
+export function typedAmount(typed: string): Satang {
+  try {
+    return parseAmount(typed)
+  } catch {
+    return 0
+  }
+}
+
 const group = (n: number, decimals: number) => n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
 
 /** Whole baht, for totals. Half a baht rounds away from zero. */

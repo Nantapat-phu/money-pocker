@@ -20,7 +20,7 @@ async function picture(page: Page, kind: 'jpeg' | 'png' | 'webp', colour: string
 /** What is shown: the size of the photo in the menu, and its colour in the middle. */
 const shown = (page: Page) =>
   menuPhoto(page).locator('img').evaluate(async (img: HTMLImageElement) => {
-    await img.decode()
+    await img.decode().catch(() => {}) // fails when the photo is replaced meanwhile; the caller asks again
     const context = document.createElement('canvas').getContext('2d')!
     context.drawImage(img, 0, 0)
     const colour = context.getImageData(100, 100, 1, 1).data

@@ -1,0 +1,4 @@
+Personal Expense Classification Dataset, by Sahide Seker
+https://www.kaggle.com/datasets/sahideseker/personal-expense-classification-dataset
+Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Changes: 100 rows reduced to 13 distinct names and given Money Pocker categories. kaggle-names.csv is shared under the same licence.
