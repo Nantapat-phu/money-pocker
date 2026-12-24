@@ -1,0 +1,51 @@
+{
+  "name": "money-pocker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "types": "next typegen && tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "nodemailer": "^11.1.0",
+    "papaparse": "^5.7.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.32",
+    "recharts": "^3.11.3",
+    "write-excel-file": "^4.1.23"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@tailwindcss/turbopack": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/papaparse": "^5.5.3",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "pg": "^8.23.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
