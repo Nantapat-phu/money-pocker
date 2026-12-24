@@ -78,6 +78,9 @@ export function hasPlainAmounts({ rows }: Table, fields: Field[]): boolean {
   return unsaid.some((amount) => amount > 0) && below <= unsaid.length * FEW
 }
 
+/** True when a few amounts have a minus sign. They can be refunds among the spending, or the only spending there is, so nothing is guessed. */
+export const hasMixedAmounts = (table: Table, fields: Field[]): boolean => hasPlainAmounts(table, fields) && table.rows.some((row) => (amountOf(row[fields.indexOf('amount')]) ?? 0) < 0)
+
 const HEADER_WITHIN = 20
 /** Finds the names of the columns, which can be under a title, and drops empty rows. */
 export function tableIn(cells: Cell[][]): Table | null {

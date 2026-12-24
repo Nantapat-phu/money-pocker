@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import { importEntries, moveImported, tickAllImported, tickImported, undoImport } from '@/domain/commands/imports'
 import { readAmount, readDay, type Cell } from '@/domain/import/cells'
-import { guessFields, hasPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
+import { guessFields, hasMixedAmounts, hasPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
 import { readRows } from '@/domain/import/rows'
 import { accountBalances, entriesIn, totalOf } from '@/domain/ledger'
 import { ACCOUNT, B, CATEGORY, entry, november, refusal, TODAY } from '../../support/november'
@@ -136,6 +136,8 @@ describe('amounts', () => {
     expect([mostly, bank].map((rows) => hasPlainAmounts({ header: HEADER, rows }, FIELDS))).toEqual([true, false])
     expect(preview(mostly).map((row) => row.kind)).toEqual(['expense', 'expense', 'expense', 'expense', 'income'])
     expect(preview(mostly, { plainKind: 'income' }).map((row) => row.kind)).toEqual(['income', 'income', 'income', 'income', 'expense'])
+    // the few signs could also be right, so the user has to say it
+    expect([mostly, rowsOf(65, 45), bank].map((rows) => hasMixedAmounts({ header: HEADER, rows }, FIELDS))).toEqual([true, false, false])
     expect(preview(bank).map((row) => row.kind)).toEqual(['expense', 'expense', 'income'])
     // more money in than out, and every sign is right
     expect(preview(rowsOf(500, 300, 200, -65, -45)).map((row) => row.kind)).toEqual(['income', 'income', 'income', 'expense', 'expense'])

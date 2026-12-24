@@ -3,7 +3,7 @@
 import { useSlidingPill } from './use-sliding-pill'
 import './segmented.css'
 
-type Props<V> = { label: string; options: { value: V; label: string; disabled?: boolean; /** The class of a dot before the words, when the choice has a colour. */ dot?: string }[]; value: V; onChange: (value: V) => void; disabled?: boolean }
+type Props<V> = { label: string; options: { value: V; label: string; disabled?: boolean; /** The class of a dot before the words, when the choice has a colour. */ dot?: string }[]; /** null when nothing is chosen yet. */ value: V | null; onChange: (value: V) => void; disabled?: boolean }
 
 /** A few choices next to each other, with one of them on. */
 export function Segmented<V extends string | number>({ label, options, value, onChange, disabled }: Props<V>) {

@@ -134,14 +134,15 @@ function cardBills(card: Account, billDay: number, { transactions }: Pick<Ledger
   }
   return { unpaid, paidFor }
 }
-/** What has to be paid for a credit card: what is late, on the day it was due first, and the rest on the next bill day. */
+/** What has to be paid for a credit card: every late bill on its own day, the oldest first, and the rest on the next bill day. */
 export function cardDues(card: Account, ledger: Pick<Ledger, 'accounts' | 'transactions'>, today: Day): { day: Day; amount: Satang }[] {
   const owed = -(accountBalances(ledger).get(card.id) ?? 0)
   if (card.kind !== 'credit_card' || !card.bill_day || owed <= 0) return []
   const late = cardBills(card, card.bill_day, ledger).unpaid.filter(({ bill }) => bill < today)
-  const lateAmount = sum(late, (l) => l.amount)
-  const rest = owed - lateAmount
-  return [...(late.length ? [{ day: late[0]!.bill, amount: lateAmount }] : []), ...(rest > 0 ? [{ day: nextOn(card.bill_day, today), amount: rest }] : [])]
+  const bills = new Map<Day, Satang>()
+  for (const { bill, amount } of late) bills.set(bill, (bills.get(bill) ?? 0) + amount)
+  const rest = owed - sum(late, (l) => l.amount)
+  return [...[...bills].map(([day, amount]) => ({ day, amount })), ...(rest > 0 ? [{ day: nextOn(card.bill_day, today), amount: rest }] : [])]
 }
 
 function paidIn(ledger: Payable & Pick<Ledger, 'subscriptions' | 'installments' | 'bills' | 'accounts'>, range: Range): Due[] {

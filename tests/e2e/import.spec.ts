@@ -75,6 +75,17 @@ test('IMP-06 a file with no minus signs asks what the amounts are', async ({ pag
   await page.getByRole('button', { name: 'Income', exact: true }).click()
   await expect(line(page, 'Found')).toContainText('+฿65')
 })
+test('IMP-29 a file with a few minus signs waits until the user says what the amounts are', async ({ page }) => {
+  await openDemo(page, 'import')
+  await choose(page, csv(`${HEADER}${[500, 300, 200, 100, -65].map((amount) => `21/11/2026,Found,,${amount},Cash,\n`).join('')}`))
+  await expect(page.locator('.import-title')).toHaveText('Did this money come in or go out?')
+  for (const name of ['Spending', 'Income']) await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('.import-line')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Import 0 entries' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Income', exact: true }).click()
+  await expect(page.locator('.import-title')).toHaveText('5 entries ready to import')
+  await expect(page.locator('.import-line').filter({ hasNotText: '+' })).toHaveText([/฿65/])
+})
 test('IMP-20 IMP-21 old and new balances are shown before, and every page uses the new entries', async ({ page }) => {
   await openDemo(page, 'import')
   await choose(page, csv(`${HEADER}1/11/2026,Pen,Education,-100,Everyday,\n1/11/2026,Snack,Food,-45,Cash,\n`))

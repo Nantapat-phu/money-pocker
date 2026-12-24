@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { alertsOf } from '@/domain/alerts'
 import { calendarIn, nextBillDay, nextInstallment, paymentsLeft, unpaidUntil, type Due } from '@/domain/schedule'
 import { entriesIn, totalOf } from '@/domain/ledger'
 import { splitPrice } from '@/domain/shares'
@@ -72,7 +73,9 @@ test('CAL-15 a part of a credit card bill that is not paid stays late', () => {
   // what was bought later is not late, and a bill of two months ago keeps its day
   const more = with_(of('expense', '2026-12-10', 1000))
   expect(cardIn(more, '2026-12-11')).toEqual([['2026-12-05', 640, 'overdue', true], ['2027-01-05', 1000, 'due', false]])
-  expect(cardIn(more, '2027-01-06')).toEqual([['2026-12-05', 1640, 'overdue', true]])
+  expect(cardIn(more, '2027-01-06')).toEqual([['2026-12-05', 640, 'overdue', true], ['2027-01-05', 1000, 'overdue', false]])
+  // the newer one is announced too, the older one was already
+  expect(alertsOf(more, '2027-01-06').flatMap((a) => (a.topic === 'payment_due' && a.due.kind === 'card' ? [a.due.day] : []))).toEqual(['2027-01-05'])
   // set to 0 by hand
   expect(cardIn(with_(of('adjustment', '2026-12-06', 640), of('expense', '2026-12-10', 100)), '2026-12-11')).toEqual([['2027-01-05', 100, 'due', true]])
 })

@@ -1470,4 +1470,6 @@ export const th: Record<string, string> = {
   "Every month": "ทุกเดือน",
   "Every month, paid from {account}.": "จ่ายทุกเดือนจาก{account}",
   "You removed {name}, so this starts on {account}.": "คุณลบ {name} ไปแล้ว ตรงนี้เลยเลือก {account} ให้ก่อน",
+  "Did this money come in or go out?": "เงินในไฟล์นี้เข้าหรือออก",
+  "Only a few amounts in this file have a minus sign, so we cannot tell.": "มีไม่กี่ยอดในไฟล์นี้ที่มีเครื่องหมายลบ เลยเดาไม่ได้",
 }

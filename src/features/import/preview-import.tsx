@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { applyChanges } from '@/domain/apply-changes'
 import { importEntries } from '@/domain/commands/imports'
-import { FIELDS, guessFields, hasPlainAmounts, missingFields, withField, type Field } from '@/domain/import/columns'
+import { FIELDS, guessFields, hasMixedAmounts, hasPlainAmounts, missingFields, withField, type Field } from '@/domain/import/columns'
 import { textOf } from '@/domain/import/cells'
 import { readRows, type ImportRow } from '@/domain/import/rows'
 import { accountBalances, entriesIn, lastBatch, totalOf } from '@/domain/ledger'
@@ -37,7 +37,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const [sheet, setSheet] = useState(0)
   const { table } = file.sheets[sheet]!
   const [fields, setFields] = useState(() => guessFields(table))
-  const [plainKind, setPlainKind] = useState<Category['kind']>('expense')
+  const [plainKind, setPlainKind] = useState<Category['kind'] | null>(null)
   const [sentTo, setSentTo] = useState<Record<string, number>>({})
   const [chosen, setChosen] = useState<Record<number, number>>({})
 
@@ -45,7 +45,9 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const accountFor = useMemo(() => Object.fromEntries(Object.entries(sentTo).filter(([, id]) => ledger.accounts.some((a) => a.id === id && !a.removed_at))), [sentTo, ledger.accounts])
   const missing = missingFields(fields)
   const isTooLong = table.rows.length > MOST_ROWS
-  const rows = useMemo(() => (missingFields(fields).length || isTooLong ? [] : readRows({ ledger, today, table, fields, plainKind, accountFor, chosen, nameOf, model })), [ledger, today, table, isTooLong, fields, plainKind, accountFor, chosen, nameOf, model])
+  // without a minus sign it is nearly always spending
+  const mustSay = plainKind === null && hasMixedAmounts(table, fields)
+  const rows = useMemo(() => (missingFields(fields).length || isTooLong || mustSay ? [] : readRows({ ledger, today, table, fields, plainKind: plainKind ?? 'expense', accountFor, chosen, nameOf, model })), [ledger, today, table, isTooLong, mustSay, fields, plainKind, accountFor, chosen, nameOf, model])
   const ready = useMemo(() => rows.filter((row) => !row.problem).sort((a, b) => Number(b.isUnsure) - Number(a.isUnsure)), [rows])
   const left = rows.filter((row) => row.problem)
   const input = useMemo(() => ({ fileName: file.name, lastBatchId: lastBatch(ledger), rows: ready.map((row) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId })) }), [file.name, ledger, ready])
@@ -80,12 +82,12 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
           </>
         ) : (
           <>
-            <h2 className="import-title" aria-live="polite">{t('{entries} ready to import', { entries: entries(ready.length) })}</h2>
-            <p className="sub">{t('Nothing is saved yet. We chose a category for each one, change any that looks wrong.')}</p>
+            <h2 className="import-title" aria-live="polite">{mustSay ? t('Did this money come in or go out?') : t('{entries} ready to import', { entries: entries(ready.length) })}</h2>
+            <p className="sub">{mustSay ? t('Only a few amounts in this file have a minus sign, so we cannot tell.') : t('Nothing is saved yet. We chose a category for each one, change any that looks wrong.')}</p>
             {hasPlainAmounts(table, fields) && (
               <div className="import-ask">
                 <p>{t('Are the amounts without a minus sign spending or income?')}</p>
-                <Segmented label={t('What the amounts are')} value={plainKind} onChange={setPlainKind} options={[{ value: 'expense', label: t('Spending') }, { value: 'income', label: t('Income') }]} />
+                <Segmented label={t('What the amounts are')} value={plainKind ?? (mustSay ? null : 'expense')} onChange={setPlainKind} options={[{ value: 'expense', label: t('Spending') }, { value: 'income', label: t('Income') }]} />
               </div>
             )}
             <Paged items={ready}>
@@ -134,6 +136,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
               <b>{t('Sheet')}</b>
               <Picker label={t('Sheet')} value={sheet} options={file.sheets.map((s, value) => ({ value, label: s.name }))} onChange={(next) => {
                 setSheet(next)
+                setPlainKind(null)
                 changeColumns(guessFields(file.sheets[next]!.table))
               }} />
             </div>
