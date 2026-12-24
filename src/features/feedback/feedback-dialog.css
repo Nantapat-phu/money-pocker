@@ -1,0 +1,8 @@
+.feedback-form > .sub { margin-top: 0.5rem; }
+.feedback-form .segmented { margin: 1.125rem 0 1rem; }
+.feedback-form .field small { display: flex; justify-content: space-between; gap: 1rem; }
+.feedback-form .field small span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+.feedback-form .is-wrong { color: var(--color-orange-dark); font-weight: 500; }
+@media (max-width: 640px) {
+  .feedback-form .segmented button { padding: 0 0.5rem; }
+}

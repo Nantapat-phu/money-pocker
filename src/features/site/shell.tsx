@@ -49,7 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
           )}
           <Bell />
-          <UserMenu />
+          <UserMenu section={section} />
         </div>
       </header>
       <main id="content" tabIndex={-1} key={section}>{children}</main>

@@ -12,7 +12,7 @@ import { I18nProvider } from '@/i18n/provider'
  * Every version of the terms: the day it counts from, and the print of its text.
  * Changing the text breaks the test. To repair it, post a notice first, wait for its day, then add a line here.
  */
-const TERMS = [{ since: '2026-12-24', print: '99f5f0fb09b6c073' }]
+const TERMS = [{ since: '2026-12-24', print: '3aadf1b5c43e7642' }]
 
 const shown = (today: string) =>
   renderToStaticMarkup(

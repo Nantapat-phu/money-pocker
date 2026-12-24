@@ -9,7 +9,7 @@ const KEPT = [
   ['What you log', 'Entries, accounts, balances, categories, goals, subscriptions, installments and loans. The site works out every number from them.'],
   ['The last 4 digits of a card', 'To tell your cards apart. There is no field for a full card number, an expiry date or a CVV.'],
   ['A profile photo, if you add one', 'It is made smaller on your device, which also removes the place it was taken.'],
-  ['Feedback you send', 'To fix what is wrong. You choose whether we may answer by e-mail.'],
+  ['Feedback you send', 'To fix what is wrong. The name of the page, your screen size and your browser come with it, never your money data.'],
 ] as const
 
 export default function PrivacyPage() {

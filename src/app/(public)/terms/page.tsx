@@ -25,6 +25,8 @@ export default function TermsPage() {
       <p>You can delete your account at any time in Profile. Everything of yours is removed at once. If the site has to close, it will say so here first, so that you have time to export.</p>
       <h2>When something big changes</h2>
       <p>You will see a notice on the site at least 7 days before it counts.</p>
+      <h2>Questions</h2>
+      <p>Open Feedback in the profile menu. It goes to the person who runs the site.</p>
       <h2>Changes</h2>
       <p>If these terms change, this page changes too, and so does its date: 24 December 2026. Thai law applies.</p>
     </AboutPage>
