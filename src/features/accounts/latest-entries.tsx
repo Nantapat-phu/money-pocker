@@ -8,6 +8,7 @@ import type { Account } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { useEntryName } from '../entries/use-entry-name'
 import { isReady } from '../site/pages'
 import { useSite } from '../site/site-provider'
 
@@ -17,6 +18,7 @@ const SHOWN = 5
 export function LatestEntries({ account }: { account: Account }) {
   const { t, tName, dates } = useI18n()
   const { base, ledger, today } = useSite()
+  const entryName = useEntryName()
   const { start } = periodOf(today, ledger.profile.month_start_day)
   const moves = movesOf(entriesIn(ledger.transactions, { start, end: today }), account.id)
     .toSorted((a, b) => b.entry.happened_on.localeCompare(a.entry.happened_on) || b.entry.id - a.entry.id)
@@ -34,7 +36,7 @@ export function LatestEntries({ account }: { account: Account }) {
           {moves.map(({ entry, amount }) => (
             <li key={entry.id}>
               <span className="sub day">{dates.short(entry.happened_on)}</span>
-              <span className="main">{entry.to_account_id === account.id ? t('From {account}', { account: accountName(entry.account_id) }) : tName(entry.name)}</span>
+              <span className="main">{entry.to_account_id === account.id ? t('From {account}', { account: accountName(entry.account_id) }) : entryName(entry)}</span>
               <span className={cx('amount', amount > 0 && 'is-in')}>{amount > 0 && '+'}{bahtOf(amount)}</span>
             </li>
           ))}

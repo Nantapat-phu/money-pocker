@@ -1,0 +1,112 @@
+'use client'
+
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { useMemo, useRef, useState } from 'react'
+import { ALL_ENTRIES, listEntries, type EntryFilter } from '@/domain/entry-list'
+import { periodNamed, periodOf } from '@/domain/periods'
+import type { Day } from '@/domain/types'
+import { useI18n } from '@/i18n/provider'
+import { Icon } from '@/ui/icon'
+import { MonthPicker } from '@/ui/month-picker'
+import { Segmented } from '@/ui/segmented'
+import { useMedia } from '@/ui/use-media'
+import { useSite } from '../site/site-provider'
+import { EntryDays } from './entry-days'
+import { Pager } from './pager'
+import { CategoryTotals, ListTotal, WeekTotals } from './totals'
+import { countText } from './words'
+import './transactions-page.css'
+
+type View = { month: Day; filter: EntryFilter; page: number; hasPages: boolean; openId: number | null; /** Which way the list came from. */ from: 1 | -1; deleted: string | null }
+
+export function TransactionsPage() {
+  const { t, tName, dates } = useI18n()
+  const { base, ledger, today } = useSite()
+  const params = useSearchParams()
+  const startDay = ledger.profile.month_start_day
+  const thisMonth = periodOf(today, startDay).month
+  const [view, setView] = useState<View>(() => ({ month: thisMonth, filter: { ...ALL_ENTRIES, accountId: ledger.accounts.find((a) => a.id === Number(params.get('account')))?.id ?? null }, page: 0, hasPages: true, openId: null, from: 1, deleted: null }))
+  const top = useRef<HTMLDivElement>(null)
+
+  const { filter, month } = view
+  const period = periodNamed(month, startDay)
+  const list = useMemo(() => listEntries(ledger, periodNamed(month, startDay), filter, today, tName), [ledger, month, startDay, filter, today, tName])
+  const firstMonth = useMemo(() => ledger.transactions.reduce((first, { happened_on }) => (happened_on < first ? happened_on : first), today), [ledger.transactions, today])
+
+  const isWide = useMedia('(min-width: 901px)')
+  const perPage = isWide ? 15 : 10
+  const pages = view.hasPages ? Math.max(1, Math.ceil(list.entries.length / perPage)) : 1
+  const page = Math.min(view.page, pages - 1)
+  const shown = view.hasPages ? list.entries.slice(page * perPage, (page + 1) * perPage) : list.entries
+
+  const show = (changed: Partial<View>) => {
+    setView({ ...view, openId: null, deleted: null, page: 0, ...changed })
+    // the buttons of the list are below it
+    if (changed.page !== undefined && top.current!.getBoundingClientRect().top < 0) top.current!.scrollIntoView({ block: 'start' })
+  }
+  const change = (changed: Partial<EntryFilter>) => show({ filter: { ...filter, ...changed } })
+  const clear = () => show({ filter: ALL_ENTRIES, hasPages: true })
+  const account = ledger.accounts.find((a) => a.id === filter.accountId)
+  const monthName = dates.month(month)
+
+  return (
+    <>
+      <header className="page-head">
+        <div><h1>{t('Transactions')}</h1><p>{t('{month}, newest first', { month: dates.monthYear(month) })}</p></div>
+        <div className="page-tools">
+          <MonthPicker value={month} min={periodOf(firstMonth, startDay).month} max={thisMonth} onChange={(next) => show({ month: next, filter: { ...filter, week: null, categoryId: null }, from: next < month ? -1 : 1 })} />
+        </div>
+      </header>
+      <div className="cards arrive transactions-page">
+        <div className="stack" style={{ '--span': 8 }}>
+          <div ref={top} className="list-filters">
+            <Segmented
+              label={t('Type')}
+              value={filter.type}
+              onChange={(type) => change({ type, categoryId: null, week: null })}
+              options={[{ value: 'all', label: t('All') }, { value: 'want', label: t('Wants') }, { value: 'need', label: t('Needs') }, { value: 'income', label: t('Income') }, { value: 'transfer', label: t('Transfers') }]}
+            />
+            <label className="list-search">
+              <Icon name="search" />
+              <input type="search" placeholder={t('Search')} aria-label={t('Search transactions')} value={filter.search} maxLength={80} onChange={(e) => change({ search: e.target.value, week: null })} />
+            </label>
+          </div>
+          {account && <button type="button" className="button list-account" aria-label={t('Stop showing only {name}', { name: tName(account.name) })} onClick={() => change({ accountId: null })}>{t('Only {name}', { name: tName(account.name) })}<Icon name="close" /></button>}
+          {view.deleted && <p className="hint is-good" role="status">{t('{name} was deleted.', { name: view.deleted })}</p>}
+
+          {list.entries.length > 0 ? (
+            <div key={`${month} ${page} ${view.hasPages} ${filter.type} ${filter.week} ${filter.categoryId}`} className="stack entry-days" style={{ '--from': view.from }}>
+              <EntryDays list={list} shown={shown} openId={view.openId} onOpen={(openId) => setView({ ...view, openId, deleted: null })} onDeleted={(deleted) => setView({ ...view, openId: null, deleted })} />
+            </div>
+          ) : (
+            <section className="card nothing-here">
+              <h2>{list.isFiltered ? t('Nothing matches these filters') : t('Nothing here yet')}</h2>
+              <p className="sub">{list.isFiltered ? t('Clear them to see all of {month} again.', { month: monthName }) : t('What you log in {month} shows up here.', { month: monthName })}</p>
+              {list.isFiltered ? <button type="button" className="button is-primary" onClick={clear}>{t('Clear filters')}</button> : <Link className="button is-primary" href={`${base}/add`}>{t('Add transaction')}</Link>}
+            </section>
+          )}
+
+          {list.entries.length > 0 && (pages > 1 || list.isFiltered || !view.hasPages) && (
+            <nav className="row list-pages" aria-label={t('Pages')}>
+              <p className="row">
+                <span className="sub" aria-live="polite">{pages === 1 ? countText(t, list.entries.length) : t('{first} to {last} of {count} entries', { first: page * perPage + 1, last: page * perPage + shown.length, count: list.entries.length })}</span>
+                {view.hasPages || list.isFiltered ? (
+                  <button type="button" className="button" onClick={() => show({ filter: ALL_ENTRIES, hasPages: false })}>{t('Show all entries')}</button>
+                ) : (
+                  <button type="button" className="button" onClick={() => show({ hasPages: true, page: 0 })}>{t('Show {count} per page', { count: perPage })}</button>
+                )}
+              </p>
+              {pages > 1 && <Pager page={page} count={pages} onChange={(next) => show({ page: next, from: next < page ? -1 : 1 })} />}
+            </nav>
+          )}
+        </div>
+        <aside className="stack list-totals" style={{ '--span': 4 }}>
+          <ListTotal list={list} filter={filter} days={{ start: period.start, end: period.end < today ? period.end : today }} />
+          <WeekTotals list={list} onChange={change} />
+          <CategoryTotals list={list} filter={filter} onChange={change} />
+        </aside>
+      </div>
+    </>
+  )
+}

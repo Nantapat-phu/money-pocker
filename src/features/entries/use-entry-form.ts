@@ -3,10 +3,10 @@
 import { useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { activeAccounts, mainAccount } from '@/domain/accounts'
-import type { EntryKind } from '@/domain/entries'
+import { isPlainEntry, type EntryKind } from '@/domain/entries'
 import { guessCategory } from '@/domain/guess-category'
 import { bahtTyped } from '@/domain/money'
-import type { Account, Day, Transaction } from '@/domain/types'
+import type { Day, Ledger, Transaction } from '@/domain/types'
 import { useSite } from '../site/site-provider'
 import { useNameModel } from './use-name-model'
 
@@ -24,10 +24,21 @@ type State = {
 }
 const NEW: State = { form: {}, hasChosen: false, opened: null, isDone: false, dayNote: null }
 
-/** What a link to the form asks for: a transfer, from this account. */
-function linkedForm(params: URLSearchParams, accounts: Account[]): Partial<EntryForm> {
+const opening = (entry: Transaction): State => ({
+  ...NEW,
+  form: {
+    kind: entry.kind as EntryKind, amount: bahtTyped(entry.amount), name: entry.name, categoryId: entry.category_id, accountId: entry.account_id,
+    ...(entry.to_account_id !== null && { toAccountId: entry.to_account_id }), day: entry.happened_on, note: entry.note ?? '',
+  },
+  hasChosen: true, opened: entry,
+}) // prettier-ignore
+
+/** What a link to the form asks for: an entry to change, or a transfer from an account. */
+function linked(params: URLSearchParams, { accounts, transactions }: Ledger): State {
+  const entry = transactions.find((e) => e.id === Number(params.get('edit')))
+  if (entry && isPlainEntry(entry)) return opening(entry)
   const from = activeAccounts(accounts).find((a) => a.id === Number(params.get('from')))
-  return { ...(params.get('kind') === 'transfer' && { kind: 'transfer' }), ...(from && { accountId: from.id }) }
+  return { ...NEW, form: { ...(params.get('kind') === 'transfer' && { kind: 'transfer' }), ...(from && { accountId: from.id }) } }
 }
 
 /** The Add transaction form: what is in it, which entry it changes, and whether it was just saved. */
@@ -35,7 +46,7 @@ export function useEntryForm() {
   const { ledger, today } = useSite()
   const model = useNameModel()
   const params = useSearchParams()
-  const [state, setState] = useState<State>(() => ({ ...NEW, form: linkedForm(params, ledger.accounts) }))
+  const [state, setState] = useState<State>(() => linked(params, ledger))
 
   const { kind = 'expense', name = '' } = state.form
   const guess = useMemo(() => (state.hasChosen || kind === 'transfer' ? null : guessCategory(ledger, name, kind, model)), [state.hasChosen, ledger, name, kind, model])
@@ -63,15 +74,7 @@ export function useEntryForm() {
     setKind: (kind: EntryKind) => set({ hasChosen: opened !== null, form: { ...state.form, kind, categoryId: null } }),
     /** Fills the form in without saving anything. */
     fill: (filled: Partial<EntryForm>) => setState({ ...NEW, form: filled, hasChosen: filled.categoryId !== undefined }),
-    open: (entry: Transaction) =>
-      setState({
-        ...NEW,
-        form: {
-          kind: entry.kind as EntryKind, amount: bahtTyped(entry.amount), name: entry.name, categoryId: entry.category_id, accountId: entry.account_id,
-          ...(entry.to_account_id !== null && { toAccountId: entry.to_account_id }), day: entry.happened_on, note: entry.note ?? '',
-        },
-        hasChosen: true, opened: entry,
-      }), // prettier-ignore
+    open: (entry: Transaction) => setState(opening(entry)),
     clear: () => setState(NEW),
     // these three come after something was saved, and the form may be about something else by then
     close: (id: number) => setState((now) => (now.opened?.id === id ? NEW : now)),

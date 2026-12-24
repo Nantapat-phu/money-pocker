@@ -22,10 +22,12 @@ export function usePopover({ height = 340, asWideAsButton = false, onOpen }: Opt
     const [below, above] = [innerHeight - from.bottom - EDGE * 2, from.top - EDGE * 2]
     const isUp = below < height && above > below
     const isRight = from.left + from.width / 2 > innerWidth / 2
+    // a panel with a width of its own can be too wide for the room on that side
+    const mostAway = innerWidth - EDGE - (parseFloat(getComputedStyle(panel.current).width) || 0)
     Object.assign(panel.current.style, {
       inset: 'auto',
       [isUp ? 'bottom' : 'top']: `${(isUp ? innerHeight - from.top : from.bottom) + 8}px`,
-      [isRight ? 'right' : 'left']: `${Math.max(EDGE, isRight ? innerWidth - from.right : from.left)}px`,
+      [isRight ? 'right' : 'left']: `${Math.max(EDGE, Math.min(mostAway, isRight ? innerWidth - from.right : from.left))}px`,
       maxHeight: `${Math.max(150, isUp ? above : below)}px`,
       ...(asWideAsButton && { minWidth: `${from.width}px` }),
     })
