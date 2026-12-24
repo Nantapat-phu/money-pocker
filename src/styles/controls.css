@@ -1,0 +1,42 @@
+@layer components {
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--color-edge); border-radius: 999px;
+    background: #ffffff; color: var(--color-ink); font-weight: 500; text-decoration: none; white-space: nowrap;
+    transition: transform 0.22s var(--ease-spring), background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .button:hover { border-color: var(--color-ink); color: var(--color-ink); }
+  .button:active { transform: scale(0.95); }
+  .button.is-primary { border-color: var(--color-ink); background: var(--color-ink); color: #ffffff; }
+  .button.is-primary:hover { background: #3a3a30; }
+  .button.is-orange { border-color: var(--color-orange-deep); background: var(--color-orange-deep); color: #ffffff; }
+  .button.is-orange:hover { background: var(--color-orange-dark); }
+  .button.is-danger { border-color: var(--color-orange-dark); background: var(--color-orange-dark); color: #ffffff; }
+  .button.is-danger:hover { background: #7f2b0f; }
+  .button.warns { color: var(--color-orange-dark); }
+  .button:disabled { border-color: var(--color-fill); background: var(--color-fill); color: var(--color-muted); transform: none; }
+
+  .round-button {
+    display: flex; flex: none; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-edge); border-radius: 50%; background: #ffffff; color: var(--color-ink);
+    transition: transform 0.22s var(--ease-spring), background-color 0.15s, border-color 0.15s;
+  }
+  .round-button:hover:not(:disabled) { border-color: var(--color-ink); }
+  .round-button:active:not(:disabled) { transform: scale(0.94); }
+  .round-button:disabled { color: #b0b0a9; }
+  .round-button.is-plain { border: 0; background: transparent; }
+  .round-button.is-plain:hover:not(:disabled) { background: var(--color-fill-strong); }
+
+  .link-button { min-height: 2.75rem; padding: 0 0.25rem; color: var(--color-link); text-decoration: underline; }
+  .link-button:hover { color: var(--color-ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button, .round-button { transition: none; }
+    .button:active, .round-button:active:not(:disabled) { transform: none; }
+  }
+}
+
+@layer components {
+  .icon { flex: none; width: 1.125rem; height: 1.125rem; }
+  .coin { position: fixed; z-index: 60; left: 0; top: 0; width: 2rem; height: 2rem; margin: -1rem; border: 3px solid #eda32a; border-radius: 50%; background: #ffc94d; color: #7a4a00; font: 700 1.0625rem/1.625rem var(--font-sans); text-align: center; pointer-events: none; }
+}

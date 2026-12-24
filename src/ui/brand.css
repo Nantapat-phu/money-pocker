@@ -1,0 +1,33 @@
+.brand { --letter: 1.5rem; position: relative; display: inline-flex; align-items: center; min-height: 3.375rem; font: 400 var(--letter) / 1.1 var(--font-name); color: var(--color-ink); white-space: nowrap; }
+.brand.shows-name { --letter: 2.25rem; gap: 0.75rem; min-height: 4rem; }
+.brand-logo { position: relative; display: block; flex: none; transform-origin: 50% 100%; }
+.brand-logo img { display: block; width: 4rem; height: 3.25rem; }
+.brand-smile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.is-happy .brand-smile { opacity: 1; }
+
+.brand-name { position: relative; display: inline-flex; gap: 0.22em; padding-bottom: 0.16em; }
+.brand-name i { display: inline-block; font-style: normal; transform-origin: 50% 100%; }
+.brand:not(.shows-name) .brand-name { position: absolute; left: calc(100% + 0.625rem); top: 50%; z-index: 6; translate: 0 -50%; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s, visibility 0s 0.16s; }
+.brand.is-happy:not(.shows-name) .brand-name { opacity: 1; visibility: visible; transition: none; }
+
+.has-coin { position: relative; transform-style: preserve-3d; transition: rotate 0.4s var(--ease-spring); }
+.has-coin b { display: block; font-weight: 400; backface-visibility: hidden; }
+.has-coin u { position: absolute; left: 50%; top: 60%; width: 1.47em; height: 1.47em; margin: -0.735em; border-radius: 50%; background: #ffc94d; box-shadow: inset 0 0 0 0.15em #eda32a; color: #7a4a00; font: 700 0.34em / 1.47 var(--font-sans); text-align: center; text-decoration: none; transform: rotateY(180deg); backface-visibility: hidden; }
+.is-happy .has-coin { rotate: y 180deg; transition: rotate 0.38s calc(var(--order) * 48ms + 70ms) var(--ease-spring); }
+
+.brand-name svg { position: absolute; left: 0; bottom: -0.04em; width: 104%; height: 0.2em; overflow: visible; }
+.brand-name path { fill: none; stroke: var(--color-orange); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 0.72; transition: stroke-dashoffset 0.4s; }
+.is-happy .brand-name path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.65s 0.08s var(--ease-out); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-happy .brand-name i { animation: letter-hop 0.52s calc(var(--order) * 48ms + 70ms) cubic-bezier(0.3, 0.7, 0.4, 1) backwards; }
+  .is-happy .brand-name i:nth-child(even) { --tilt: 6deg; }
+}
+@keyframes letter-hop {
+  18% { transform: scale(1.12, 0.86); }
+  48% { transform: translateY(-0.28em) rotate(var(--tilt, -6deg)) scale(0.95, 1.06); }
+  78% { transform: scale(1.1, 0.88); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand *, .is-happy .has-coin, .is-happy .brand-name path { transition: none; }
+}

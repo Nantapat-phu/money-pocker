@@ -1,0 +1,67 @@
+@layer components {
+  .page {
+    min-height: 100dvh;
+    padding: 1.25rem max(2.25rem, calc((100% - 1600px) / 2)) 3rem;
+  }
+
+  /* Twelve columns. A card says how many it takes with --span. */
+  .cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+  .cards > * { grid-column: span var(--span, 12); min-width: 0; }
+  .stack { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+  .card { display: flex; flex-direction: column; min-width: 0; padding: var(--pad); border-radius: 1.25rem; background: var(--color-card); }
+  .card.is-dark { background: var(--color-ink); color: #ffffff; }
+  .card.is-orange { background: var(--color-orange-deep); color: #ffffff; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+  .row.at-top { align-items: flex-start; }
+  .sub { color: var(--color-muted); }
+  .is-dark .sub { color: var(--color-on-dark); }
+  .is-orange .sub { color: #ffffff; }
+  .note { font-size: var(--text-note); }
+  .big { font-size: var(--text-head); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+  .huge { font-size: var(--text-main); font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+  .amount { font-weight: 600; white-space: nowrap; }
+  .is-in { color: var(--color-green); }
+
+  .lines > li { display: flex; align-items: center; gap: 0.75rem; padding: 0.6875rem 0; border-top: 1px solid var(--color-line); }
+  .lines > li:first-child { border-top: 0; }
+  .lines .main { flex: 1; min-width: 0; }
+
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 1.75rem; }
+  .page-head h1 { font-size: var(--text-head); font-weight: 600; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
+  .page-head p { margin-top: 0.3125rem; max-width: 46em; color: var(--color-muted); }
+  .page-tools { display: flex; flex: none; align-items: center; gap: 0.5rem; }
+
+  @media (max-width: 1240px) {
+    .page { padding-inline: 1.5rem; }
+  }
+  @media (max-width: 900px) {
+    .page { padding-bottom: 2.5rem; }
+    .cards > * { grid-column: 1 / -1; }
+    .cards > .half-on-tablet { grid-column: span 6; }
+    .page-head { margin-bottom: 0.875rem; }
+  }
+  @media (max-width: 640px) {
+    .page { padding: 0.75rem 0.875rem calc(6.5rem + env(safe-area-inset-bottom)); }
+    .cards > .half-on-tablet { grid-column: 1 / -1; }
+    .page-head { flex-direction: column; align-items: stretch; gap: 1rem; margin-bottom: 1.125rem; }
+    .page-tools { flex-wrap: wrap; }
+    .page-tools > * { flex: 1 1 auto; }
+  }
+
+  /* Cards arrive one after another. */
+  @media (prefers-reduced-motion: no-preference) {
+    .arrive > * { animation: arrive 0.56s var(--ease-out) backwards; animation-delay: calc(var(--order, 0) * 75ms); }
+    .arrive > :nth-child(2) { --order: 1; }
+    .arrive > :nth-child(3) { --order: 2; }
+    .arrive > :nth-child(4) { --order: 3; }
+    .arrive > :nth-child(5) { --order: 4; }
+    .arrive > :nth-child(n + 6) { --order: 5; }
+  }
+  @keyframes arrive { from { opacity: 0; transform: translateY(2.125rem) scale(0.985); } }
+}
+
+@layer components {
+  .emoji-dot { display: flex; flex: none; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #e9e9e6; font: 400 1.1875rem/1 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+  .emoji-dot.is-want { background: var(--color-orange-pale); }
+}

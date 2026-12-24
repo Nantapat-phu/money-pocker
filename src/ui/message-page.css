@@ -1,0 +1,9 @@
+.message-page { display: grid; grid-template-columns: auto minmax(0, 30em); align-items: center; justify-content: center; gap: 3.5rem; min-height: 80dvh; padding: 2rem; }
+.message-page img { width: 15rem; height: auto; }
+.message-page h1 { font-size: var(--text-main); font-weight: 500; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; }
+.message-page p { margin-top: 0.875rem; font-size: var(--text-lead); line-height: 1.4; color: var(--color-muted); }
+.message-actions { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.75rem; }
+@media (max-width: 640px) {
+  .message-page { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; justify-items: start; }
+  .message-page img { width: 9.375rem; }
+}
