@@ -1,8 +1,12 @@
 @layer components {
   .page {
+    display: flex;
+    flex-direction: column;
     min-height: 100dvh;
     padding: 1.25rem max(2.25rem, calc((100% - 1600px) / 2)) 3rem;
   }
+  /* so the line at the end stays at the bottom of a page with little on it */
+  .page > main { flex: 1 0 auto; }
 
   /* Twelve columns. A card says how many it takes with --span. */
   .cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }

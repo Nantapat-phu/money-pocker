@@ -109,7 +109,7 @@ Emails and the nightly forecast only run on the deployed site, because the sched
 
 ## Tests
 
-The site was built test cases first. [docs/test-cases](docs/test-cases/README.md) has 505 of them, with the expected values worked out by hand, and the tests carry the ID of their case.
+The site was built test cases first. [docs/test-cases](docs/test-cases/README.md) has 506 of them, with the expected values worked out by hand, and the tests carry the ID of their case.
 
 | Command | What it checks | What it needs |
 |---|---|---|

@@ -231,3 +231,27 @@ test('WEB-27 a page that stays open past midnight shows the new day', async ({ p
   await page.clock.runFor(61_000)
   await expect(page.locator('.greeting')).toContainText('Monday 23 November')
 })
+
+for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+  test(`WEB-28 every page ends with the same line, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const footer = page.getByRole('contentinfo')
+    const isAtTheEnd = async (address: string) => {
+      await page.goto(address)
+      await expect(footer.getByRole('link')).toHaveText(['Privacy', 'Terms'])
+      await expect(footer).toContainText('Free to use')
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+      // a covered link cannot be pressed, and on a short page the line is still at the bottom
+      for (const link of await footer.getByRole('link').all()) await link.click({ trial: true })
+      const { y, height: tall } = (await footer.boundingBox())!
+      expect(y + tall, address).toBeGreaterThan(height - 130)
+    }
+    for (const section of SECTIONS) await isAtTheEnd(`/demo/${section}`)
+    for (const address of ['/privacy', '/terms']) await isAtTheEnd(address)
+    await openDemo(page, 'goals')
+    await footer.getByRole('link', { name: 'Privacy' }).click()
+    await page.waitForURL('**/privacy')
+    await page.getByRole('link', { name: 'Back', exact: true }).click()
+    await page.waitForURL('**/demo/goals')
+  })
+}

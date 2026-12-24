@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
 import { useT } from '@/i18n/provider'
 import { Brand } from '@/ui/brand'
+import { Footer } from '@/ui/footer'
 import { Icon } from '@/ui/icon'
 import { signIn } from '../auth/actions'
 import { NoticeBar } from '../notices/notice-bar'
@@ -53,6 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="content" tabIndex={-1} key={section}>{children}</main>
+      <Footer />
       <TabBar current={section} />
     </div>
   )
