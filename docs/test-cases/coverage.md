@@ -13,9 +13,9 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | B1 | Accounts and cards | ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-08, ACC-09, ACC-33 |
 | B2 | Accounts and cards | ACC-10, ACC-11 |
 | B3 | Accounts and cards | LED-12, ACC-01, ACC-02, ACC-27, DBS-05 |
-| B4 | Accounts and cards | ACC-17, ACC-18, ACC-19, ACC-20, ACC-21, ACC-22, ACC-23, ACC-24, ACC-25, ACC-26, ACC-27, ACC-31, SUB-22, DBS-08 |
+| B4 | Accounts and cards | ACC-17, ACC-18, ACC-19, ACC-20, ACC-21, ACC-22, ACC-23, ACC-24, ACC-25, ACC-26, ACC-27, ACC-31, SUB-22, DBS-08, ACC-34 |
 | B5 | Accounts and cards | LED-03, ACC-28, ACC-29, ACC-30, ACC-31 |
-| B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09 |
+| B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09, CAL-13 |
 | B7 | Accounts and cards | ACC-15, ACC-16, DBS-07 |
 | C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10 |
 | C2 | Income and spending | LED-18, TXN-01, TXN-02, TXN-03, TXN-04, TXN-05, TXN-11, TXN-12, TXN-15, TXN-16, TXN-17, TXN-18 |
@@ -33,19 +33,19 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | D5 | Overview | OVW-15, OVW-16, OVW-17, OVW-18, OVW-36 |
 | D6 | Overview | OVW-19, OVW-20, OVW-21 |
 | D7 | Overview | OVW-22, OVW-23, OVW-24, OVW-25, OVW-26, OVW-27, OVW-28 |
-| E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17, GOL-27 |
+| E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17, GOL-27, GOL-28 |
 | E2 | Goals and limits | GOL-05, GOL-06, GOL-07, NOT-01, NOT-02, NOT-03, NOT-06, NOT-12 |
 | E3 | Goals and limits | GOL-08, GOL-09, GOL-10, GOL-11, GOL-13, GOL-14, GOL-26, SET-02 |
 | E4 | Goals and limits | GOL-12, GOL-15, GOL-16, GOL-25 |
 | E5 | Goals and limits | GOL-18, GOL-19, GOL-20, GOL-21, GOL-22, GOL-23, GOL-24 |
 | F1 | Subscriptions | CAT-12, SUB-01, SUB-02, SUB-22 |
-| F2 | Subscriptions | LED-10, LED-11, SUB-03, SUB-04, SUB-05, SUB-06, SUB-07, SUB-08, SUB-09, SUB-10, SUB-11, SUB-12, SUB-13, CAL-03, DBS-08 |
+| F2 | Subscriptions | LED-10, LED-11, SUB-03, SUB-04, SUB-05, SUB-06, SUB-07, SUB-08, SUB-09, SUB-10, SUB-11, SUB-12, SUB-13, CAL-03, DBS-08, SUB-24 |
 | F3 | Subscriptions | SUB-14, SUB-15, SUB-21 |
 | F4 | Subscriptions | SUB-16, SUB-17, SUB-18, SUB-19, SUB-20, SUB-23 |
 | G1 | Installments | CAT-12, INS-01, INS-02, INS-10 |
 | G2 | Installments | LED-07, INS-03, INS-04, INS-05, INS-06, INS-07, INS-08, INS-09, DBS-08, CAL-12 |
-| H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10 |
-| H2 | Calendar | CAL-07, NOT-09, CAL-12 |
+| H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10, CAL-13 |
+| H2 | Calendar | CAL-07, NOT-09, CAL-12, CAL-14 |
 | H3 | Calendar | CAL-08, CAL-10 |
 | I1 | Borrow and lend | LED-08, SUB-09, CAL-11, LON-01, LON-02, LON-03 |
 | I2 | Borrow and lend | LED-09, SUB-20, LON-04, LON-05, LON-06, LON-07, LON-08, LON-11, LON-12, LON-13, DBS-06, DBS-08 |
@@ -81,7 +81,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | N6 | Profile and settings | SET-09, SET-14, WEB-03 |
 | N7 | Profile and settings | NOT-37, NOT-38, NOT-39, NOT-40 |
 | O | Pocker, the character | OVW-30, OVW-31, OVW-32, OVW-33, OVW-34, OVW-35 |
-| P1 | Import data | IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-09, IMP-10, IMP-11, IMP-12, IMP-13, IMP-18, IMP-27, IMP-28, THA-18, THA-19 |
+| P1 | Import data | IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-09, IMP-10, IMP-11, IMP-12, IMP-13, IMP-18, IMP-27, IMP-28, THA-18, THA-19, IMP-29, IMP-30 |
 | P2 | Import data | IMP-14, IMP-15, IMP-16, IMP-17, IMP-19, IMP-24 |
 | P3 | Import data | IMP-20, IMP-21, IMP-22, IMP-23, IMP-24 |
 | P4 | Import data | IMP-25 |

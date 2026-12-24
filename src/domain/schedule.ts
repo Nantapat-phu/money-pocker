@@ -1,9 +1,10 @@
-import { isCardPayment } from './accounts'
+import { isCardPayment, movesOf } from './accounts'
 import { addMonths, dayIn, dayOfMonth, firstOfMonth, todayInThailand } from './dates'
 import { accountBalances } from './ledger'
 import { loanStates } from './loans'
+import { sum } from './money'
 import { splitOf } from './plans'
-import type { Bill, Day, Installment, Ledger, Satang, Subscription } from './types'
+import type { Account, Bill, Day, Installment, Ledger, Satang, Subscription } from './types'
 
 export type DueKind = 'subscription' | 'installment' | 'bill' | 'card' | 'loan' | 'payday'
 export type Due = {
@@ -95,7 +96,8 @@ export function unpaidUntil(ledger: Ledger, until: Day, today: Day): Due[] {
   for (const card of ledger.accounts) {
     const owed = -(balances.get(card.id) ?? 0)
     if (card.kind !== 'credit_card' || !card.bill_day || owed <= 0) continue
-    const day = nextOn(card.bill_day, today)
+    const { next, last, isUnpaid } = cardBills(card, card.bill_day, ledger).around(today)
+    const day = isUnpaid ? last : next
     if (day <= until) add({ kind: 'card', id: card.id, day, name: card.name, amount: owed, category_id: null })
   }
   for (const { loan, left } of loanStates(ledger))
@@ -112,6 +114,24 @@ export function nextOn(day: number, today: Day): Day {
   return thisMonth >= today ? thisMonth : dayIn(addMonths(firstOfMonth(today), 1), day)
 }
 
+/** Which bill of a credit card each payment was for. One after a bill day is for that day, when nothing was paid for it yet and something was owed. */
+function cardBills(card: Account, billDay: number, { transactions }: Pick<Ledger, 'transactions'>) {
+  const moves = movesOf(transactions, card.id).sort((a, b) => (a.entry.happened_on < b.entry.happened_on ? -1 : a.entry.happened_on > b.entry.happened_on ? 1 : a.entry.id - b.entry.id))
+  const owedOn = (day: Day) => -card.opening_balance - sum(moves, (m) => (m.entry.happened_on <= day ? m.amount : 0))
+  const paidFor = new Map<number, Day>()
+  const around = (day: Day) => {
+    const next = nextOn(billDay, day)
+    const last = dayIn(addMonths(firstOfMonth(next), -1), billDay)
+    return { next, last, isUnpaid: ![...paidFor.values()].includes(last) && owedOn(last) > 0 }
+  }
+  for (const { entry } of moves) {
+    if (entry.to_account_id !== card.id) continue
+    const { next, last, isUnpaid } = around(entry.happened_on)
+    paidFor.set(entry.id, isUnpaid ? last : next)
+  }
+  return { paidFor, around }
+}
+
 function paidIn(ledger: Payable & Pick<Ledger, 'subscriptions' | 'installments' | 'bills' | 'accounts'>, range: Range): Due[] {
   const paid = new Map<string, Due>()
   const inRange = (day: Day | null): day is Day => day !== null && day >= range.start && day <= range.end
@@ -124,10 +144,11 @@ function paidIn(ledger: Payable & Pick<Ledger, 'subscriptions' | 'installments' 
   }
   for (const { loan, left, total, repayments } of loanStates(ledger))
     if (left <= 0 && repayments.length && inRange(loan.due_on)) add('loan', { id: loan.id, name: loan.person }, loan.due_on, total, { isIncome: loan.direction === 'lent', entry_id: repayments.at(-1)!.id })
+  const cards = new Map(ledger.accounts.filter((a) => a.bill_day).map((card) => [card.id, { card, paidFor: cardBills(card, card.bill_day!, ledger).paidFor }]))
   for (const entry of ledger.transactions) {
-    const card = isCardPayment(entry) && ledger.accounts.find((a) => a.id === entry.to_account_id && a.bill_day)
-    const billDay = card ? nextOn(card.bill_day!, entry.happened_on) : null
-    if (card && inRange(billDay)) add('card', card, billDay, entry.amount, { entry_id: entry.id })
+    const paidCard = isCardPayment(entry) && cards.get(entry.to_account_id!)
+    const billDay = paidCard ? paidCard.paidFor.get(entry.id)! : null
+    if (paidCard && inRange(billDay)) add('card', paidCard.card, billDay, entry.amount, { entry_id: entry.id })
     if (!inRange(entry.due_on)) continue
     const entry_id = entry.id
     const subscription = ledger.subscriptions.find((s) => s.id === entry.subscription_id)

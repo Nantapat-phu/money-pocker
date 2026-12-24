@@ -48,3 +48,9 @@ test('the same adjustment from two tabs at once is recorded once', async () => {
   await expect(apply(user, changes)).rejects.toThrow('changed_elsewhere')
   expect((await ledgerOf(user)).transactions.map((t) => t.amount)).toEqual([2000])
 })
+test('ACC-34 an account that gets money at the same moment is not removed', async () => {
+  const changes = plan('removeAccount', await ledgerOf(user), { id: id.Cash }, '2026-11-22').map(changeToBaht)
+  await run(user, 'adjustBalance', { id: id.Cash!, balance: '500' })
+  await expect(apply(user, changes)).rejects.toThrow('changed_elsewhere')
+  expect((await ledgerOf(user)).accounts.find((a) => a.id === id.Cash)?.removed_at).toBeNull()
+})

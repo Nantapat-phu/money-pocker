@@ -42,6 +42,24 @@ describe('CAL-09 a credit card bill', () => {
     expect(cards(paid)).toEqual([])
   })
 })
+describe('CAL-13 a credit card bill that nobody paid', () => {
+  const cardIn = (ledger: typeof nov, range: { start: string; end: string }, today: string) => calendarIn(ledger, range, today).filter((d) => d.kind === 'card').map((d) => [d.day, d.amount! / B, d.status])
+  const JAN = { start: '2027-01-01', end: '2027-01-31' }
+  const pay = (happened_on: string, amount = 640) => entry({ kind: 'transfer', name: 'Credit card payment', amount: amount * B, happened_on, to_account_id: 4, category_id: null })
+  const buy = (happened_on: string, amount: number) => entry({ amount: amount * B, happened_on, account_id: 4 })
+  const with_ = (...more: ReturnType<typeof entry>[]) => ({ ...nov, transactions: [...nov.transactions, ...more.map((t, i) => ({ ...t, id: 900 + i }))] })
+  test('stays on its day until it is paid', () => {
+    expect(cardIn(nov, DEC, '2026-12-05')).toEqual([['2026-12-05', 640, 'due']])
+    expect(cardIn(nov, DEC, '2026-12-06')).toEqual([['2026-12-05', 640, 'overdue']])
+    expect(cardIn(with_(pay('2026-12-06')), DEC, '2026-12-06')).toEqual([['2026-12-05', 640, 'paid']])
+  })
+  test('what is bought after that is for the next bill', () => {
+    const paid = with_(pay('2026-12-06'), buy('2026-12-10', 100))
+    expect(cardIn(paid, JAN, '2026-12-10')).toEqual([['2027-01-05', 100, 'due']])
+    expect(cardIn(paid, JAN, '2027-01-06')).toEqual([['2027-01-05', 100, 'overdue']])
+    expect(cardIn(with_(pay('2026-12-03'), buy('2026-12-04', 45)), { ...DEC, end: JAN.end }, '2026-12-06')).toEqual([['2026-12-05', 640, 'paid'], ['2027-01-05', 45, 'due']])
+  })
+})
 test('CAL-10 paydays on the 30th and 31st show once in a 30-day month', () => {
   const ledger = { ...nov, paydays: [{ day: 30 }, { day: 31 }] }
   const days = (range: typeof DEC) => calendarIn(ledger, range, TODAY).filter((d) => d.kind === 'payday').map((d) => d.day)

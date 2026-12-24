@@ -70,7 +70,7 @@ export function removeAccount(ledger: Ledger, input: { id: number }, today: Day)
   const account = activeAccount(ledger, input.id)
   const refusal = whyNotRemovable(account, balanceOf(ledger, account.id))
   if (refusal) throw refusal
-  return [edit('accounts', account, { removed_at: `${today}T12:00:00+07:00` })]
+  return [checkBalance(account.id, 0), edit('accounts', account, { removed_at: `${today}T12:00:00+07:00` })]
 }
 export function bringBack(ledger: Ledger, input: { id: number; name: string }): Change[] {
   const account = find(ledger, 'accounts', input.id)

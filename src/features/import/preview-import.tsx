@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { applyChanges } from '@/domain/apply-changes'
 import { importEntries } from '@/domain/commands/imports'
-import { FIELDS, guessFields, hasOnlyPlainAmounts, missingFields, withField, type Field } from '@/domain/import/columns'
+import { FIELDS, guessFields, hasPlainAmounts, missingFields, withField, type Field } from '@/domain/import/columns'
 import { textOf } from '@/domain/import/cells'
 import { readRows, type ImportRow } from '@/domain/import/rows'
 import { accountBalances, entriesIn, lastBatch, totalOf } from '@/domain/ledger'
@@ -82,9 +82,9 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
           <>
             <h2 className="import-title" aria-live="polite">{t('{entries} ready to import', { entries: entries(ready.length) })}</h2>
             <p className="sub">{t('Nothing is saved yet. We chose a category for each one, change any that looks wrong.')}</p>
-            {hasOnlyPlainAmounts(table, fields) && (
+            {hasPlainAmounts(table, fields) && (
               <div className="import-ask">
-                <p>{t('No amount in this file has a minus sign. What are they?')}</p>
+                <p>{t('Are the amounts without a minus sign spending or income?')}</p>
                 <Segmented label={t('What the amounts are')} value={plainKind} onChange={setPlainKind} options={[{ value: 'expense', label: t('Spending') }, { value: 'income', label: t('Income') }]} />
               </div>
             )}

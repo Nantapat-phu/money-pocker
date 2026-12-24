@@ -8,7 +8,7 @@ import { accountNamed } from '../read-line'
 import type { Category, Day, Ledger, Satang } from '../types'
 import { timesUsual, usualAmount } from '../usual-amount'
 import { readAmount, readDay, textOf, type Cell } from './cells'
-import { hasOnlyPlainAmounts, isEitherWay, isExpenseWord, isIncomeWord, type Field, type Table } from './columns'
+import { hasPlainAmounts, isEitherWay, isExpenseWord, isIncomeWord, type Field, type Table } from './columns'
 
 type Kind = Category['kind']
 export type Said = { message: string; params?: Params }
@@ -52,6 +52,7 @@ export type ReadRows = {
   model?: NameModel
 }
 
+const OPPOSITE = { income: 'expense', expense: 'income' } as const
 const lower = (text: string) => text.trim().toLowerCase()
 const EMPTY_AMOUNT = msg('The amount is empty.')
 const TWO_AMOUNTS = msg('This row has money in and money out.')
@@ -61,7 +62,7 @@ const NOT_BOTH = msg('Only income and spending come in. Add this one by hand.')
 export function readRows({ ledger, today, table, fields, plainKind, accountFor, chosen, nameOf = (text) => text, model }: ReadRows): ImportRow[] {
   const at = Object.fromEntries(fields.map((field, i) => [field, i])) as Partial<Record<Field, number>>
   const cell = (row: Cell[], field: Field) => (at[field] === undefined ? null : row[at[field]])
-  const isPlain = hasOnlyPlainAmounts(table, fields)
+  const isPlain = hasPlainAmounts(table, fields)
   const main = mainAccount(ledger.accounts)!
   const accountOf = remember((name: string) => accountNamed(name, ledger)?.id ?? null)
   const saved = remember(nameOf)
@@ -88,7 +89,8 @@ export function readRows({ ledger, today, table, fields, plainKind, accountFor, 
     const money = attempt(() => {
       const found = amountIn((field) => cell(row, field))
       // what is called after a category for income is income, whatever the rest of the file is
-      const kind = found.kind ?? (isPlain ? (categoryOf.isIncome(typedCategory) ? 'income' : plainKind) : found.satang < 0 ? 'expense' : 'income')
+      const positive = isPlain && !categoryOf.isIncome(typedCategory) ? plainKind : 'income'
+      const kind = found.kind ?? (found.satang < 0 ? OPPOSITE[positive] : positive)
       return { ...found, amount: Math.abs(found.satang), kind }
     })
     if (money?.isRounded) notes.push({ message: msg('The amount was rounded from {from}.'), params: { from: textOf(money.cell) } })
@@ -127,7 +129,9 @@ function amountIn(cell: (field: Field) => Cell | undefined): { satang: Satang; i
   if (textOf(single) !== '' || (textOf(cell('moneyIn')) === '' && textOf(cell('moneyOut')) === '')) {
     const says = isIncomeWord(kindCell) ? 'income' : isExpenseWord(kindCell) ? 'expense' : undefined
     if (!says && textOf(kindCell) !== '') throw new RuleError(NOT_BOTH)
-    return { ...readAmount(single), cell: single, ...(says && { kind: says }) }
+    const amount = readAmount(single)
+    // income below zero is money that was taken back
+    return { ...amount, cell: single, ...(says && { kind: amount.satang < 0 ? 'expense' : says }) }
   }
   // a 0 in the other column is the same as nothing
   const isFilled = (field: Field) => !/^[-฿\s0.]*$/.test(textOf(cell(field)))

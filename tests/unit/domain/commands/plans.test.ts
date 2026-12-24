@@ -122,6 +122,15 @@ describe('paying a subscription', () => {
   test('SUB-23 more than a month late starts a new round', () => {
     expect([nextAfter('2026-11-12', '2026-12-14'), nextAfter('2026-11-12', '2026-11-14')]).toEqual(['2027-01-14', '2026-12-14'])
   })
+  test('SUB-24 an old form does not save shares that no longer fit', () => {
+    const opened = plan(nov, VIDEO)
+    const openedMembers = nov.subscription_members.filter((m) => m.subscription_id === VIDEO)
+    const shared = editPlan(VIDEO, { price: '500', members: with_(['Bob', '300']) })
+    const other = { ...shared, subscriptions: nov.subscriptions }
+    expect(refusal(() => editPlan(VIDEO, { price: '200', opened, openedMembers }, other))).toBe('This was changed or deleted somewhere else. Open it again to see it as it is now.')
+    // shares above the price that are saved already can still be looked at
+    expect(ownShare({ ...opened, price: 200 * B }, other)).toBe(0)
+  })
   test('SUB-19 it can be taken back, SUB-20 but not after a friend has paid back', () => {
     const paid = pay(nov, MUSIC, '2026-12-12')
     const back = applyChanges(paid, subscriptions.undoSubscriptionPayment(paid, { id: MUSIC, dueOn: '2026-12-12' }))
@@ -250,11 +259,13 @@ describe('a monthly bill', () => {
     expect(refusal(() => bills.payBill(paid, { id: 3, dueOn: '2026-12-05', amount: '520', day: '2026-12-04', accountId: 1 }, '2026-12-04'))).toBe('This is already paid.')
   })
   test('another day never makes a month before it started overdue', () => {
-    const move = (from: Ledger, dueDay: number) => applyChanges(from, bills.editBill(from, { ...GYM, opened: from.bills.at(-1)!, dueDay }))
+    const move = (from: Ledger, dueDay: number, today = TODAY) => applyChanges(from, bills.editBill(from, { ...GYM, opened: from.bills.at(-1)!, dueDay }, today))
     expect(mine(move(added, 25))).toEqual(['2026-12-25'])
     expect(mine(move(move(added, 25), 5))).toEqual(['2026-12-05'])
     const late = applyChanges(ledger, bills.addBill(ledger, { ...GYM, dueDay: 25 }, TODAY))
     expect([mine(late), mine(move(late, 5))]).toEqual([['2026-11-25', '2026-12-25'], ['2026-12-05']])
+    // CAL-14 one that is late stays late
+    expect([mine(move(late, 5, '2026-12-01')), mine(move(late, 5, '2026-11-23'))]).toEqual([['2026-11-05', '2026-12-05'], ['2026-12-05']])
     const paid = applyChanges(added, bills.payBill(added, { id: 3, dueOn: '2026-12-05', amount: '500', day: '2026-12-05', accountId: 1 }, '2026-12-05'))
     expect(mine(move(paid, 25), '2027-01-31')).toEqual(['2027-01-25'])
   })
@@ -265,7 +276,7 @@ describe('a monthly bill', () => {
   })
   test('it can be changed, and taken off the calendar without losing entries', () => {
     const opened = added.bills.at(-1)!
-    const changed = applyChanges(added, bills.editBill(added, { ...GYM, opened, name: 'Climbing gym', dueDay: 31 }))
+    const changed = applyChanges(added, bills.editBill(added, { ...GYM, opened, name: 'Climbing gym', dueDay: 31 }, TODAY))
     expect(changed.bills.at(-1)).toMatchObject({ name: 'Climbing gym', due_day: 31, amount: 500 * B })
     const without = applyChanges(added, bills.removeBill(added, { id: 3 }))
     expect([without.bills.length, without.transactions.length]).toEqual([2, 58])

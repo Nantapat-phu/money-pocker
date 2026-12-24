@@ -19,13 +19,14 @@ export function addBill(ledger: Ledger, input: BillInput & { lastEntry?: number 
   const kept = last?.category_id ? { category_id: last.category_id } : undefined
   return [insert('bills', { ...billIn(ledger, input, kept), ...startOn(last && last.happened_on >= today ? addDays(last.happened_on, 1) : today) })]
 }
-export const editBill = (ledger: Ledger, input: BillInput & { opened: Bill }): Change[] => {
+export const editBill = (ledger: Ledger, input: BillInput & { opened: Bill }, today: Day): Change[] => {
   const bill = find(ledger, 'bills', input.opened?.id)
   const values = billIn(ledger, input, input.opened)
-  // another day does not move it to a month before the first one it was due in
-  const firstMonth = firstOfMonth(firstBillDay(bill))
-  const isEarlier = values.due_day !== bill.due_day && firstMonth > todayInThailand(new Date(bill.created_at))
-  return [edit('bills', input.opened, { ...values, ...(isEarlier && startOn(firstMonth)) })]
+  // another day does not move it to a month before the first one it was due in, and not past a first one that has come
+  const first = firstBillDay(bill)
+  const firstMonth = firstOfMonth(first)
+  const keepsMonth = values.due_day !== bill.due_day && (firstMonth > todayInThailand(new Date(bill.created_at)) || first <= today)
+  return [edit('bills', input.opened, { ...values, ...(keepsMonth && startOn(firstMonth)) })]
 }
 /** Takes it off the calendar. What was paid stays spending. */
 export const removeBill = (ledger: Ledger, input: { id: number }): Change[] => [remove('bills', find(ledger, 'bills', input.id).id)]

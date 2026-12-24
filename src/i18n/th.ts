@@ -937,7 +937,7 @@ export const th: Record<string, string> = {
   "Choose it in Your columns, or choose another file.": "เลือกได้ที่ คอลัมน์ในไฟล์ของคุณ หรือเลือกไฟล์อื่น",
   "{entries} ready to import": "พร้อมนำเข้า {entries}",
   "Nothing is saved yet. We chose a category for each one, change any that looks wrong.": "ยังไม่ได้บันทึก ระบบเลือกหมวดหมู่ให้แล้ว ตรงไหนไม่ใช่เปลี่ยนได้เลย",
-  "No amount in this file has a minus sign. What are they?": "จำนวนเงินในไฟล์นี้ไม่มีเครื่องหมายลบเลย เป็นรายการแบบไหน",
+  "Are the amounts without a minus sign spending or income?": "จำนวนเงินที่ไม่มีเครื่องหมายลบเป็นรายจ่ายหรือรายรับ",
   "What the amounts are": "จำนวนเงินในไฟล์คืออะไร",
   "In your file: {category}": "ในไฟล์: {category}",
   "No category in your file": "ในไฟล์ไม่มีหมวดหมู่",

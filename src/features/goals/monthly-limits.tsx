@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useEffectEvent, useState } from 'react'
-import { limitsIn, spendingUse, type LimitUse } from '@/domain/limits'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { limitIn, limitsIn, spendingUse, type LimitUse } from '@/domain/limits'
 import { BAHT, bahtTyped, sum, typedAmount } from '@/domain/money'
 import type { Period } from '@/domain/periods'
-import type { Category } from '@/domain/types'
+import type { Category, Day, Ledger } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
@@ -42,14 +42,14 @@ export function MonthlyLimits({ period }: { period: Period }) {
         <span><i className="dot is-over" />{t('Over the limit')}</span>
       </p>
       <ul>
-        <LimitRow use={spendingUse(ledger, period, null)} category={null} />
-        {limits.map(({ category, isPaid, ...use }) => <LimitRow key={category.id} use={use} category={category} isPaid={isPaid} />)}
+        <LimitRow use={spendingUse(ledger, period, null)} category={null} month={period.month} />
+        {limits.map(({ category, isPaid, ...use }) => <LimitRow key={category.id} use={use} category={category} isPaid={isPaid} month={period.month} />)}
       </ul>
     </section>
   )
 }
 
-function LimitRow({ use, category, isPaid }: { use: LimitUse; category: Category | null; isPaid?: boolean }) {
+function LimitRow({ use, category, isPaid, month }: { use: LimitUse; category: Category | null; isPaid?: boolean; month: Day }) {
   const { t, tName } = useI18n()
   const name = category ? tName(category.name) : t('All spending')
   const isWant = category?.necessity === 'want'
@@ -58,17 +58,18 @@ function LimitRow({ use, category, isPaid }: { use: LimitUse; category: Category
       <b>{category && <span className="emoji" aria-hidden>{category.emoji}</span>}{name}</b>
       <span className="limit-spent"><span className="sub note">{t('{amount} spent', { amount: baht(use.spent) })}</span><LimitMeter use={use} isWant={isWant} /></span>
       <span className="limit-state"><LimitPill use={use} isPaid={isPaid} /></span>
-      <LimitBox categoryId={category?.id ?? null} name={name} limit={use.limit} />
+      <LimitBox categoryId={category?.id ?? null} name={name} limit={use.limit} month={month} />
     </li>
   )
 }
 
 /** What is typed is saved when the user is done with it. A few presses on + are saved once, a moment after the last. */
-function LimitBox({ categoryId, name, limit }: { categoryId: number | null; name: string; limit: number | null }) {
+function LimitBox({ categoryId, name, limit, month }: { categoryId: number | null; name: string; limit: number | null; month: Day }) {
   const { t } = useI18n()
   const { save, isSaving, clear, problem } = useSave()
   const [typed, setTyped] = useState<string | null>(null)
   const [due, setDue] = useState<'now' | 'soon' | null>(null)
+  const running = useRef<Promise<Ledger | null>>(null)
   const text = typed ?? bahtTyped(limit ?? 0)
   const wrong = problem()
 
@@ -83,9 +84,18 @@ function LimitBox({ categoryId, name, limit }: { categoryId: number | null; name
     change(bahtTyped(Math.max(0, from + direction * STEP)), 'soon')
   }
   const saveNow = useEffectEvent(async () => {
-    if (typed === null || !due || isSaving) return
+    if (typed === null || !due) return
     setDue(null)
-    if (await save('setSpendingLimit', { categoryId, amount: typed, opened: limit })) setTyped((now) => (now === typed ? null : now))
+    // leaving the page does not wait for a save that is still on its way, so this one goes on from what that one saved
+    const before = running.current
+    const saving = (async () => {
+      const saved = await before
+      return save('setSpendingLimit', { categoryId, amount: typed, opened: saved ? limitIn(saved.spending_limits, categoryId, month) : limit })
+    })()
+    running.current = saving
+    const isSaved = await saving
+    if (running.current === saving) running.current = null
+    if (isSaved) setTyped((now) => (now === typed ? null : now))
   })
   useEffect(() => {
     if (!due || isSaving) return

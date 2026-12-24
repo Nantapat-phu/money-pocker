@@ -65,10 +65,12 @@ export const missingFields = (fields: Field[]): ('day' | 'amount')[] => [
   ...(['amount', 'moneyIn', 'moneyOut'] as const).some((field) => fields.includes(field)) ? [] : (['amount'] as const),
 ] // prettier-ignore
 
-/** True when nothing says of some amounts whether they came in or went out. */
-export function hasOnlyPlainAmounts({ rows }: Table, fields: Field[]): boolean {
+/** True when nothing says of some amounts whether they came in or went out. A few with a minus sign, such as refunds, do not say it of the rest. */
+export function hasPlainAmounts({ rows }: Table, fields: Field[]): boolean {
   const [at, kind] = [fields.indexOf('amount'), fields.indexOf('kind')]
-  return at >= 0 && (kind < 0 || rows.some((row) => textOf(row[kind]) === '' && textOf(row[at]) !== '')) && !rows.some((row) => (amountOf(row[at]) ?? 0) < 0)
+  if (at < 0) return false
+  const unsaid = rows.filter((row) => kind < 0 || textOf(row[kind]) === '').map((row) => amountOf(row[at]) ?? 0)
+  return unsaid.filter((amount) => amount > 0).length > unsaid.filter((amount) => amount < 0).length
 }
 
 const HEADER_WITHIN = 20

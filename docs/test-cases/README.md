@@ -1,25 +1,25 @@
 # Test cases
 
-506 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+513 test cases for Money Pocker, written before any website code. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
 | [Counting rules](counting-rules.md) | LED | 21 |
-| [Accounts and cards](accounts.md) | ACC | 33 |
+| [Accounts and cards](accounts.md) | ACC | 34 |
 | [Income, spending and transfers](transactions.md) | TXN | 42 |
 | [Quick add](quick-add.md) | QCK | 26 |
 | [Guessing, odd amounts and repeating costs](smart-help.md) | GES | 26 |
 | [Categories](categories.md) | CAT | 15 |
 | [Overview page](overview.md) | OVW | 38 |
 | [Forecast](forecast.md) | FCT | 21 |
-| [Goals and limits](goals.md) | GOL | 27 |
-| [Subscriptions](subscriptions.md) | SUB | 23 |
+| [Goals and limits](goals.md) | GOL | 28 |
+| [Subscriptions](subscriptions.md) | SUB | 24 |
 | [Installments](installments.md) | INS | 10 |
-| [Upcoming page](calendar.md) | CAL | 12 |
+| [Upcoming page](calendar.md) | CAL | 14 |
 | [Borrow and lend](loans.md) | LON | 13 |
 | [Notifications and reminders](notifications.md) | NOT | 41 |
 | [Reports](reports.md) | RPT | 17 |
-| [Import data](import.md) | IMP | 28 |
+| [Import data](import.md) | IMP | 30 |
 | [Feedback](feedback.md) | FBK | 9 |
 | [Sign in and demo](sign-in-and-demo.md) | AUT | 27 |
 | [Profile and settings](profile-and-settings.md) | SET | 19 |
@@ -36,10 +36,10 @@
 
 | Level | Runs with | Cases | Needs Supabase or Vercel |
 |---|---|---:|---|
-| unit | Vitest on `src/domain` and on server code with the outside service replaced | 273 | No |
+| unit | Vitest on `src/domain` and on server code with the outside service replaced | 278 | No |
 | py | pytest on `ml/` and `api/` | 7 | No |
-| db | A local PostgreSQL 16 with the project's schema | 38 | No |
-| demo | Playwright on the demo, plus the signed-in pages with a local database | 154 | No |
+| db | A local PostgreSQL 16 with the project's schema | 39 | No |
+| demo | Playwright on the demo, plus the signed-in pages with a local database | 155 | No |
 | check | A person or a script reads the result | 8 | Some |
 | live | The deployed site with real sign in | 8 | Yes, so these wait |
 

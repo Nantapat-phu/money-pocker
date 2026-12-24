@@ -39,3 +39,4 @@ Balances at the end of 22 Nov in the November sample: Everyday 3,330, Wallet 411
 | ACC-31 | B5, B4 | unit | An account can be adjusted to 0 | Cash is 380. Type 0 | One adjustment of -380. Cash is 0 and can now be removed |
 | ACC-32 | C4 | demo | A transfer needs two different accounts | Choose Everyday in both boxes | It cannot be saved. The form asks for two different accounts |
 | ACC-33 | B1 | demo | Choosing a card shows that card's entries | Press the credit card in the deck | The list shows Lunch 65 on 7 Nov and Shoes 575 on 18 Nov, and nothing else |
+| ACC-34 | B4 | db | An account with money in it is not removed by accident | Remove Cash while another device adds an income of 500 to it at the same moment | It is refused, and Cash is still there with its 500 |

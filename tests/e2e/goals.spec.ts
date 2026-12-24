@@ -36,6 +36,28 @@ test('a few presses on + are saved as one change', async ({ page }) => {
   await expect(page.locator('li', { has: limitBox(page, 'Pets') }).locator('.limit-state')).toHaveText('฿150 left')
   expect(saves).toBe(1)
 })
+test('GOL-28 a limit that is changed during a save is not lost by going somewhere else', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/goals')
+  let saves = 0
+  // a save is sent to the page that is open by then
+  await page.route(/\/(goals|overview)$/, async (route) => {
+    if (route.request().method() === 'POST' && ++saves === 1) await new Promise((done) => setTimeout(done, 700))
+    await route.continue()
+  })
+  const more = page.getByRole('button', { name: 'Raise the limit for Pets' })
+  await more.click()
+  await pause(page)
+  await expect.poll(() => saves).toBe(1)
+  await more.click()
+  await page.getByRole('link', { name: 'Overview' }).first().click()
+  await expect(page).toHaveURL(/overview/)
+  await expect.poll(() => saves).toBe(2)
+  await expect(async () => {
+    await page.goto('/goals')
+    await expect(limitBox(page, 'Pets')).toHaveValue('100', { timeout: 1000 })
+  }).toPass()
+})
 test('GOL-04 what is wrong with a limit is said next to it, and nothing is saved', async ({ page }) => {
   await openDemo(page, 'goals')
   await limitBox(page, 'Food').fill('abc')

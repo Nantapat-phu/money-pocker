@@ -1,7 +1,7 @@
 import type { Change } from '../changes'
 import { msg, refuseIf } from '../errors'
 import { loanEntryName, PERSON_LENGTH } from '../loans'
-import { MOST_FRIENDS, nextDueAfter, shareName, splitOf } from '../plans'
+import { MOST_FRIENDS, membersOf, nextDueAfter, shareName } from '../plans'
 import { lastRound, undoRound } from '../rounds'
 import { splitPrice } from '../shares'
 import type { Day, Ledger, Loan, Satang, Subscription, SubscriptionMember } from '../types'
@@ -34,6 +34,9 @@ export function addSubscription(ledger: Ledger, input: SubscriptionInput): Chang
 export function editSubscription(ledger: Ledger, input: SubscriptionInput & { opened: Subscription; openedMembers: SubscriptionMember[] }): Change[] {
   const { opened, openedMembers } = input
   const { id } = find(ledger, 'subscriptions', opened?.id)
+  // the new price is only checked with the shares in the form, so those have to be the saved ones
+  const seen = (members: SubscriptionMember[]) => JSON.stringify(members.map((m) => [m.id, m.person, m.share_amount]).sort())
+  refuseIf(seen(openedMembers) !== seen(membersOf(id, ledger)), GONE)
   const { values, members } = subscriptionIn(ledger, input, opened)
   const isPaid = (day: Day | null) => day !== null && day >= values.next_due_on
   const paid = ledger.transactions.some((t) => t.subscription_id === id && isPaid(t.due_on)) || ledger.loans.some((l) => l.subscription_id === id && isPaid(l.subscription_due_on))
@@ -60,7 +63,7 @@ export function paySubscription(ledger: Ledger, input: PayInput & { share: Satan
   const { dueOn } = input
   refuseIf(dueOn < plan.next_due_on, ALREADY_PAID)
   refuseIf(dueOn > plan.next_due_on, PAY_IN_ORDER)
-  const { friends, own } = splitOf(plan, ledger)
+  const { friends, own } = splitPrice(plan.price, membersOf(plan.id, ledger))
   refuseIf(own !== input.share, GONE)
   const payment = paymentIn(ledger, input, today)
   return [

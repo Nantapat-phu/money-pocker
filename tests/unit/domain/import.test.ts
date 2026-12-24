@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import { importEntries, moveImported, tickAllImported, tickImported, undoImport } from '@/domain/commands/imports'
 import { readAmount, readDay, type Cell } from '@/domain/import/cells'
-import { guessFields, hasOnlyPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
+import { guessFields, hasPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
 import { readRows } from '@/domain/import/rows'
 import { accountBalances, entriesIn, totalOf } from '@/domain/ledger'
 import { ACCOUNT, B, CATEGORY, entry, november, refusal, TODAY } from '../../support/november'
@@ -120,9 +120,8 @@ describe('amounts', () => {
   test('IMP-06 a file with no minus signs asks what the amounts are', () => {
     const rows: Cell[][] = [65, 45, 120].map((amount) => ['1/11/2026', 'A', '', amount, '', ''])
     const table = { header: HEADER, rows }
-    expect(hasOnlyPlainAmounts(table, FIELDS)).toBe(true)
-    expect(hasOnlyPlainAmounts({ header: HEADER, rows: [...rows, ['1/11/2026', 'A', '', '-5', '', '']] }, FIELDS)).toBe(false)
-    expect(hasOnlyPlainAmounts(table, ['day', 'name', 'none', 'moneyOut', 'none', 'none'])).toBe(false)
+    expect(hasPlainAmounts(table, FIELDS)).toBe(true)
+    expect(hasPlainAmounts(table, ['day', 'name', 'none', 'moneyOut', 'none', 'none'])).toBe(false)
     expect(preview(rows).map((row) => row.kind)).toEqual(['expense', 'expense', 'expense'])
     expect(preview(rows, { plainKind: 'income' }).map((row) => row.kind)).toEqual(['income', 'income', 'income'])
     // a category that is only for income says it by itself
@@ -130,6 +129,18 @@ describe('amounts', () => {
     // these two can be either
     expect(one(['1/11/2026', 'Stamps', 'Other', 65, '', ''])).toMatchObject({ kind: 'expense', isUnsure: true })
     expect(one(['1/11/2026', 'Mug for Mint', 'Gift', 300, '', '']).kind).toBe('expense')
+  })
+  test('IMP-29 one refund does not turn a file around', () => {
+    const rowsOf = (...amounts: number[]) => amounts.map((amount): Cell[] => ['1/11/2026', 'A', '', amount, '', ''])
+    const [mostly, bank] = [rowsOf(65, 45, 120, 80, -45), rowsOf(-65, -45, 500)]
+    expect([mostly, bank].map((rows) => hasPlainAmounts({ header: HEADER, rows }, FIELDS))).toEqual([true, false])
+    expect(preview(mostly).map((row) => row.kind)).toEqual(['expense', 'expense', 'expense', 'expense', 'income'])
+    expect(preview(mostly, { plainKind: 'income' }).map((row) => row.kind)).toEqual(['income', 'income', 'income', 'income', 'expense'])
+    expect(preview(bank).map((row) => row.kind)).toEqual(['expense', 'expense', 'income'])
+  })
+  test('IMP-30 income below zero is money out', () => {
+    const rows = preview([], { table: { header: ['Date', 'Type', 'Amount'], rows: [['1/11/2026', 'Income', -500], ['1/11/2026', 'Expense', -65]] }, fields: ['day', 'kind', 'amount'] })
+    expect(rows.map((row) => [row.kind, row.amount / B])).toEqual([['expense', 500], ['expense', 65]])
   })
   test('a column that says income or spending is followed', () => {
     const fields: Field[] = ['day', 'kind', 'amount']
@@ -139,9 +150,9 @@ describe('amounts', () => {
   test('a row without a kind, in a file without minus signs, is what the user says', () => {
     const fields: Field[] = ['day', 'kind', 'amount']
     const table = { header: ['Date', 'Type', 'Amount'], rows: [['1/11/2026', 'Income', 500], ['1/11/2026', '', 70]] as Cell[][] }
-    expect(hasOnlyPlainAmounts(table, fields)).toBe(true)
+    expect(hasPlainAmounts(table, fields)).toBe(true)
     expect(preview([], { table, fields }).map((row) => row.kind)).toEqual(['income', 'expense'])
-    expect(hasOnlyPlainAmounts({ ...table, rows: table.rows.slice(0, 1) }, fields)).toBe(false)
+    expect(hasPlainAmounts({ ...table, rows: table.rows.slice(0, 1) }, fields)).toBe(false)
   })
   test('less than nothing in Money in is money out', () => {
     const table = { header: ['Date', 'In', 'Out'], rows: [['1/11/2026', -65, ''], ['1/11/2026', '', -45]] as Cell[][] }
