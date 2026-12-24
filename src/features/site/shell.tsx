@@ -8,6 +8,7 @@ import { Brand } from '@/ui/brand'
 import { Icon } from '@/ui/icon'
 import { signIn } from '../auth/actions'
 import { NoticeBar } from '../notices/notice-bar'
+import { Bell } from '../notifications/bell'
 import { MainNav } from './main-nav'
 import { isReady } from './pages'
 import { SECTIONS, type Section } from './sections'
@@ -47,6 +48,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <Icon name="plus" /><span>{t('Add transaction')}</span>
             </Link>
           )}
+          <Bell />
           <UserMenu />
         </div>
       </header>

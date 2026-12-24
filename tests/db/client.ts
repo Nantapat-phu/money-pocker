@@ -25,11 +25,15 @@ export async function newUser(name: string | null = 'Sample User') {
 }
 
 /** Runs one statement the way the API does: with the visitor's role and id. */
-export async function as<T extends Row = Row>(user: string | null, sql: string, values: unknown[] = []) {
+export const as = <T extends Row = Row>(user: string | null, sql: string, values: unknown[] = []) => withRole<T>(user ? 'authenticated' : 'anon', user, sql, values)
+/** The same with the rights of the server. */
+export const asService = <T extends Row = Row>(sql: string, values: unknown[] = []) => withRole<T>('service_role', null, sql, values)
+
+async function withRole<T extends Row>(role: string, user: string | null, sql: string, values: unknown[]) {
   const db = await pool.connect()
   try {
     await db.query('begin')
-    await db.query(`set local role ${user ? 'authenticated' : 'anon'}`)
+    await db.query(`set local role ${role}`)
     await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [user ?? ''])
     const { rows, rowCount } = await db.query<T>(sql, values)
     await db.query('commit')

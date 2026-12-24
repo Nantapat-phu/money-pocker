@@ -1,21 +1,13 @@
 'use client'
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { STARTER_CATEGORIES } from '@/domain/starter-categories'
-import { dateFormats, type DateFormats } from './format'
-import { translator, type Dictionary, type Language, type Translate } from './translate'
+import type { Dictionary, Language } from './translate'
+import { wordsIn, type Words } from './words'
 
-type I18n = { language: Language; t: Translate; dates: DateFormats; /** Translates what the site wrote itself, such as starter names, never what the user typed. */ tName: (name: string) => string; /** The other way: a starter name typed in Thai is the starter name. */ nameOf: (text: string) => string }
-
-const SITE_NAMES = new Set([...STARTER_CATEGORIES.flatMap((c) => [c.name, c.description]), 'Everyday', 'Cash', 'Transfer', 'Balance adjustment', 'Credit card payment'])
-const Context = createContext<I18n | null>(null)
+const Context = createContext<Words | null>(null)
 
 export function I18nProvider({ language, dictionary, children }: { language: Language; dictionary: Dictionary; children: ReactNode }) {
-  const value = useMemo(() => {
-    const t = translator(dictionary)
-    const nameOf = (text: string) => [...SITE_NAMES].find((name) => t(name).toLowerCase() === text.trim().toLowerCase()) ?? text
-    return { language, t, dates: dateFormats(language), tName: (name: string) => (SITE_NAMES.has(name) ? t(name) : name), nameOf }
-  }, [language, dictionary])
+  const value = useMemo(() => wordsIn(language, dictionary), [language, dictionary])
   return <Context value={value}>{children}</Context>
 }
 

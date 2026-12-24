@@ -88,11 +88,14 @@ export function markCorrect(ledger: Ledger, input: { id: number }): Change[] {
   return [edit('transactions', entry, { to_check: false })]
 }
 
-export function noSpendingToday(ledger: Ledger, _: object, today: Day): Change[] {
-  const count = ledger.transactions.filter((t) => t.kind === 'expense' && t.happened_on === today).length
+/** The button is about today. The link in the reminder names its own day, because it can be opened the next morning. */
+export function noSpendingToday(ledger: Ledger, input: { day?: Day }, today: Day): Change[] {
+  const day = input.day === undefined ? today : pastDay({ day: input.day }, today)
+  const count = ledger.transactions.filter((t) => t.kind === 'expense' && t.happened_on === day).length
+  refuseIf(count > 0 && day !== today, msg('That day has entries already, so it is not a no-spending day.'))
   refuseIf(count === 1, msg('Today already has 1 entry, so it is not a no-spending day.'))
   refuseIf(count > 1, msg('Today already has {count} entries, so it is not a no-spending day.'), { count })
-  return ledger.no_spend_days.some((d) => d.day === today) ? [] : [insert('no_spend_days', { day: today })]
+  return ledger.no_spend_days.some((d) => d.day === day) ? [] : [insert('no_spend_days', { day })]
 }
 
 /** Saves the whole Log again list in the order it is in. */

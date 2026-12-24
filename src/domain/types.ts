@@ -21,6 +21,8 @@ export type Profile = {
   email_limits: boolean
   email_payments: boolean
   email_loans: boolean
+  /** How many months are between two backups by mail. 0 is never. */
+  backup_every: 0 | 1 | 3 | 6
 }
 export type Payday = { day: number }
 export type AccountKind = 'bank' | 'e_wallet' | 'cash' | 'credit_card'
@@ -94,7 +96,7 @@ export type Transaction = {
 export type NoSpendDay = { day: Day }
 export type DismissedSuggestion = { name_key: string }
 export type Forecast = { made_on: Day; wants_total: Satang; method: 'ml' | 'formula'; days_of_data: number }
-export type NotificationTopic = 'limit_near' | 'limit_over' | 'wants_forecast' | 'payment_due' | 'loan_due' | 'log_reminder' | 'money_summary'
+export type NotificationTopic = 'limit_near' | 'limit_over' | 'wants_forecast' | 'payment_due' | 'loan_due' | 'log_reminder' | 'money_summary' | 'backup'
 export type Notification = { id: number; topic: NotificationTopic; subject: string; period_on: Day; emailed_at: string | null; dismissed_at: string | null }
 
 /** Everything one user owns. The whole site is worked out from this. */

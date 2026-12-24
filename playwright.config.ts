@@ -23,6 +23,8 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: LOCAL_API,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'local-test-key',
         SUPABASE_SECRET_KEY: 'local-test-secret',
+        GMAIL_USER: 'nobody@example.com',
+        GMAIL_APP_PASSWORD: 'none',
       },
     },
   ],

@@ -43,6 +43,7 @@ export type EmailInput = {
   limits: boolean
   payments: boolean
   loans: boolean
+  backup: number
 }
 const EMAIL_FIELDS: { [K in keyof EmailInput]: (form: ReturnType<typeof read>) => Partial<Profile> } = {
   language: (form) => ({ email_language: form.oneOf('language', ['en', 'th']) }),
@@ -54,6 +55,7 @@ const EMAIL_FIELDS: { [K in keyof EmailInput]: (form: ReturnType<typeof read>) =
   limits: (form) => ({ email_limits: form.flag('limits') }),
   payments: (form) => ({ email_payments: form.flag('payments') }),
   loans: (form) => ({ email_loans: form.flag('loans') }),
+  backup: (form) => ({ backup_every: form.oneOf('backup', [0, 1, 3, 6]) }),
 }
 /** Saves only what is given, so an older tab does not put the rest back. */
 export function saveEmailAlerts(_: Ledger, input: Partial<EmailInput>): Change[] {

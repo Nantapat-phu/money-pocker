@@ -1,12 +1,14 @@
 'use client'
 
-import type { FormEvent, Ref } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useEffectEvent, type FormEvent, type Ref } from 'react'
 import { activeAccounts } from '@/domain/accounts'
 import { addDays } from '@/domain/dates'
 import { NAME_LENGTH, NOTE_LENGTH } from '@/domain/entries'
 import type { Effect } from '@/domain/entry-effect'
 import { msg } from '@/domain/errors'
 import { typedAmount } from '@/domain/money'
+import type { Day } from '@/domain/types'
 import { timesUsual, usualAmount } from '@/domain/usual-amount'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
@@ -26,7 +28,7 @@ const FIELDS = ['amount', 'name', 'categoryId', 'accountId', 'toAccountId', 'day
 const ACCOUNT_LABEL = { expense: msg('Paid from'), income: msg('Received in'), transfer: msg('Move from') }
 
 export function EntryForm({ ref, entry, effect }: Props) {
-  const { t, tName } = useI18n()
+  const { t, tName, dates } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, wrong, problem, clear: clearProblem } = useSave()
   const { form, opened, isDone } = entry
@@ -53,9 +55,13 @@ export function EntryForm({ ref, entry, effect }: Props) {
     entry.finish()
     coins(12)
   }
-  const markDay = async () => {
-    if (await save('noSpendingToday', {})) entry.markDay(t('Marked. You get no reminder tonight.'))
+  const markDay = async (day?: Day) => {
+    if (await save('noSpendingToday', { day })) entry.markDay(!day || day === today ? t('Marked. You get no reminder tonight.') : t('Marked. {day} counts as a day without spending.', { day: dates.full(day) }))
   }
+  // the reminder in the mail has this button too, as a link
+  const none = useSearchParams().get('none')
+  const onOpen = useEffectEvent(() => void (none && markDay(none)))
+  useEffect(() => onOpen(), [])
   const startOver = () => used(entry.clear)
   const addAnother = (box: HTMLFormElement) => {
     startOver()
@@ -120,7 +126,7 @@ export function EntryForm({ ref, entry, effect }: Props) {
         {opened ? (
           <button type="button" className="button" onClick={startOver}>{t('Stop editing')}</button>
         ) : (
-          <button type="button" className="button" disabled={isSaving} onClick={markDay}>{t('No spending today')}</button>
+          <button type="button" className="button" disabled={isSaving} onClick={() => markDay()}>{t('No spending today')}</button>
         )}
         {isDone ? (
           // the second press of a double click on Save lands here

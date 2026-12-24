@@ -4,8 +4,9 @@ import type { EntryFilter, EntryList } from '@/domain/entry-list'
 import type { Day } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { rangeText } from '@/i18n/range-text'
 import { cx } from '@/ui/cx'
-import { countText, rangeText } from './words'
+import { countText } from './words'
 
 type Props = { list: EntryList; filter: EntryFilter; onChange: (filter: Partial<EntryFilter>) => void }
 const width = (part: number, most: number) => (part ? `${Math.max(1, (part / most) * 100)}%` : 0)

@@ -46,7 +46,7 @@ export function EntryEffect({ form, effect, opened, isDone, dayNote }: Props) {
 
   return (
     <section className={cx('card is-roomy entry-effect', isOver ? 'is-orange' : 'is-dark')}>
-      <h2>{dayNote ? t('Today') : isDone ? t('Now') : t('After you save')}</h2>
+      <h2>{dayNote ? t('Saved') : isDone ? t('Now') : t('After you save')}</h2>
       <p className="effect-text" aria-live="polite">{dayNote ?? about()}</p>
       {isLimit && (
         <div className="effect-limit">

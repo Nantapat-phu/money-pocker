@@ -19,6 +19,7 @@ export const EMPTY_LEDGER: Ledger = {
     email_limits: true,
     email_payments: true,
     email_loans: true,
+    backup_every: 0,
   },
   paydays: [],
   accounts: [],
