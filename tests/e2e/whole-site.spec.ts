@@ -223,3 +223,11 @@ test('WEB-26 a chosen button keeps the color of its words under the mouse', asyn
   }
   expect(found).toBeGreaterThan(8)
 })
+
+test('WEB-27 a page that stays open past midnight shows the new day', async ({ page }) => {
+  await page.clock.setSystemTime(new Date('2026-11-22T23:59:30+07:00'))
+  await openDemo(page)
+  await expect(page.locator('.greeting')).toContainText('Sunday 22 November')
+  await page.clock.runFor(61_000)
+  await expect(page.locator('.greeting')).toContainText('Monday 23 November')
+})

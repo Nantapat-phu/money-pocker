@@ -8,7 +8,7 @@ import { SiteProvider } from '../site/site-provider'
 import { forgetDemo, readDemo, writeDemo } from './demo-storage'
 import { sampleLedger } from './sample-ledger'
 
-const USER = { email: 'pocker@example.com' }
+const USER = { id: 'demo', email: 'pocker@example.com' }
 
 /** The whole site on made-up data. It runs in the browser only: nothing is sent and nothing is kept after the tab closes. */
 export function DemoSite({ children }: { children: ReactNode }) {

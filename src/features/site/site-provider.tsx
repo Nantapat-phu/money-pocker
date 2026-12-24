@@ -11,7 +11,7 @@ import { loadDictionary, type Dictionary } from '@/i18n/translate'
 import { changePhoto } from '../profile/actions'
 import { reloadLedger, runCommand } from './actions'
 
-export type SiteUser = { email: string }
+export type SiteUser = { id: string; email: string }
 type Site = {
   mode: 'demo' | 'live'
   /** Put in front of every address, so the demo stays in the demo. */
@@ -46,6 +46,8 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
   const [words, setWords] = useState({ language: first.profile.language, dictionary: firstWords })
   const [today, setToday] = useState(firstDay)
   const latest = useRef(first)
+  // the last save of each command without an answer: trying it again soon keeps its id, so it cannot be saved twice
+  const unanswered = useRef(new Map<CommandName, { what: string; request: string; at: number }>())
   const language = ledger.profile.language
   const size = ledger.profile.ui_size
 
@@ -68,17 +70,22 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
     document.documentElement.dataset.size = size
   }, [words.language, size])
 
+  // A tab that stays in sight past midnight.
+  useEffect(() => {
+    const clock = setInterval(() => setToday(todayInThailand()), 60_000)
+    return () => clearInterval(clock)
+  }, [])
   // A tab that comes back after a while shows the right day, and what was saved on another device.
   useEffect(() => {
     let left = Date.now()
     const onVisible = () => {
       if (document.hidden) return void (left = Date.now())
       setToday(todayInThailand())
-      if (mode === 'live' && Date.now() - left > STALE_AFTER) reloadLedger().then(show, () => {})
+      if (mode === 'live' && Date.now() - left > STALE_AFTER) reloadLedger(user.id).then(show, () => {})
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [mode, show])
+  }, [mode, show, user.id])
 
   const run = useCallback<Site['run']>(async (name, input) => {
     const planned = plan(name, latest.current, input, today)
@@ -86,26 +93,40 @@ export function SiteProvider({ mode, user, today: firstDay, ledger: first, dicti
       show(applyChanges(latest.current, planned))
       return latest.current
     }
-    const outcome = await runCommand(name, input).catch(async () => {
+    const what = JSON.stringify(input)
+    const last = unanswered.current.get(name)
+    const request = last?.what === what && Date.now() - last.at < STALE_AFTER ? last.request : crypto.randomUUID()
+    const noAnswer = () => {
+      unanswered.current.set(name, { what, request, at: Date.now() })
+      return new RuleError(msg('Not saved. Check your connection and try again.'))
+    }
+    const outcome = await runCommand(user.id, name, input, request).catch(() => {
       // it can be saved all the same, when only the answer was lost
-      reloadLedger().then(show, () => {})
-      throw new RuleError(msg('Not saved. Check your connection and try again.'))
+      reloadLedger(user.id).then(show, () => {})
+      throw noAnswer()
     })
     if (!outcome.ok) {
       // it was fine with what this tab knows, so there is something newer to see
-      await reloadLedger().then(show, () => {})
+      await reloadLedger(user.id).then(show, () => {})
       throw new RuleError(outcome.refusal.message, outcome.refusal.params, outcome.refusal.field)
     }
+    if (planned.length && !outcome.changes.length) {
+      // saved by the try before this one, so what is new has to be fetched
+      show(await reloadLedger(user.id).catch(() => { throw noAnswer() }))
+      unanswered.current.delete(name)
+      return latest.current
+    }
+    unanswered.current.delete(name)
     show(applyChanges(latest.current, outcome.changes, outcome.rows))
     // the server worked with newer data than this tab, so there is more to see than these changes
-    if (JSON.stringify(outcome.changes) !== JSON.stringify(planned)) await reloadLedger().then(show, () => {})
+    if (JSON.stringify(outcome.changes) !== JSON.stringify(planned)) await reloadLedger(user.id).then(show, () => {})
     return latest.current
-  }, [mode, show, today])
+  }, [mode, show, today, user.id])
 
   const setPhoto = useCallback<Site['setPhoto']>(async (photo) => {
-    const photo_path = mode === 'demo' ? photo : await changePhoto(photo)
+    const photo_path = mode === 'demo' ? photo : await changePhoto(user.id, photo)
     show({ ...latest.current, profile: { ...latest.current.profile, photo_path } })
-  }, [mode, show])
+  }, [mode, show, user.id])
 
   const site = useMemo<Site>(() => ({ mode, base: mode === 'demo' ? '/demo' : '', user, ledger, today, run, setPhoto }), [mode, user, ledger, today, run, setPhoto])
   return (

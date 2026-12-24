@@ -46,3 +46,4 @@ Every alert is saved in the site first and emailed second. Times are Thai time.
 | NOT-38 | N7 | unit | The file of the backup holds every entry | Open the attached file of the November sample | The same rows as the export on the site, also for entries of other months. Without any entry there is no mail. The mail says what Import does not read back |
 | NOT-39 | N7 | unit | A backup that failed is sent on a later day, once | The mail server is down on 1 and 2 January | One mail, on 3 January |
 | NOT-40 | N7 | demo | How often the backup comes can be chosen in Settings | Turn it on, choose every 3 months, save and reload. Then turn it off | Off at first. The choice stays, and the text names the months |
+| NOT-41 | J5 | db | An address that nobody confirmed gets no mail | A user with a confirmed address, then the same one without | On the list for mail first, then no longer |

@@ -4,11 +4,11 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 
 | Requirement | About | Cases |
 |---|---|---|
-| A1 | Sign in and demo | AUT-01, AUT-02, AUT-03, AUT-20, AUT-23, AUT-25 |
+| A1 | Sign in and demo | AUT-01, AUT-02, AUT-03, AUT-20, AUT-23, AUT-25, AUT-26, AUT-27 |
 | A2 | Sign in and demo | NOT-22, AUT-04, AUT-05, AUT-06, DBS-01, DBS-02 |
 | A3 | Sign in and demo | AUT-07 |
 | A4 | Sign in and demo | FBK-07, AUT-08, AUT-09, AUT-10, AUT-11, AUT-12, AUT-13, AUT-23 |
-| A5 | Sign in and demo | RPT-11, AUT-14, AUT-15, AUT-16, AUT-21, AUT-22, DBS-01 |
+| A5 | Sign in and demo | RPT-11, AUT-14, AUT-15, AUT-16, AUT-21, AUT-22, DBS-01, AUT-26 |
 | A6 | Sign in and demo | AUT-17, AUT-18, AUT-19, AUT-24, DBS-03, WEB-21 |
 | B1 | Accounts and cards | ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-08, ACC-09, ACC-33 |
 | B2 | Accounts and cards | ACC-10, ACC-11 |
@@ -17,7 +17,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | B5 | Accounts and cards | LED-03, ACC-28, ACC-29, ACC-30, ACC-31 |
 | B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09 |
 | B7 | Accounts and cards | ACC-15, ACC-16, DBS-07 |
-| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09 |
+| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10 |
 | C2 | Income and spending | LED-18, TXN-01, TXN-02, TXN-03, TXN-04, TXN-05, TXN-11, TXN-12, TXN-15, TXN-16, TXN-17, TXN-18 |
 | C3 | Income and spending | LED-17, TXN-06, TXN-07, TXN-08, TXN-09, TXN-10, IMP-19 |
 | C4 | Income and spending | LED-01, ACC-32, TXN-05, TXN-23, TXN-27 |
@@ -54,13 +54,13 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J2 | Forecast, alerts and smart help | FCT-09, FCT-10, FCT-11, FCT-12, FCT-14, FCT-15, FCT-18, FCT-19, FCT-20, FCT-21 |
 | J3 | Forecast, alerts and smart help | NOT-04, NOT-05, NOT-06, NOT-17, DBS-04 |
 | J4 | Forecast, alerts and smart help | NOT-15, NOT-16, NOT-17, NOT-20, NOT-21, NOT-22 |
-| J5 | Forecast, alerts and smart help | NOT-12, NOT-13, NOT-14, NOT-18, NOT-19 |
+| J5 | Forecast, alerts and smart help | NOT-12, NOT-13, NOT-14, NOT-18, NOT-19, NOT-41 |
 | J6 | Forecast, alerts and smart help | GES-01, GES-02, GES-03, GES-04, GES-05, GES-06, GES-07, GES-08, GES-09, GES-10, IMP-12, THA-10, THA-11, THA-12, THA-13, THA-14 |
 | J7 | Forecast, alerts and smart help | GES-11, GES-12, GES-13, GES-14, GES-15, IMP-13 |
 | J8 | Forecast, alerts and smart help | GES-16 |
 | J9 | Forecast, alerts and smart help | GES-17, GES-18, GES-19, GES-20, GES-21, GES-22, GES-23, GES-24, GES-25, GES-26 |
 | K1 | Whole site | WEB-01 |
-| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26 |
+| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26, WEB-27 |
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08 |
@@ -73,7 +73,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | M2 | Logging reminder | LED-18, NOT-25, NOT-26 |
 | M3 | Logging reminder | NOT-27, NOT-28, NOT-29 |
 | M4 | Logging reminder | OVW-21, NOT-30, NOT-31, NOT-32 |
-| N1 | Profile and settings | LED-19, LED-21, TXN-32, SET-01, SET-02, SET-03, SET-04, SET-05, SET-06, SET-15 |
+| N1 | Profile and settings | LED-19, LED-21, TXN-32, SET-01, SET-02, SET-03, SET-04, SET-05, SET-06, SET-15, SET-18, SET-19 |
 | N2 | Profile and settings | NOT-20, SET-07, SET-08, SET-09, SET-10, THA-20 |
 | N3 | Profile and settings | NOT-16, NOT-33, NOT-34, NOT-35, NOT-36, SET-11, SET-16, SET-17 |
 | N4 | Profile and settings | LED-20, GES-09, GES-10, CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-06, CAT-07, CAT-08, CAT-09, CAT-10, CAT-11, CAT-12, CAT-13, CAT-14, CAT-15 |

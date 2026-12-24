@@ -9,6 +9,11 @@ const JPG = /^data:image\/jpeg;base64,([\w+/]+=*)$/
 /** Replaces the photo of the user. Returns where the new one is, or null when there is none now. */
 export async function replacePhoto(user: User, photo: string | null): Promise<string | null> {
   const files = (await userClient()).storage.from(BUCKET)
+  const old = (await loadLedger())?.profile.photo_path
+  // files that an earlier change could not clear away take up the few places there are
+  const { data } = await files.list(user.id)
+  const leftovers = (data ?? []).map((file) => `${user.id}/${file.name}`).filter((name) => name !== old)
+  if (leftovers.length) await files.remove(leftovers)
   let path: string | null = null
   if (photo !== null) {
     const bytes = Buffer.from(JPG.exec(photo)?.[1] ?? '', 'base64')
@@ -18,9 +23,8 @@ export async function replacePhoto(user: User, photo: string | null): Promise<st
     const { error } = await files.upload(path, bytes, { contentType: 'image/jpeg' })
     if (error) throw error
   }
-  const old = (await loadLedger())?.profile.photo_path
+  // when this fails it can be saved all the same, so the new file stays until the next change
   await saveChanges([{ op: 'update', table: 'profiles', match: {}, set: { photo_path: path }, count: 1 }])
-  // the change is saved by now, and a file that stays behind goes with the account
   if (old) await files.remove([old])
   return path
 }

@@ -26,6 +26,27 @@ test('AUT-25 a tab that was left open does not stay in after signing out in anot
   await page.evaluate(() => dispatchEvent(new Event('focus')))
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
 })
+test('AUT-26 a tab of one person does not touch the data of the next one', async ({ page, context }) => {
+  await signIn(page)
+  await page.goto('/add')
+  const other = await context.newPage()
+  await other.goto('/overview')
+  await other.getByRole('button', { name: 'Your profile and settings' }).click()
+  await other.getByRole('button', { name: 'Sign out' }).click()
+  await context.clearCookies({ name: 'google' })
+  await other.getByRole('button', { name: 'Continue with Google' }).click()
+  await other.waitForURL('**/overview')
+  // the first tab does not know yet
+  await page.getByLabel('Amount in baht').fill('75')
+  await page.getByLabel('Item name').fill('Lunch')
+  await page.getByRole('button', { name: 'Save transaction' }).click()
+  await expect(page.locator('.form-error')).toBeVisible()
+  await other.goto('/transactions')
+  await expect(other.locator('main')).not.toContainText('Lunch')
+  // coming back to it shows the pages of whoever is signed in now
+  await page.evaluate(() => dispatchEvent(new Event('focus')))
+  await expect(page.getByLabel('Item name')).toHaveValue('')
+})
 test('AUT-02 cancelling at Google returns to Sign in with a message', async ({ page }) => {
   await page.route('**/google?*', (route) => {
     const back = new URL(route.request().url()).searchParams.get('redirect_uri')

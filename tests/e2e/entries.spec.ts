@@ -112,6 +112,33 @@ test('TXN-14 a failed save keeps what was typed', async ({ page, context }) => {
   await page.reload()
   await expect(page.locator('.entry-effect')).toContainText('-฿75')
 })
+test('TXN-42 an answer that got lost does not save the entry twice', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/add')
+  await amount(page).fill('75')
+  await name(page).fill('Lunch')
+  let saves = 0
+  await page.route('**/add', async (route) => {
+    if (route.request().method() !== 'POST' || !route.request().postData()?.includes('addEntry')) return route.fallback()
+    saves += 1
+    if (saves > 1) return route.fallback()
+    await route.fetch()
+    await route.abort()
+  })
+  await saveButton(page).click()
+  await expect(page.locator('.form-error')).toHaveText('Not saved. Check your connection and try again.')
+  await saveButton(page).click()
+  await expect(page.getByRole('button', { name: 'Add another' })).toBeVisible()
+  expect(saves).toBe(2)
+  // a second lunch that is just the same is a new entry
+  await page.getByRole('button', { name: 'Add another' }).click()
+  await amount(page).fill('75')
+  await name(page).fill('Lunch')
+  await saveButton(page).click()
+  await expect(page.getByRole('button', { name: 'Add another' })).toBeVisible()
+  await page.goto('/transactions')
+  await expect(page.locator('main').getByText('Lunch')).toHaveCount(2)
+})
 test('TXN-17, TXN-18 the form says what is left before saving, and leaves this month alone for an older date', async ({ page }) => {
   await openDemo(page, 'add')
   await category(page, 'Drinks').click()

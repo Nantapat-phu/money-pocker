@@ -19,9 +19,9 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const { language, ui_size } = ledger.profile
   return (
     <RootDocument language={language} size={ui_size}>
-      <StillSignedIn />
+      <StillSignedIn user={user.id} />
       <EndDemo />
-      <SiteProvider mode="live" user={{ email: user.email }} ledger={ledger} today={serverToday()} dictionary={await loadDictionary(language)}>
+      <SiteProvider mode="live" user={user} ledger={ledger} today={serverToday()} dictionary={await loadDictionary(language)}>
         <Shell>{children}</Shell>
       </SiteProvider>
     </RootDocument>

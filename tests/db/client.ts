@@ -46,8 +46,8 @@ async function withRole<T extends Row>(role: string, user: string | null, sql: s
   }
 }
 
-export const apply = async (user: string, changes: Change[]) =>
-  (await as<{ r: Row[][] }>(user, 'select public.apply_changes($1) r', [JSON.stringify(changes)]))[0]!.r
+export const apply = async (user: string, changes: Change[], request: string | null = null) =>
+  (await as<{ r: Row[][] }>(user, 'select public.apply_changes($1, $2) r', [JSON.stringify(changes), request]))[0]!.r
 
 export const load = async (user: string) => (await as<{ d: Record<string, any> }>(user, 'select public.load_ledger() d'))[0]!.d // eslint-disable-line @typescript-eslint/no-explicit-any
 

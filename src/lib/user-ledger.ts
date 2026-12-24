@@ -1,4 +1,6 @@
 import 'server-only'
+import { unauthorized } from 'next/navigation'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { Change } from '@/domain/changes'
 import { GONE } from '@/domain/commands/find'
 import { msg, RuleError } from '@/domain/errors'
@@ -11,8 +13,17 @@ export type SavedRows = Record<string, unknown>[][]
 
 /** The signed-in user, or null. The token is checked, not only read. */
 export async function currentUser(): Promise<User | null> {
-  const { data } = await (await userClient()).auth.getClaims()
+  const { data, error } = await (await userClient()).auth.getClaims()
+  // no answer is not the same as signed out
+  if (isAuthRetryableFetchError(error)) throw error
   return data?.claims ? { id: data.claims.sub, email: String(data.claims.email ?? '') } : null
+}
+
+/** The signed-in user, who must be the one this page was opened for. Somebody else can have signed in from another tab. */
+export async function ownerOfPage(id: string): Promise<User> {
+  const user = await currentUser()
+  if (!user || user.id !== id) unauthorized()
+  return user
 }
 
 /** Everything of the signed-in user, or null when the account was deleted on another device. */
@@ -28,10 +39,10 @@ const REFUSALS: Record<string, string> = {
 }
 const UNIQUE_VIOLATION = '23505'
 
-/** Saves every change, or none of them. */
-export async function saveChanges(changes: Change[]): Promise<SavedRows> {
-  const { data, error } = await (await userClient()).rpc('apply_changes', { changes: changes.map(changeToBaht) })
-  if (!error) return (data as SavedRows).map((rows) => rows?.map(rowToSatang) ?? [])
+/** Saves every change, or none of them. Answers null when this request was saved before. */
+export async function saveChanges(changes: Change[], request?: string): Promise<SavedRows | null> {
+  const { data, error } = await (await userClient()).rpc('apply_changes', { changes: changes.map(changeToBaht), request })
+  if (!error) return (data as SavedRows | null)?.map((rows) => rows?.map(rowToSatang) ?? []) ?? null
   if (error.code === UNIQUE_VIOLATION) throw new RuleError(msg('This is saved already.'))
   const refusal = REFUSALS[error.message]
   if (refusal) throw new RuleError(refusal)

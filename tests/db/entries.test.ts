@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { afterAll, beforeEach, expect, test } from 'vitest'
+import type { Change } from '@/domain/changes'
 import type { Transaction } from '@/domain/types'
 import { apply, as, closePool, idsOf, ledgerOf, newUser, run } from './client'
 
@@ -82,4 +84,21 @@ test('LON-11, LON-13 a loan, its entries and their names change and go together'
   await expect(run(user, 'editLoan', form)).rejects.toThrow('changed_elsewhere')
   await run(user, 'deleteEntry', { id: start!.id })
   expect(await ledgerOf(user)).toMatchObject({ loans: [], transactions: [] })
+})
+test('DBS-10 a save that is tried again is saved once', async () => {
+  const lunches = async (of: string) => (await ledgerOf(of)).transactions.length
+  const request = randomUUID()
+  const change: Change = { op: 'insert', table: 'no_spend_days', rows: [{ day: TODAY }] }
+  const both = await Promise.all([apply(user, [change], request), apply(user, [change], request)])
+  expect(both.map((answer) => answer === null).sort()).toEqual([false, true])
+  // a refused save can be tried again with the same id
+  const other = randomUUID()
+  const entry = (kind: string) => [{ op: 'insert', table: 'transactions', rows: [{ happened_on: TODAY, name: 'Lunch', kind, amount: 50, account_id: id.Cash, category_id: id.Food }] }] as Change[]
+  await expect(apply(user, entry('income'), other)).rejects.toThrow('violates')
+  await apply(user, entry('expense'), other)
+  expect(await lunches(user)).toBe(1)
+  // the ids of somebody else do not matter
+  const friend = await newUser()
+  expect(await apply(friend, [change], request)).not.toBeNull()
+  await expect(as(user, 'select * from private.saved_requests')).rejects.toThrow('permission denied')
 })

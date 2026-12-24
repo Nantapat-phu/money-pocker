@@ -45,7 +45,7 @@ function SignedIn() {
 
 function DeleteAccount() {
   const { t } = useI18n()
-  const { mode, ledger, today } = useSite()
+  const { mode, user, ledger, today } = useSite()
   const [isAsking, setAsking] = useState(false)
   const [message, setMessage] = useState('')
   const [isDeleting, startDeleting] = useTransition()
@@ -60,7 +60,7 @@ function DeleteAccount() {
     }
     startDeleting(async () => {
       // leaves for Sign in when it worked
-      await deleteAccount().catch((error) => {
+      await deleteAccount(user.id).catch((error) => {
         if (String(error?.digest).startsWith('NEXT_REDIRECT')) throw error
         setMessage(t('Not deleted. Check your connection and try again.'))
       })

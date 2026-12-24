@@ -23,7 +23,7 @@ const call: Call = async (name, input) => {
 /** A user with an address, and a post office that only looks after this one. */
 async function mailUser() {
   const user = await newUser()
-  await asAdmin('update auth.users set email = $2 where id = $1', [user, `${user}@example.com`])
+  await asAdmin('update auth.users set email = $2, email_confirmed_at = now() where id = $1', [user, `${user}@example.com`])
   await asAdmin(`update public.profiles set created_at = '2026-01-01' where user_id = $1`, [user])
   const posts: Post[] = []
   const store = mailStore(call)
@@ -121,5 +121,12 @@ describe('scheduled mail', () => {
     const [{ secret }] = (await asAdmin<{ secret: string }>('select secret from private.job_secret')) as [{ secret: string }]
     expect(secret).toMatch(/^[0-9a-f]{64}$/)
     expect((await asService(`select public.is_job($1) r, public.is_job('wrong') w, public.is_job(null) n`, [secret]))[0]).toEqual({ r: true, w: false, n: false })
+  })
+  test('NOT-41 an address that nobody confirmed gets no mail', async () => {
+    const { user, store } = await mailUser()
+    const isThere = async () => (await store.people(at('2026-11-22', '19:00'))).some((person) => person.id === user)
+    expect(await isThere()).toBe(true)
+    await asAdmin('update auth.users set email_confirmed_at = null where id = $1', [user])
+    expect(await isThere()).toBe(false)
   })
 })

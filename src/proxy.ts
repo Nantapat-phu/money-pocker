@@ -9,6 +9,7 @@ export async function proxy(request: NextRequest) {
   if (!isEntrance && !isSection(pathname.slice(1))) return NextResponse.rewrite(new URL('/not/found', request.url))
 
   const { response, isSignedIn } = await refreshSession(request)
+  if (isSignedIn === null) return new NextResponse('The sign-in service does not answer. You are still signed in. Please try again in a minute.', { status: 503, headers: { 'Retry-After': '60' } })
   // a server action answers 401 by itself, a redirect would hide that
   if (isSignedIn !== isEntrance || request.method !== 'GET') return response
 
