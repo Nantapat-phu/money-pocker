@@ -71,7 +71,8 @@ export function Showcase({ data, next, problem }: { data: Data; next: string; pr
           </div>
           <p className="sub note">{t('The demo opens the whole site with sample data. No sign-in needed.')}</p>
           <p className="sub note">
-            {t('We never ask for card numbers or bank passwords.')} <Link href="/privacy">{t('What we store')}</Link>
+            {t('We never ask for card numbers or bank passwords.')}<br />
+            <Link href="/privacy">{t('What we store')}</Link> · <Link href="/terms">{t('Terms')}</Link>
           </p>
         </div>
 

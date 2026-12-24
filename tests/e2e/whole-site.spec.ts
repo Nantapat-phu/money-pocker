@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Locator } from '@playwright/test'
 import { expect, openDemo, SECTIONS, test } from './site'
 
-const PAGES = ['/', '/privacy', ...SECTIONS.map((section) => `/demo/${section}`)]
+const PAGES = ['/', '/privacy', '/terms', ...SECTIONS.map((section) => `/demo/${section}`)]
 const WIDTHS = [360, 390, 768, 1024, 1050, 1440]
 
 test('WEB-03 no page scrolls sideways or cuts text', async ({ page }) => {

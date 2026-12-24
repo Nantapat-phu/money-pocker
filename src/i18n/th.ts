@@ -269,6 +269,7 @@ export const th: Record<string, string> = {
   "The demo opens the whole site with sample data. No sign-in needed.": "เดโมเปิดดูได้ทั้งเว็บด้วยข้อมูลตัวอย่าง ไม่ต้องเข้าสู่ระบบ",
   "We never ask for card numbers or bank passwords.": "เราไม่ขอเลขบัตรเต็มหรือรหัสผ่านธนาคาร",
   "What we store": "เราเก็บอะไรบ้าง",
+  "Terms": "ข้อตกลงการใช้งาน",
   "Previous feature": "ฟังก์ชันก่อนหน้า",
   "What you can do here, with sample data": "สิ่งที่เว็บทำได้ แสดงด้วยข้อมูลตัวอย่าง",
   "Next feature": "ฟังก์ชันถัดไป",

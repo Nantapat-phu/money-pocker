@@ -18,5 +18,5 @@ export async function proxy(request: NextRequest) {
   return redirect
 }
 
-/** The demo, the privacy page, sign-in and files work without a session, so they never wait for one. */
-export const config = { matcher: ['/((?!demo|privacy|auth|api|_next|.*\\..*).*)'] }
+/** The demo, the pages about the site, sign-in and files work without a session, so they never wait for one. */
+export const config = { matcher: ['/((?!demo|privacy|terms|auth|api|_next|.*\\..*).*)'] }

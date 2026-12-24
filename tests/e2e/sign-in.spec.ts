@@ -95,6 +95,13 @@ test('AUT-23 the button in the demo opens Google at once', async ({ page }) => {
   await expect(page).toHaveURL(/\/overview$/)
   await expect(page.getByText('You are in the demo.')).toBeHidden()
 })
+test('AUT-24 the terms are open to everyone and one press away', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Terms' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of service' })).toBeVisible()
+  await page.getByRole('link', { name: 'What we store' }).first().click()
+  await expect(page).toHaveURL(/\/privacy$/)
+})
 test('AUT-20 the slides move by themselves, stop, and can be turned by hand', async ({ page }) => {
   await page.goto('/')
   const heading = page.locator('main h1')

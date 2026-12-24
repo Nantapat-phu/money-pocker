@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Brand } from '@/ui/brand'
-import './privacy.css'
+import { AboutPage } from '../about-page'
 
 export const metadata: Metadata = { title: 'What we store' }
 
@@ -15,10 +14,7 @@ const KEPT = [
 
 export default function PrivacyPage() {
   return (
-    <main className="privacy">
-      <Link href="/" className="privacy-brand" aria-label="Money Pocker"><Brand showName /></Link>
-      <h1>What we store</h1>
-      <p className="privacy-lead">Only what the site needs to show you your own money. We never ask for bank passwords, and no bank is connected.</p>
+    <AboutPage title="What we store" lead="Only what the site needs to show you your own money. We never ask for bank passwords, and no bank is connected.">
       <dl>
         {KEPT.map(([what, why]) => (
           <div key={what}><dt>{what}</dt><dd>{why}</dd></div>
@@ -32,7 +28,8 @@ export default function PrivacyPage() {
       <p>Open Profile and choose Delete account. Your profile, photo, accounts and every entry are removed at once and cannot be brought back. You can download a copy first.</p>
       <h2>The demo</h2>
       <p>Watch demo uses made-up data in your own browser. Nothing you do there is sent or kept.</p>
-      <p className="privacy-back"><Link className="button" href="/">Back to Sign in</Link></p>
-    </main>
+      <h2>The rules</h2>
+      <p>What you can expect from the site, and what it expects from you, is in the <Link href="/terms">Terms of service</Link>.</p>
+    </AboutPage>
   )
 }
