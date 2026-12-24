@@ -1,6 +1,5 @@
 'use client'
 
-import { MotionConfig } from 'motion/react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
@@ -30,31 +29,29 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [t, title])
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="page">
-        <a className="skip-link" href="#content">{t('Skip to the content')}</a>
-        {mode === 'demo' && (
-          <div className="demo-bar on-dark">
-            <p><strong>{t('You are in the demo.')}</strong> {t('Try anything. The data is made up and nothing is saved.')}</p>
-            <form action={signIn}><button className="button">{t('Sign in with Google')}</button></form>
-          </div>
-        )}
-        {mode === 'live' && <NoticeBar today={today} />}
-        <header className="top-bar">
-          <Link href={`${base}/overview`} className="top-brand" aria-label={t('Money Pocker, back to Overview')}><Brand /></Link>
-          <MainNav current={section} />
-          <div className="top-end">
-            {isReady('add') && section !== 'add' && (
-              <Link className="button is-primary top-add" href={`${base}/add`} aria-label={t('Add transaction')}>
-                <Icon name="plus" /><span>{t('Add transaction')}</span>
-              </Link>
-            )}
-            <UserMenu />
-          </div>
-        </header>
-        <main id="content" tabIndex={-1} key={section}>{children}</main>
-        <TabBar current={section} />
-      </div>
-    </MotionConfig>
+    <div className="page">
+      <a className="skip-link" href="#content">{t('Skip to the content')}</a>
+      {mode === 'demo' && (
+        <div className="demo-bar on-dark">
+          <p><strong>{t('You are in the demo.')}</strong> {t('Try anything. The data is made up and nothing is saved.')}</p>
+          <form action={signIn}><button className="button">{t('Sign in with Google')}</button></form>
+        </div>
+      )}
+      {mode === 'live' && <NoticeBar today={today} />}
+      <header className="top-bar">
+        <Link href={`${base}/overview`} className="top-brand" aria-label={t('Money Pocker, back to Overview')}><Brand /></Link>
+        <MainNav current={section} />
+        <div className="top-end">
+          {isReady('add') && section !== 'add' && (
+            <Link className="button is-primary top-add" href={`${base}/add`} prefetch aria-label={t('Add transaction')}>
+              <Icon name="plus" /><span>{t('Add transaction')}</span>
+            </Link>
+          )}
+          <UserMenu />
+        </div>
+      </header>
+      <main id="content" tabIndex={-1} key={section}>{children}</main>
+      <TabBar current={section} />
+    </div>
   )
 }

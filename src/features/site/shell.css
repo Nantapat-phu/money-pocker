@@ -19,7 +19,7 @@
 .main-nav a:hover { background: var(--color-fill); color: var(--color-ink); }
 .main-nav a[aria-current] { color: #ffffff; font-weight: 500; }
 .main-nav span { position: relative; }
-.main-nav i { position: absolute; inset: 0; border-radius: 999px; background: var(--color-ink); }
+.main-nav i { position: absolute; inset: 0; border-radius: 999px; background: var(--color-ink); transform-origin: 0 0; }
 
 .user-menu { position: relative; padding: 0.25rem; border-radius: 50%; background: #ffffff; }
 .user-menu > button { display: block; border-radius: 50%; }

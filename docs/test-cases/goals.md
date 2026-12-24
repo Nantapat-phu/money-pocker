@@ -30,3 +30,4 @@ A limit applies from the month it is set until it is changed, so past months kee
 | GOL-22 | E5 | unit | The current month is scaled up to a full month | Drinks has 9 entries and 390 by 22 Nov. Entertainment has 2 entries and 620 | Drinks counts as 531.82. Entertainment stays at 620, because it has fewer than 4 entries |
 | GOL-23 | E5 | unit | At least 3 months are needed | 300, 420. Then 300, 360, 420 | It says it is too early to tell. Then up 60 a month |
 | GOL-24 | E5 | unit | Only the 5 biggest changes are shown, from up to down | Monthly changes of +120, +80, +10, -5, -60, -150 in six categories | +120, +80, +10, -60, -150. The -5 is left out |
+| GOL-25 | E4 | demo | The coins do not get in the way of a drag | Drag the daily amount over the goal and back a few times, then stop on an amount that reaches it | No coins during the drag. One throw after it |

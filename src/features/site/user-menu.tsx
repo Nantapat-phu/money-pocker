@@ -34,8 +34,8 @@ export function UserMenu() {
       <div className="user-menu-list">
         <div>
           <p><strong>{name}</strong><br /><span className="sub note">{user.email}</span></p>
-          {isReady('profile') && <Link href={`${base}/profile`} onClick={close}>{t('Profile')}</Link>}
-          {isReady('settings') && <Link href={`${base}/settings`} onClick={close}>{t('Settings')}</Link>}
+          {isReady('profile') && <Link href={`${base}/profile`} prefetch onClick={close}>{t('Profile')}</Link>}
+          {isReady('settings') && <Link href={`${base}/settings`} prefetch onClick={close}>{t('Settings')}</Link>}
           {mode === 'demo' ? <Link href="/">{t('Leave demo')}</Link> : <form action={signOut}><button>{t('Sign out')}</button></form>}
         </div>
       </div>

@@ -26,3 +26,5 @@
 | WEB-19 | K2 | demo | Printing shows every card | Open Overview, do not scroll, and print | No card is blank |
 | WEB-20 | K2 | unit | A big change is announced before it counts | A notice posted on 1 January for a change on 8 January. Open the site on 31 December, 1 January, 8 January, 7 February and 8 February | Nothing, "From 8 January 2027", "Since 8 January 2027", the same, nothing |
 | WEB-21 | A6 | unit | The terms do not change without a notice of 7 days | Compare the text of the terms with the last known version, and read every notice | The text is the same, or a notice starts on the day of the new version. Every notice starts at least 7 days after it was posted |
+| WEB-22 | K2 | unit | A thrown coin moves the way a real one does | The path of one coin, cut in 28 steps | It goes sideways at one speed and speeds up downwards by the same amount in every step, so there is no jolt at the top or at the end |
+| WEB-23 | K2 | demo | A page opens without waiting for the server | Sign in, let the page load, stop the server from answering, then press Transactions, Goals and Upcoming | Every page opens |

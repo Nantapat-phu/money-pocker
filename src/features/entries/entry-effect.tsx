@@ -42,7 +42,7 @@ export function EntryEffect({ form, effect, opened, isDone, dayNote }: Props) {
     if (spent === limit) return t(isDone ? 'Saved. {category} has nothing left this month.' : '{category} will have nothing left this month.', { category })
     return t(isDone ? 'Saved. {category} has {amount} left this month.' : '{category} will have {amount} left this month.', { category, amount: baht(limit - spent) })
   }
-  const part = (used: number) => `${Math.min(100, (used / (limit ?? 1)) * 100)}%`
+  const part = (used: number) => Math.min(1, used / (limit ?? 1))
 
   return (
     <section className={cx('card is-roomy entry-effect', isOver ? 'is-orange' : 'is-dark')}>
@@ -50,7 +50,7 @@ export function EntryEffect({ form, effect, opened, isDone, dayNote }: Props) {
       <p className="effect-text" aria-live="polite">{dayNote ?? about()}</p>
       {isLimit && (
         <div className="effect-limit">
-          <div className="effect-bar" aria-hidden><i style={{ width: part(spent) }} /><i style={{ width: part(isDone ? spent : spentBefore) }} /></div>
+          <div className="effect-bar" aria-hidden><i style={{ '--part': part(spent) }} /><i style={{ '--part': part(isDone ? spent : spentBefore) }} /></div>
           <p className="row note"><span>{t('{amount} spent', { amount: baht(spent) })}</span><span>{t('Limit {amount}', { amount: baht(limit) })}</span></p>
         </div>
       )}

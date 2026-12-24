@@ -4,7 +4,7 @@
 .segmented button:hover:not(:disabled) { color: var(--color-ink); }
 .segmented button[aria-pressed='true'] { color: #ffffff; }
 .segmented button:disabled { opacity: 0.5; }
-.segmented button > i { position: absolute; inset: 0; border-radius: 999px; background: var(--color-ink); }
+.segmented .slides { position: absolute; inset: 0; border-radius: 999px; background: var(--color-ink); transform-origin: 0 0; }
 .segmented span { position: relative; }
 @media (max-width: 640px) {
   .segmented button { padding: 0 0.75rem; }

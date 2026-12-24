@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Locator } from '@playwright/test'
-import { expect, openDemo, SECTIONS, test } from './site'
+import { expect, openDemo, SECTIONS, signIn, test } from './site'
 
 const PAGES = ['/', '/privacy', '/terms', ...SECTIONS.map((section) => `/demo/${section}`)]
 const WIDTHS = [360, 390, 768, 1024, 1050, 1440]
@@ -118,7 +118,7 @@ test('WEB-18 coins come out of what was pressed', async ({ page }) => {
       expect(part).toBeGreaterThan(0)
       expect(part).toBeLessThan(1)
     }
-    expect(await page.locator('.coin:popover-open').count()).toBeGreaterThan(0)
+    expect(await page.locator('.coins:popover-open').count()).toBeGreaterThan(0)
     await expect(page.locator('.coin')).toHaveCount(0)
   }
   await openDemo(page)
@@ -128,6 +128,23 @@ test('WEB-18 coins come out of what was pressed', async ({ page }) => {
   await openDemo(page, 'upcoming')
   await page.getByRole('button', { name: /Credit card/ }).first().click()
   await throwFrom(page.getByRole('button', { name: 'Mark as paid: Credit card' }))
+})
+for (const width of [390, 1440]) test(`WEB-23 a signed-in page opens without waiting for the server, ${width} wide`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 })
+  await signIn(page)
+  const pages = ['transactions', 'accounts', 'goals', 'upcoming', 'loans', 'add']
+  const ready = new Set<string>()
+  page.on('requestfinished', (request) => ready.add(new URL(request.url()).pathname.slice(1)))
+  await page.reload()
+  await expect.poll(() => pages.filter((name) => !ready.has(name))).toEqual([])
+  // from here on the server does not answer any more
+  await page.route((url) => url.searchParams.has('_rsc'), () => {})
+  for (const name of ['Transactions', 'Goals', 'Upcoming']) {
+    if (width < 641 && name === 'Upcoming') await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
+    await expect(page.locator('main h1')).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(name.toLowerCase()))
+  }
 })
 test('WEB-19 printing shows the cards that were never scrolled to', async ({ page }) => {
   await openDemo(page)

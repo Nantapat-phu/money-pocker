@@ -81,8 +81,8 @@
   .list-filters .segmented button { padding: 0 0.4375rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .entry-days { animation: turn-list 0.32s var(--ease-out); }
-  .line-form { animation: open-line 0.32s var(--ease-out); }
+  .entry-days { animation: turn-list 0.24s var(--ease-out); }
+  .line-form { animation: open-line 0.24s var(--ease-out); }
 }
 @keyframes turn-list { from { opacity: 0; transform: translateX(calc(var(--from, 1) * 1.25rem)); } }
 @keyframes open-line { from { opacity: 0; transform: translateY(-0.875rem) scale(0.98); } }

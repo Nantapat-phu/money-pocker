@@ -23,7 +23,8 @@ export function Cards({ className, children }: { className?: string; children: R
             animation.currentTime = target.parentElement === box.current ? Number(animation.effect!.getTiming().delay) : 0
           }
       }
-    })
+      // a little before it is in sight, so that scrolling does not run into empty cards
+    }, { rootMargin: '0px 0px 15% 0px' })
     for (const animation of box.current!.getAnimations({ subtree: true })) {
       const target = (animation.effect as KeyframeEffect).target!
       waiting.set(target, [...(waiting.get(target) ?? []), animation])

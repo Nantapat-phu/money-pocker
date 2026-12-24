@@ -15,5 +15,5 @@ export function LimitPill({ use: { spent, limit, state }, isPaid = false }: { us
 }
 
 export const LimitMeter = ({ use: { spent, limit, state }, isWant }: { use: LimitUse; isWant: boolean }) => (
-  <span className="meter" aria-hidden><i className={cx(state === 'over' ? 'is-over' : isWant && 'is-want')} style={{ width: limit ? `${Math.min(100, (spent / limit) * 100)}%` : 0 }} /></span>
+  <span className="meter" aria-hidden><i className={cx(state === 'over' ? 'is-over' : isWant && 'is-want')} style={{ '--part': limit ? Math.min(1, spent / limit) : 0 }} /></span>
 )

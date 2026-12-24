@@ -14,6 +14,8 @@ import { useSave } from '../site/use-save'
 import { planned, type Trial } from './trial'
 
 const AT_LEAST_TO = 150 * BAHT
+/** A drag goes over the goal and back many times. The coins wait until the amount has stood still for this long, in milliseconds. */
+const SETTLED_AFTER = 300
 
 /** A daily amount to try, and what it would save. */
 export function PlanDays({ now, plan, left, onTry, tried }: Trial) {
@@ -30,9 +32,12 @@ export function PlanDays({ now, plan, left, onTry, tried }: Trial) {
   const was = useRef({ goal, isReached })
   // by a button, a slider here or one of a category: all of them end up in the same amount
   useEffect(() => {
-    if (goal && was.current.goal === goal && isReached && !was.current.isReached) coinsFrom(result.current!)(16)
-    was.current = { goal, isReached }
-  }, [goal, isReached])
+    const settled = setTimeout(() => {
+      if (goal && was.current.goal === goal && isReached && !was.current.isReached) coinsFrom(result.current!)(16)
+      was.current = { goal, isReached }
+    }, SETTLED_AFTER)
+    return () => clearTimeout(settled)
+  }, [goal, isReached, tried.saving])
   // whole baht, so the goal is not a number nobody would choose
   const asGoal = Math.floor(tried.saving / BAHT) * BAHT
   const saveGoal = async (button: HTMLElement) => {

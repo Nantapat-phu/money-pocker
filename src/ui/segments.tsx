@@ -8,7 +8,7 @@ export function Segments({ part }: { part: number }) {
   return (
     <div className="segments" aria-hidden>
       {Array.from({ length: SEGMENTS }, (_, i) => (
-        <i key={i} style={{ '--delay': `${160 + i * 28}ms`, '--filled': `${Math.min(1, Math.max(0, filled - i)) * 100}%` }} />
+        <i key={i} style={{ '--delay': `${60 + i * 18}ms`, '--filled': Math.min(1, Math.max(0, filled - i)) }} />
       ))}
     </div>
   )

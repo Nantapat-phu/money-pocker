@@ -21,3 +21,4 @@
 | RPT-14 | L4 | unit, demo | A month that is over, one without money left and one without spending have words of their own | Goal reached, goal missed by ฿1, more spent than came in, no income, no spending | The goal is only called reached when the month is over. No spending: a message and no picture |
 | RPT-15 | L4 | demo | A month can be saved as five pictures or as one | Press Share on Overview, then save both | Five PNG files of 1080 by 1920 and one of 1080 by 1350. The month and the account name are on them, and nothing is sent to the server |
 | RPT-16 | L4 | demo | The pictures can go straight to another app | A device that can share files | Share hands over the same files. Without that, only Save is there |
+| RPT-17 | L4 | demo | Only the chosen pictures are saved or shared | Leave out two of the five pictures and save. Then press Choose none | Three files. The button says how many. With none chosen nothing can be saved. A new drawing keeps the choice |

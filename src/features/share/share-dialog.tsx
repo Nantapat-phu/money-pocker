@@ -25,6 +25,7 @@ export function ShareDialog({ period, onClose }: { period: Period; onClose: () =
   const [showsAmounts, setShowsAmounts] = useState(false)
   const [drawn, setDrawn] = useState<{ of: object; pictures: Drawn[] } | null>(null)
   const [failed, setFailed] = useState<{ of: object; at: 'making' | 'sending' } | null>(null)
+  const [leftOut, setLeftOut] = useState<string[]>([])
   const [tries, setTries] = useState(0)
   const [isBusy, setBusy] = useState(false)
 
@@ -33,7 +34,10 @@ export function ShareDialog({ period, onClose }: { period: Period; onClose: () =
   // pictures with amounts stay on the screen until the ones without are ready, but they cannot be sent any more
   const pictures = wanted && drawn?.of === wanted ? drawn.pictures : null
   const problem = failed && failed.of === wanted ? failed.at : null
-  const files = pictures?.map(({ file }) => file) ?? []
+  const all = pictures?.map(({ file }) => file) ?? []
+  const files = pictures?.filter(({ name }) => !leftOut.includes(name)).map(({ file }) => file) ?? []
+  const [total, chosen] = [drawn?.pictures.length ?? 0, drawn?.pictures.filter(({ name }) => !leftOut.includes(name)).length ?? 0]
+  const choose = (name: string, isOn: boolean) => setLeftOut(isOn ? leftOut.filter((n) => n !== name) : [...leftOut, name])
 
   useEffect(() => {
     if (!wanted) return
@@ -81,17 +85,28 @@ export function ShareDialog({ period, onClose }: { period: Period; onClose: () =
             <label className="share-amounts"><input className="check" type="checkbox" checked={showsAmounts} onChange={(e) => setShowsAmounts(e.target.checked)} />{t('Show amounts in baht')}</label>
           </div>
           <div className={cx('share-pictures', drawn?.of && `is-${(drawn.of as typeof wanted).style}`)} aria-busy={!pictures && !problem} tabIndex={0} role="group" aria-label={t('How it looks')}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- made on this device */}
-            {drawn?.pictures.map((picture) => <img key={picture.name} src={picture.url} alt={aboutPicture(picture.name, (drawn.of as typeof wanted).words)} />)}
+            {drawn?.pictures.map(({ name, url }, i) => {
+              // eslint-disable-next-line @next/next/no-img-element -- made on this device
+              const image = <img src={url} alt={aboutPicture(name, (drawn.of as typeof wanted).words)} />
+              return total === 1 ? <div key={name}>{image}</div> : (
+                <label key={name}>{image}<input className="check" type="checkbox" checked={!leftOut.includes(name)} onChange={(e) => choose(name, e.target.checked)} aria-label={t('Picture {number} of {total}', { number: i + 1, total })} /></label>
+              )
+            })}
             {!drawn && !problem && <p className="hint">{t('Making the pictures…')}</p>}
           </div>
+          {total > 1 && (
+            <div className="row">
+              <p><strong aria-live="polite">{t('{count} of {total} pictures chosen', { count: chosen, total })}</strong> <span className="sub">{t('Tap a picture to leave it out or put it back.')}</span></p>
+              <button type="button" className="button" onClick={() => setLeftOut(chosen ? drawn!.pictures.map(({ name }) => name) : [])}>{chosen ? t('Choose none') : t('Choose all')}</button>
+            </div>
+          )}
           <p className="hint">{t('Your name and photo are on every picture. Names and notes of entries never are. The pictures are made on this device, so nobody sees them until you send them.')}</p>
           <FormError>{problem === 'making' ? t('The pictures could not be made. Check your connection.') : problem ? t('The pictures could not be sent. Try again, or save them first.') : undefined}</FormError>
           <div className="form-end">
             <button type="button" className="button" onClick={close}>{t('Cancel')}</button>
             {problem === 'making' ? <button type="button" className="button is-primary" onClick={tryAgain}>{t('Try again')}</button>
-              : <button type="button" className="button" disabled={!pictures || isBusy} onClick={() => send(() => saveFiles(files))}>{style === 'five' ? t('Save all five') : t('Save picture')}</button>}
-            {pictures && navigator.canShare?.({ files }) && <button type="button" className="button is-primary" disabled={isBusy} onClick={() => send(() => navigator.share({ files }))}>{t('Share')}</button>}
+              : <button type="button" className="button" disabled={!files.length || isBusy} onClick={() => send(() => saveFiles(files))}>{files.length > 1 ? t('Save {count} pictures', { count: files.length }) : t('Save picture')}</button>}
+            {pictures && navigator.canShare?.({ files: all }) && <button type="button" className="button is-primary" disabled={!files.length || isBusy} onClick={() => send(() => navigator.share({ files }))}>{t('Share')}</button>}
           </div>
         </>
       )}

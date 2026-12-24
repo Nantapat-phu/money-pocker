@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useT } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { Icon } from '@/ui/icon'
@@ -20,10 +21,13 @@ export function TabBar({ current }: { current: Section }) {
   const bar = useRef<HTMLElement>(null)
   const close = useCallback(() => setOpen(false), [])
   useDismiss(isOpen, bar, close)
+  // the links in the closed menu cannot do this themselves
+  const { prefetch } = useRouter()
+  useEffect(() => MORE.forEach((section) => prefetch(`${base}/${section}`, { kind: 'full' })), [prefetch, base])
 
   const tab = (section: 'overview' | 'transactions' | 'goals') =>
     isReady(section) && (
-      <Link href={`${base}/${section}`} aria-current={section === current ? 'page' : undefined}>
+      <Link href={`${base}/${section}`} prefetch aria-current={section === current ? 'page' : undefined}>
         <Icon name={SECTIONS[section].icon} /><span>{t(SECTIONS[section].title)}</span>
       </Link>
     )
@@ -31,7 +35,7 @@ export function TabBar({ current }: { current: Section }) {
     <nav className="tab-bar" aria-label={t('Main')} ref={bar}>
       {tab('overview')}
       {tab('transactions')}
-      {isReady('add') && <Link className="tab-add" href={`${base}/add`} aria-label={t('Add transaction')} aria-current={current === 'add' ? 'page' : undefined}><Icon name="plus" /></Link>}
+      {isReady('add') && <Link className="tab-add" href={`${base}/add`} prefetch aria-label={t('Add transaction')} aria-current={current === 'add' ? 'page' : undefined}><Icon name="plus" /></Link>}
       {tab('goals')}
       {MORE.length > 0 && (
         <button type="button" className={cx((MORE as readonly Section[]).includes(current) && 'is-current')} aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
@@ -40,7 +44,7 @@ export function TabBar({ current }: { current: Section }) {
       )}
       {isOpen && (
         <div className="tab-more">
-          {MORE.map((section) => <Link key={section} href={`${base}/${section}`} onClick={close} aria-current={section === current ? 'page' : undefined}>{t(SECTIONS[section].title)}</Link>)}
+          {MORE.map((section) => <Link key={section} href={`${base}/${section}`} prefetch onClick={close} aria-current={section === current ? 'page' : undefined}>{t(SECTIONS[section].title)}</Link>)}
         </div>
       )}
     </nav>

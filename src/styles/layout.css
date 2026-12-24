@@ -53,14 +53,14 @@
 
   /* Cards arrive one after another. */
   @media (prefers-reduced-motion: no-preference) {
-    .arrive > * { animation: arrive 0.56s var(--ease-out) backwards; animation-delay: calc(var(--order, 0) * 75ms); }
+    .arrive > * { animation: arrive 0.4s var(--ease-out) backwards; animation-delay: calc(var(--order, 0) * 35ms); }
     .arrive > :nth-child(2) { --order: 1; }
     .arrive > :nth-child(3) { --order: 2; }
     .arrive > :nth-child(4) { --order: 3; }
     .arrive > :nth-child(5) { --order: 4; }
     .arrive > :nth-child(n + 6) { --order: 5; }
   }
-  @keyframes arrive { from { opacity: 0; transform: translateY(2.125rem) scale(0.985); } }
+  @keyframes arrive { from { opacity: 0; transform: translateY(1rem); } }
 }
 
 @layer components {

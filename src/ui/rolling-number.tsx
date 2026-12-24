@@ -22,7 +22,7 @@ export function RollingNumber({ value, format, fromZero = false }: Props) {
       if (element.current) element.current.textContent = format(n)
     }
     show(from)
-    const rolling = animate(from, value, { duration: 0.75, ease: 'easeOut', onUpdate: show })
+    const rolling = animate(from, value, { duration: 0.45, ease: 'easeOut', onUpdate: show })
     return () => rolling.stop()
     // a new way of writing the same number does not need to roll
     // eslint-disable-next-line react-hooks/exhaustive-deps

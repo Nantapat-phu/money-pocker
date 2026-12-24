@@ -90,6 +90,24 @@ test('GOL-15 moving a slider changes the expected saving at once', async ({ page
   await page.reload()
   await expect(result(page)).toHaveText('฿838')
 })
+test('GOL-25 coins fall once, after the drag has stopped', async ({ page }) => {
+  await openDemo(page, 'goals')
+  await page.evaluate(() => {
+    const thrown: number[] = []
+    Object.assign(globalThis, { thrown })
+    new MutationObserver((changes) => changes.forEach(({ addedNodes }) => addedNodes.forEach((node) => (node as Element).className === 'coins' && thrown.push(1)))).observe(document.body, { childList: true })
+  })
+  const thrown = () => page.evaluate(() => (globalThis as unknown as { thrown: number[] }).thrown.length)
+  const daily = page.getByRole('slider', { name: 'Baht a day on wants' })
+  for (const aDay of ['5000', '9000', '5000', '9000', '5000']) {
+    await daily.fill(aDay)
+    await page.waitForTimeout(40)
+  }
+  expect(await thrown()).toBe(0)
+  await expect.poll(thrown).toBe(1)
+  await page.waitForTimeout(500)
+  expect(await thrown()).toBe(1)
+})
 test('GOL-09 the plan can be used and taken back', async ({ page }) => {
   await openDemo(page, 'goals')
   await expect(page.locator('.where-to-cut .lead')).toHaveText('Spend ฿130 less on Shopping and ฿40 less on Entertainment to save ฿1,000.')

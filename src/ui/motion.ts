@@ -1,47 +1,60 @@
+import { coinPath } from './coin-path'
+
 // Movements shared by more than one place. Each one does nothing when the visitor asked for less motion.
 export const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// a jump slows down on the way up and speeds up on the way down, both exactly as gravity does
+const RISE = 'cubic-bezier(.33,.67,.67,1)'
+const FALL = 'cubic-bezier(.33,0,.67,.33)'
 
 /** A small hop: squash, jump, land. */
 export function hop(element: HTMLElement, height: number) {
   if (isCalm()) return
+  const at = (y: number, wide: number, tall: number) => `translateY(${y}px) scale(${wide}, ${tall})`
   element.animate(
     [
-      { transform: 'none' },
-      { transform: 'scale(1.08, .87)', offset: 0.16 },
-      { transform: `translateY(-${height}px) scale(.96, 1.05)`, offset: 0.46, easing: 'cubic-bezier(.5,0,.9,.6)' },
-      { transform: 'scale(1.08, .9)', offset: 0.76 },
-      { transform: 'scale(.99, 1.03)', offset: 0.88 },
-      { transform: 'none' },
+      { transform: at(0, 1, 1), easing: 'ease-out' },
+      { transform: at(0, 1.07, 0.9), offset: 0.16, easing: RISE },
+      { transform: at(-height, 0.98, 1.03), offset: 0.46, easing: FALL },
+      { transform: at(0, 1, 1), offset: 0.76, easing: 'ease-out' },
+      { transform: at(0, 1.05, 0.93), offset: 0.86, easing: 'ease-in-out' },
+      { transform: at(0, 1, 1) },
     ],
-    { duration: 680, easing: 'cubic-bezier(.3,.7,.4,1)' },
+    { duration: 620 },
   )
 }
 
-/** Throws coins up from a point. They fall and fade before `floor`. */
-function throwCoins(x: number, y: number, count: number, floor = innerHeight) {
+/** Throws coins up from a point. They fall and fade before the bottom of the screen. */
+function throwCoins(x: number, y: number, count: number) {
   if (isCalm()) return
-  for (let i = 0; i < count; i++) {
-    const coin = Object.assign(document.createElement('div'), { className: 'coin', textContent: '฿', ariaHidden: 'true', popover: 'manual' })
-    document.body.append(coin)
-    // above an open window too
-    coin.showPopover?.()
+  // one layer for all of them, above an open window too
+  const layer = Object.assign(document.createElement('div'), { className: 'coins', ariaHidden: 'true', popover: 'manual' })
+  const flights = Array.from({ length: count }, (_, i) => {
+    const coin = Object.assign(document.createElement('div'), { className: 'coin', textContent: '฿' })
+    layer.append(coin)
     const angle = -Math.PI / 2 + (i / (count - 1 || 1) - 0.5) * 2.2
     const reach = 120 + ((i * 37) % 90)
-    const side = Math.max(24 - x, Math.min(innerWidth - 24 - x, Math.cos(angle) * reach * 1.3)) / 1.3
-    const up = Math.max(24 - y, Math.sin(angle) * reach * 1.25)
-    const fall = Math.min(250, Math.max(40, floor - 22 - y))
+    const side = Math.max(24 - x, Math.min(innerWidth - 24 - x, Math.cos(angle) * reach * 1.6))
+    const rise = Math.max(24, Math.min(y - 24, -Math.sin(angle) * reach * 1.25))
+    const drop = Math.max(40, Math.min(250, innerHeight - 22 - y))
     const size = 0.65 + ((i * 29) % 50) / 100
-    const at = (dx: number, dy: number, turn: number, scale = size) => `translate(${x + dx}px, ${y + dy}px) scale(${scale}) rotateY(${turn}deg)`
+    return { coin, size, ...coinPath({ side, rise, drop }) }
+  })
+  document.body.append(layer)
+  layer.showPopover?.()
+  const landed = flights.map(({ coin, size, duration, points }) =>
     coin.animate(
-      [
-        { transform: at(0, 0, 0, 0.3), easing: 'cubic-bezier(.2,.8,.4,1)' },
-        { transform: at(side * 0.7, up, 360), offset: 0.42, easing: 'cubic-bezier(.5,0,.9,.5)' },
-        { transform: at(side * 1.25, fall * 0.86, 900), opacity: 1, offset: 0.9 },
-        { transform: at(side * 1.3, fall, 1000), opacity: 0 },
-      ],
-      { duration: 1050 + i * 22, fill: 'both' },
-    ).onfinish = () => coin.remove()
-  }
+      points.map((point, i) => {
+        const part = i / (points.length - 1)
+        return {
+          transform: `translate(${x + point.x}px, ${y + point.y}px) scale(${size * Math.min(1, 0.4 + part * 6)}) rotateY(${part * 900}deg)`,
+          opacity: Math.min(1, (1 - part) * 6),
+        }
+      }),
+      { duration, fill: 'forwards' },
+    ).finished,
+  )
+  Promise.allSettled(landed).then(() => layer.remove())
 }
 /** Remembers where something is and answers with a throw from there. Ask before saving: the button is often gone after it. */
 export function coinsFrom(element: Element) {
@@ -52,6 +65,17 @@ export function coinsFrom(element: Element) {
 /** An angry Pocker stamps and shakes instead of jumping. */
 export function stamp(element: HTMLElement) {
   if (isCalm()) return
-  const lean = [-7, 7, -6, 5, -3].map((x, i) => ({ transform: `translateX(${x * 1.5}px) rotate(${x / 3}deg)`, offset: 0.36 + i * 0.12 }))
-  element.animate([{ transform: 'none' }, { transform: 'translateY(-15px)', offset: 0.14, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'scale(1.07, .92)', offset: 0.24 }, ...lean, { transform: 'none' }], { duration: 760 })
+  const at = (x: number, y = 0, wide = 1, tall = 1) => `translate(${x}px, ${y}px) rotate(${x / 4.5}deg) scale(${wide}, ${tall})`
+  const shakes = [-10, 9, -8, 6, -4, 2].map((x, i) => ({ transform: at(x), offset: 0.42 + i * 0.09, easing: 'ease-in-out' }))
+  element.animate(
+    [
+      { transform: at(0), easing: RISE },
+      { transform: at(0, -15), offset: 0.16, easing: FALL },
+      { transform: at(0), offset: 0.28, easing: 'ease-out' },
+      { transform: at(0, 0, 1.06, 0.93), offset: 0.34, easing: 'ease-in-out' },
+      ...shakes,
+      { transform: at(0) },
+    ],
+    { duration: 800 },
+  )
 }
