@@ -38,8 +38,10 @@ describe('the list of a month', () => {
   })
   test('search also looks at the category and the account, in the words on the screen', () => {
     expect(list({ search: 'drinks' }).entries).toHaveLength(9)
-    const thai = listEntries(nov, NOVEMBER, { ...ALL_ENTRIES, search: 'เครื่องดื่ม' }, TODAY, (name) => (name === 'Drinks' ? 'เครื่องดื่ม' : name))
-    expect(thai.entries).toHaveLength(9)
+    const search = (text: string) => listEntries(nov, NOVEMBER, { ...ALL_ENTRIES, search: text }, TODAY, { name: (name) => (name === 'Drinks' ? 'เครื่องดื่ม' : name), entry: (e) => (e.loan_id ? 'ยืม' : e.name) }).entries
+    expect(search('เครื่องดื่ม')).toHaveLength(9)
+    expect(search('ยืม').every((e) => e.loan_id)).toBe(true)
+    expect(search('ยืม').length).toBeGreaterThan(0)
   })
   test('the types add up to the whole month', () => {
     const [want, need, income, transfer] = (['want', 'need', 'income', 'transfer'] as const).map((type) => list({ type }))

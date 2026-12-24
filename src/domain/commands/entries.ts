@@ -2,6 +2,7 @@ import type { Change } from '../changes'
 import { ENTRY_KINDS, IN_FUTURE, isPlainEntry, MOST_LOG_AGAIN, NAME_LENGTH, NOTE_LENGTH, TRANSFER } from '../entries'
 import { msg, refuseIf } from '../errors'
 import { loanStates } from '../loans'
+import { undoRound } from '../rounds'
 import type { Day, Ledger, QuickItem, Transaction } from '../types'
 import { activeAccount, edit, find, GONE, insert, remove } from './find'
 import { read } from './read'
@@ -57,6 +58,7 @@ export function editEntry(ledger: Ledger, input: EntryInput & { opened: Transact
   const { opened } = input
   refuseIf(!isPlainEntry(find(ledger, 'transactions', opened?.id)), msg('This entry cannot be changed here.'))
   const entry = entryIn(ledger, input, today, opened)
+  refuseIf(opened.subscription_id !== null && entry.kind !== 'expense', msg('This pays for a subscription, so it stays an expense. You can delete it instead.'))
   // what is no longer an expense no longer pays for a plan
   const unlinked = entry.kind === 'expense' ? {} : { subscription_id: null, installment_id: null, bill_id: null, due_on: null }
   return [edit('transactions', opened, { ...entry, ...unlinked, to_check: false }), ...unmarkDay(ledger, entry)]
@@ -64,6 +66,7 @@ export function editEntry(ledger: Ledger, input: EntryInput & { opened: Transact
 export function deleteEntry(ledger: Ledger, input: { id: number }): Change[] {
   const entry = find(ledger, 'transactions', input.id)
   // a loan does not exist without the entry that started it, and takes its repayments with it
+  if (entry.subscription_id !== null && entry.due_on) return undoRound(ledger, entry.subscription_id, entry.due_on)
   const started = loanStates(ledger).find(({ start }) => start?.id === entry.id)
   return [started ? remove('loans', started.loan.id) : remove('transactions', entry.id)]
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { activeAccounts } from '@/domain/accounts'
-import { isPlainEntry, NAME_LENGTH } from '@/domain/entries'
+import { NAME_LENGTH } from '@/domain/entries'
 import { isShare, loanStates, PERSON_LENGTH, REASON_LENGTH } from '@/domain/loans'
 import { bahtTyped, typedAmount } from '@/domain/money'
 import type { Transaction } from '@/domain/types'
@@ -46,6 +46,7 @@ function EditPlain({ entry, ...rest }: Props) {
   const name = useNameBox(entry.name)
   const [form, setForm] = useState({ amount: bahtTyped(entry.amount), categoryId: entry.category_id, accountId: entry.account_id, toAccountId: entry.to_account_id })
   const change = (changed: Partial<typeof form>) => setForm({ ...form, ...changed })
+  const isChanged = name.value !== entry.name || form.amount !== bahtTyped(entry.amount) || form.categoryId !== entry.category_id || form.accountId !== entry.account_id || form.toAccountId !== entry.to_account_id
   const isTransfer = entry.kind === 'transfer'
   const categories = ledger.categories.filter((c) => c.kind === entry.kind && (!c.is_hidden || c.id === entry.category_id))
   return (
@@ -56,7 +57,7 @@ function EditPlain({ entry, ...rest }: Props) {
       input={{ ...form, opened: entry, kind: entry.kind, name: name.value, day: entry.happened_on, note: entry.note ?? '' }}
       title={isTransfer ? t('Edit this transfer') : t('Edit this entry')}
       message={isTransfer ? t('Both account balances change. It is not counted as spending.') : t('Your balance and every page follow.')}
-      more={isPlainEntry(entry) && <Link href={`${base}/add?edit=${entry.id}`}>{t('Change the date, type or note')}</Link>}
+      more={isChanged ? t('Save this first to change the date, type or note.') : <Link href={`${base}/add?edit=${entry.id}`}>{t('Change the date, type or note')}</Link>}
       deleteLabel={t('Delete entry')}
     >
       <Field label={t('Item name')} value={name.text} maxLength={NAME_LENGTH} onChange={(e) => name.setText(e.target.value)} />

@@ -50,6 +50,25 @@ describe('deleting', () => {
     expect(ploy(applyChanges(nov, deleteEntry(nov, { id: repayments[0]!.id }))).left).toBe(500 * B)
   })
 })
+describe('deleting the payment of a subscription', () => {
+  const VIDEO = 2
+  const paid = nov.transactions.find((e) => e.subscription_id === VIDEO)!
+  test('SUB-19 it is due again, and the shares of friends go with it', () => {
+    const after = applyChanges(nov, deleteEntry(nov, { id: paid.id }))
+    expect(after.subscriptions.find((s) => s.id === VIDEO)!.next_due_on).toBe('2026-11-17')
+    expect(after.loans.map((l) => l.id)).toEqual([1, 3])
+    expect(everyday(after) - everyday(nov)).toBe(438)
+  })
+  test('SUB-20 not after a friend has paid back', () => {
+    const ledger = { ...nov, transactions: [...nov.transactions, entry({ kind: 'loan_in', loan_id: 2, amount: 100, category_id: null })] }
+    expect(refusal(() => deleteEntry(ledger, { id: paid.id }))).toBe('{person} already paid back a share of this. Delete that repayment first.')
+  })
+  test('an older payment does not bring its date back', () => {
+    const older = entry({ id: 901, subscription_id: VIDEO, due_on: '2026-10-17' })
+    const ledger = { ...nov, transactions: [older, ...nov.transactions] }
+    expect(applyChanges(ledger, deleteEntry(ledger, { id: 901 })).subscriptions).toEqual(nov.subscriptions)
+  })
+})
 test('a balance adjustment keeps its direction', () => {
   const opened = entry({ id: 900, kind: 'adjustment', name: 'Balance adjustment', amount: -50 * B, category_id: null })
   const ledger = { ...nov, transactions: [...nov.transactions, opened] }

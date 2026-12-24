@@ -14,17 +14,17 @@ export function Dialog({ title, onClose, children }: Props) {
   useEffect(() => {
     if (!dialog?.open) dialog?.showModal()
   }, [dialog])
+  // the button that opened it can be gone by now, such as after deleting something
+  useEffect(() => () => {
+    if (!document.activeElement || document.activeElement === document.body) document.getElementById('content')?.focus({ preventScroll: true })
+  }, [])
   const close = () => dialog?.close()
   return (
     <dialog
       ref={setDialog}
       className="dialog"
       aria-labelledby={id}
-      onClose={() => {
-        onClose()
-        // the button that opened it can be gone by now, such as after removing something
-        if (document.activeElement === document.body) document.getElementById('content')?.focus({ preventScroll: true })
-      }}
+      onClose={onClose}
       onPointerDown={(e) => void (startedOutside.current = e.target === e.currentTarget)}
       onClick={(e) => e.target === e.currentTarget && startedOutside.current && close()}
     >

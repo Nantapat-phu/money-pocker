@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { CommandInput, CommandName } from '@/domain/commands'
 import type { Transaction } from '@/domain/types'
 import { useT } from '@/i18n/provider'
@@ -29,21 +29,28 @@ export function LineForm<N extends CommandName>({ entry, title, command, input, 
   const t = useT()
   const { save, isSaving, problem } = useSave()
   const refusal = useRefusal(command, input)
+  const box = useRef<HTMLFormElement>(null)
   const [isDeleting, setDeleting] = useState(false)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (refusal || isSaving) return
-    if (await save(command, input)) onClose()
+    if (await save(command, input)) leave()
+  }
+  const leave = () => {
+    // the user can be somewhere else in the list by the time it is saved
+    const isHere = box.current?.isConnected
+    onClose()
+    if (isHere) document.getElementById(`edit-${entry.id}`)?.focus()
   }
   return (
-    <form className="form line-form" onSubmit={submit} noValidate>
+    <form ref={box} className="form line-form" onSubmit={submit} noValidate>
       <h3>{title}</h3>
       <div className="line-fields">{children}</div>
       <p className="form-note sub note" aria-live="polite">{refusal ? t(refusal.message, refusal.params) : message} {more}</p>
       <FormError>{problem()}</FormError>
       <div className="form-end">
         <button type="button" className="button warns" disabled={isSaving} onClick={() => setDeleting(true)}>{deleteLabel}</button>
-        <button type="button" className="button" onClick={onClose}>{t('Cancel')}</button>
+        <button type="button" className="button" onClick={leave}>{t('Cancel')}</button>
         <button className="button is-primary" disabled={refusal !== null || isSaving}>{t('Save entry')}</button>
       </div>
       {isDeleting && <DeleteEntry entry={entry} onClose={() => setDeleting(false)} onDeleted={onDeleted} />}

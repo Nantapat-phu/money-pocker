@@ -11,6 +11,7 @@ import { Icon } from '@/ui/icon'
 import { MonthPicker } from '@/ui/month-picker'
 import { Segmented } from '@/ui/segmented'
 import { useMedia } from '@/ui/use-media'
+import { useEntryName } from '../entries/use-entry-name'
 import { useSite } from '../site/site-provider'
 import { EntryDays } from './entry-days'
 import { Pager } from './pager'
@@ -18,34 +19,39 @@ import { CategoryTotals, ListTotal, WeekTotals } from './totals'
 import { countText } from './words'
 import './transactions-page.css'
 
-type View = { month: Day; filter: EntryFilter; page: number; hasPages: boolean; openId: number | null; /** Which way the list came from. */ from: 1 | -1; deleted: string | null }
+type View = { month: Day; filter: EntryFilter; /** Where the page starts in the list. */ at: number; hasPages: boolean; openId: number | null; /** Which way the list came from. */ from: 1 | -1; /** Goes up with every page turned, so that only the user makes the list move. */ turn: number; deleted: string | null }
 
 export function TransactionsPage() {
   const { t, tName, dates } = useI18n()
   const { base, ledger, today } = useSite()
+  const entryName = useEntryName()
   const params = useSearchParams()
   const startDay = ledger.profile.month_start_day
   const thisMonth = periodOf(today, startDay).month
-  const [view, setView] = useState<View>(() => ({ month: thisMonth, filter: { ...ALL_ENTRIES, accountId: ledger.accounts.find((a) => a.id === Number(params.get('account')))?.id ?? null }, page: 0, hasPages: true, openId: null, from: 1, deleted: null }))
+  const [view, setView] = useState<View>(() => ({ month: thisMonth, filter: { ...ALL_ENTRIES, accountId: ledger.accounts.find((a) => a.id === Number(params.get('account')))?.id ?? null }, at: 0, hasPages: true, openId: null, from: 1, turn: 0, deleted: null }))
   const top = useRef<HTMLDivElement>(null)
 
   const { filter, month } = view
   const period = periodNamed(month, startDay)
-  const list = useMemo(() => listEntries(ledger, periodNamed(month, startDay), filter, today, tName), [ledger, month, startDay, filter, today, tName])
+  const list = useMemo(() => listEntries(ledger, periodNamed(month, startDay), filter, today, { name: tName, entry: entryName }), [ledger, month, startDay, filter, today, tName, entryName])
   const firstMonth = useMemo(() => ledger.transactions.reduce((first, { happened_on }) => (happened_on < first ? happened_on : first), today), [ledger.transactions, today])
 
   const isWide = useMedia('(min-width: 901px)')
   const perPage = isWide ? 15 : 10
   const pages = view.hasPages ? Math.max(1, Math.ceil(list.entries.length / perPage)) : 1
-  const page = Math.min(view.page, pages - 1)
+  // the entry that is being changed stays on the screen, also when a tablet is turned
+  const opened = list.entries.findIndex((entry) => entry.id === view.openId)
+  const page = view.hasPages ? Math.min(Math.floor((opened >= 0 ? opened : view.at) / perPage), pages - 1) : 0
   const shown = view.hasPages ? list.entries.slice(page * perPage, (page + 1) * perPage) : list.entries
 
   const show = (changed: Partial<View>) => {
-    setView({ ...view, openId: null, deleted: null, page: 0, ...changed })
+    setView({ ...view, openId: null, deleted: null, at: 0, ...changed })
     // the buttons of the list are below it
-    if (changed.page !== undefined && top.current!.getBoundingClientRect().top < 0) top.current!.scrollIntoView({ block: 'start' })
+    if (changed.at !== undefined && top.current!.getBoundingClientRect().top < 0) top.current!.scrollIntoView({ block: 'start' })
   }
   const change = (changed: Partial<EntryFilter>) => show({ filter: { ...filter, ...changed } })
+  /** Saving takes a moment, and another entry can be open by then. */
+  const closeLine = (id: number) => setView((now) => (now.openId === id ? { ...now, openId: null, at: Math.max(opened, 0) } : now))
   const clear = () => show({ filter: ALL_ENTRIES, hasPages: true })
   const account = ledger.accounts.find((a) => a.id === filter.accountId)
   const monthName = dates.month(month)
@@ -76,8 +82,8 @@ export function TransactionsPage() {
           {view.deleted && <p className="hint is-good" role="status">{t('{name} was deleted.', { name: view.deleted })}</p>}
 
           {list.entries.length > 0 ? (
-            <div key={`${month} ${page} ${view.hasPages} ${filter.type} ${filter.week} ${filter.categoryId}`} className="stack entry-days" style={{ '--from': view.from }}>
-              <EntryDays list={list} shown={shown} openId={view.openId} onOpen={(openId) => setView({ ...view, openId, deleted: null })} onDeleted={(deleted) => setView({ ...view, openId: null, deleted })} />
+            <div key={`${month} ${view.turn} ${view.hasPages} ${filter.type} ${filter.week} ${filter.categoryId}`} className="stack entry-days" style={{ '--from': view.from }}>
+              <EntryDays list={list} shown={shown} openId={view.openId} onOpen={(openId) => setView({ ...view, openId, deleted: null })} onClose={closeLine} onDeleted={(deleted) => setView((now) => ({ ...now, openId: null, at: Math.max(opened, 0), deleted }))} />
             </div>
           ) : (
             <section className="card nothing-here">
@@ -94,10 +100,10 @@ export function TransactionsPage() {
                 {view.hasPages || list.isFiltered ? (
                   <button type="button" className="button" onClick={() => show({ filter: ALL_ENTRIES, hasPages: false })}>{t('Show all entries')}</button>
                 ) : (
-                  <button type="button" className="button" onClick={() => show({ hasPages: true, page: 0 })}>{t('Show {count} per page', { count: perPage })}</button>
+                  <button type="button" className="button" onClick={() => show({ hasPages: true, at: 0 })}>{t('Show {count} per page', { count: perPage })}</button>
                 )}
               </p>
-              {pages > 1 && <Pager page={page} count={pages} onChange={(next) => show({ page: next, from: next < page ? -1 : 1 })} />}
+              {pages > 1 && <Pager page={page} count={pages} onChange={(next) => show({ at: next * perPage, from: next < page ? -1 : 1, turn: view.turn + 1 })} />}
             </nav>
           )}
         </div>

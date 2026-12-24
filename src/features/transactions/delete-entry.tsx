@@ -21,6 +21,7 @@ export function DeleteEntry({ entry, onClose, onDeleted }: Props) {
   const name = useEntryName()(entry)
   const account = tName(ledger.accounts.find((a) => a.id === entry.account_id)!.name)
   const repayments = loanStates(ledger).find(({ start }) => start?.id === entry.id)?.repayments.length ?? 0
+  const plan = entry.due_on && ledger.subscriptions.find((s) => s.id === entry.subscription_id)
   const amount = bahtOf(entry.amount < 0 ? -entry.amount : entry.amount)
 
   return (
@@ -35,6 +36,7 @@ export function DeleteEntry({ entry, onClose, onDeleted }: Props) {
                 : t('The {amount} is taken out of {account} again.', { amount, account })}
           </p>
           {repayments > 0 && <p className="dialog-note">{repayments === 1 ? t('One repayment goes with it, because it belongs to this loan.') : t('{count} repayments go with it, because they belong to this loan.', { count: repayments })}</p>}
+          {plan && <p className="dialog-note">{t('It pays for {name}, so what friends owe for it goes too.', { name: plan.name })}</p>}
           <FormError>{problem()}</FormError>
           <div className="form-end">
             <button type="button" className="button" onClick={close} autoFocus>{t('Cancel')}</button>

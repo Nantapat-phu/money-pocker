@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { effectOf } from '@/domain/entry-effect'
 import { useI18n } from '@/i18n/provider'
@@ -13,7 +14,10 @@ import { ToCheck } from './to-check'
 import { useEntryForm } from './use-entry-form'
 import './add-page.css'
 
-export function AddPage() {
+/** A link such as Edit starts the form again, also when it is on the screen already. */
+export const AddPage = () => <AddForm key={useSearchParams().toString()} />
+
+function AddForm() {
   const { t } = useI18n()
   const { base, ledger, today } = useSite()
   const entry = useEntryForm()

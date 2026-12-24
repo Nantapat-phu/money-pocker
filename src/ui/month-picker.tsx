@@ -16,7 +16,7 @@ type Props = { value: Day; onChange: (month: Day) => void; min: Day; max: Day }
 /** One month back or forward, or any month from a small calendar. */
 export function MonthPicker({ value, onChange, min, max }: Props) {
   const { t, dates } = useI18n()
-  const { isOpen, close, buttonProps, panelProps } = usePopover({ height: 320, onOpen: (panel) => panel.querySelector<HTMLElement>('[aria-pressed=true], .month-grid button:not(:disabled)')?.focus() })
+  const { isOpen, close, buttonProps, panelProps } = usePopover({ height: 320, onOpen: (panel) => (panel.querySelector<HTMLElement>('[aria-pressed=true]') ?? panel.querySelector<HTMLElement>('.month-grid button:not(:disabled)'))?.focus() })
   const [shown, setShown] = useState<number | null>(null)
   const year = shown ?? yearOf(value)
   const turn = (by: number) => onChange(addMonths(value, by))

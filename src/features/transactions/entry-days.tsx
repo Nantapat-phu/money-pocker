@@ -16,12 +16,13 @@ type Props = {
   /** The part of the list on this page. */
   shown: Transaction[]
   openId: number | null
-  onOpen: (id: number | null) => void
+  onOpen: (id: number) => void
+  onClose: (id: number) => void
   onDeleted: (name: string) => void
 }
 
 /** The entries by day, each with what was spent that day. */
-export function EntryDays({ list, shown, openId, onOpen, onDeleted }: Props) {
+export function EntryDays({ list, shown, openId, onOpen, onClose, onDeleted }: Props) {
   const { t, dates } = useI18n()
   const { today } = useSite()
   // a day that goes on over the page still has its whole total
@@ -38,16 +39,9 @@ export function EntryDays({ list, shown, openId, onOpen, onDeleted }: Props) {
       <ul>
         {entries.map((entry) => (
           <li key={entry.id}>
-            <EntryLine entry={entry} isOpen={entry.id === openId} onOpen={onOpen} />
+            <EntryLine entry={entry} isOpen={entry.id === openId} onPress={() => (entry.id === openId ? onClose(entry.id) : onOpen(entry.id))} />
             {entry.id === openId && (
-              <EditEntry
-                entry={entry}
-                onDeleted={onDeleted}
-                onClose={() => {
-                  onOpen(null)
-                  document.getElementById(`edit-${entry.id}`)?.focus()
-                }}
-              />
+              <EditEntry entry={entry} onDeleted={onDeleted} onClose={() => onClose(entry.id)} />
             )}
           </li>
         ))}
@@ -56,7 +50,7 @@ export function EntryDays({ list, shown, openId, onOpen, onDeleted }: Props) {
   ))
 }
 
-function EntryLine({ entry, isOpen, onOpen }: { entry: Transaction; isOpen: boolean; onOpen: (id: number | null) => void }) {
+function EntryLine({ entry, isOpen, onPress }: { entry: Transaction; isOpen: boolean; onPress: () => void }) {
   const { t, tName } = useI18n()
   const { ledger } = useSite()
   const name = useEntryName()(entry)
@@ -70,7 +64,7 @@ function EntryLine({ entry, isOpen, onOpen }: { entry: Transaction; isOpen: bool
       <span className="main"><b>{name}</b><small className="sub">{about}</small></span>
       <span className="account sub note">{entry.kind === 'transfer' ? t('{from} to {to}', { from: accountName(entry.account_id), to: accountName(entry.to_account_id) }) : accountName(entry.account_id)}</span>
       <span className={cx('amount', entry.kind === 'income' && 'is-in')}>{entry.kind === 'transfer' ? bahtOf(entry.amount) : `${amount > 0 ? '+' : ''}${bahtOf(amount)}`}</span>
-      <button id={`edit-${entry.id}`} type="button" className="button" aria-expanded={isOpen} aria-label={t('Edit {name}', { name })} onClick={() => onOpen(isOpen ? null : entry.id)}>{t('Edit')}</button>
+      <button id={`edit-${entry.id}`} type="button" className="button" aria-expanded={isOpen} aria-label={t('Edit {name}', { name })} onClick={onPress}>{t('Edit')}</button>
     </div>
   )
 }

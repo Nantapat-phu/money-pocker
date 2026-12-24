@@ -14,11 +14,13 @@ export type EntryFilter = {
 }
 export const ALL_ENTRIES: EntryFilter = { type: 'all', search: '', categoryId: null, accountId: null, week: null }
 
+type Shown = { name: (name: string) => string; entry: (entry: Transaction) => string }
+
 /**
  * The entries of one month that match a filter, the newest first, and what they add up to by week and category.
- * The total is spending, or income or money moved when only those are shown. `shown` gives a name as it is on the screen.
+ * The total is spending, or income or money moved when only those are shown. `shown` says what things are called on the screen.
  */
-export function listEntries(ledger: Ledger, period: Period, filter: EntryFilter, today: Day, shown: (name: string) => string = (name) => name) {
+export function listEntries(ledger: Ledger, period: Period, filter: EntryFilter, today: Day, shown: Shown = { name: (name) => name, entry: (entry) => entry.name }) {
   const categories = new Map(ledger.categories.map((c) => [c.id, c]))
   const accounts = new Map(ledger.accounts.map((a) => [a.id, a]))
   const necessity = (entry: Transaction) => (entry.kind === 'expense' ? categories.get(entry.category_id!)?.necessity : null)
@@ -29,7 +31,8 @@ export function listEntries(ledger: Ledger, period: Period, filter: EntryFilter,
   const words = filter.search.trim().toLowerCase()
   const isFound = (entry: Transaction) =>
     !words ||
-    [entry.name, categories.get(entry.category_id!)?.name, accounts.get(entry.account_id)?.name, accounts.get(entry.to_account_id!)?.name].some((name) => name && `${name}\n${shown(name)}`.toLowerCase().includes(words))
+    [entry.name, shown.entry(entry), ...[categories.get(entry.category_id!), accounts.get(entry.account_id), accounts.get(entry.to_account_id!)].flatMap((row) => (row ? [row.name, shown.name(row.name)] : []))]
+      .some((name) => name.toLowerCase().includes(words))
   const isOnAccount = (entry: Transaction) => filter.accountId === null || entry.account_id === filter.accountId || entry.to_account_id === filter.accountId
 
   const found = entriesIn(ledger.transactions, period)
