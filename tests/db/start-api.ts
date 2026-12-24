@@ -1,7 +1,7 @@
 // A small stand-in for a Supabase project, so the signed-in pages can be tested without one:
 // PostgREST on a local database, and just enough of the sign-in service to go through "Google".
 import { spawn } from 'node:child_process'
-import { createHash, createHmac, randomUUID } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
 import pg from 'pg'
 import { addressOf, createDatabase } from './setup.ts'
@@ -89,14 +89,6 @@ createServer(async (request, response) => {
     response.writeHead(result.status, { 'content-type': result.headers.get('content-type') ?? 'application/json' })
     return response.end(Buffer.from(await result.arrayBuffer()))
   }
-  if (url.pathname === '/google') {
-    // Google's own page, where the visitor always says yes. A browser stays the same person, as it does at Google.
-    const known = /google=([\w-]+)/.exec(request.headers.cookie ?? '')?.[1]
-    const id = known ?? randomUUID()
-    if (!known) await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [id, `${id.slice(0, 8)}@example.com`, { full_name: 'Pocker' }])
-    const form = `<form method="post" action="${url.searchParams.get('redirect_uri')}"><input name="id_token" value="${id} ${url.searchParams.get('nonce')}"></form><script>document.forms[0].submit()</script>`
-    return response.writeHead(200, { 'content-type': 'text/html', 'set-cookie': `google=${id}; Path=/` }).end(form)
-  }
   if (url.pathname.startsWith('/storage/v1/object/')) {
     const result = storage(request.method!, url.pathname.slice('/storage/v1/object/'.length), body, token)
     return Buffer.isBuffer(result.body) ? response.writeHead(result.status, { 'content-type': 'image/jpeg' }).end(result.body) : answer(result.status, result.body)
@@ -108,11 +100,18 @@ createServer(async (request, response) => {
     return user ? answer(200, user) : answer(404, { error: 'no such user' })
   }
   switch (url.pathname.replace('/auth/v1/', '')) {
+    case 'authorize': {
+      // Google's own page, where the visitor always says yes. A browser stays the same person, as it does at Google.
+      const known = /google=([\w-]+)/.exec(request.headers.cookie ?? '')?.[1]
+      const id = known ?? randomUUID()
+      if (!known) await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [id, `${id.slice(0, 8)}@example.com`, { full_name: 'Pocker' }])
+      const back = new URL(url.searchParams.get('redirect_to')!)
+      back.searchParams.set('code', id)
+      return response.writeHead(302, { location: back.href, 'set-cookie': `google=${id}; Path=/` }).end()
+    }
     case 'token': {
-      const { id_token, nonce, refresh_token } = JSON.parse(body.toString()) as Record<string, string>
-      const [id, hash] = (id_token ?? refresh_token)!.split(' ')
-      const isFor = !id_token || hash === createHash('sha256').update(nonce ?? '').digest('hex')
-      const user = isFor ? await userOf(id!) : null
+      const { auth_code, refresh_token } = JSON.parse(body.toString()) as Record<string, string>
+      const user = await userOf(auth_code ?? refresh_token ?? null)
       if (!user) return answer(400, { error: 'invalid_grant' })
       return answer(200, { access_token: tokenFor(user.id), refresh_token: user.id, token_type: 'bearer', expires_in: YEAR, user })
     }
