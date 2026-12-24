@@ -10,6 +10,7 @@ export const PAGES: Partial<Record<Section, ComponentType>> = {
   accounts: dynamic(() => import('../accounts/accounts-page').then((m) => m.AccountsPage)),
   goals: dynamic(() => import('../goals/goals-page').then((m) => m.GoalsPage)),
   upcoming: dynamic(() => import('../upcoming/upcoming-page').then((m) => m.UpcomingPage)),
+  loans: dynamic(() => import('../loans/loans-page').then((m) => m.LoansPage)),
   profile: dynamic(() => import('../profile/profile-page').then((m) => m.ProfilePage)),
   settings: dynamic(() => import('../settings/settings-page').then((m) => m.SettingsPage)),
 }

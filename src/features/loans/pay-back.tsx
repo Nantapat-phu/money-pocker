@@ -1,0 +1,93 @@
+'use client'
+
+import { useRef, useState, type FormEvent } from 'react'
+import { mainAccount } from '@/domain/accounts'
+import type { LoanState } from '@/domain/loans'
+import { bahtTyped, typedAmount } from '@/domain/money'
+import { bahtOf } from '@/i18n/format'
+import { useI18n } from '@/i18n/provider'
+import { DatePicker } from '@/ui/date-picker'
+import { Field, FieldGroup, FormError } from '@/ui/field'
+import { throwCoins } from '@/ui/motion'
+import { AccountField } from '../accounts/account-field'
+import { useSite } from '../site/site-provider'
+import { useSave } from '../site/use-save'
+import { LoanForm } from './loan-form'
+import { useLoanText } from './use-loan-text'
+
+/** The loan that is chosen: records what is paid back, all of it or a part. */
+export function PayBack({ state, onTouch }: { state?: LoanState; /** Keeps the loan in view, also when it is settled or goes elsewhere in the list. */ onTouch: () => void }) {
+  const { t } = useI18n()
+  const text = useLoanText()
+  const title = useRef<HTMLHeadingElement>(null)
+  // null until the form was open once, so that closing it gives the button its focus back
+  const [isEditing, setEditing] = useState<boolean | null>(null)
+  if (!state)
+    return (
+      <section className="card is-roomy pay-back">
+        <h2>{t('Nothing to pay back')}</h2>
+        <p className="sub">{t('Add money you lent or borrowed and it shows here.')}</p>
+      </section>
+    )
+  const { loan, left } = state
+  if (isEditing) return <section className="card is-roomy pay-back"><LoanForm direction={loan.direction} state={state} onDone={() => setEditing(false)} /></section>
+  return (
+    <section className="card is-roomy pay-back">
+      <div className="row at-top">
+        <div>
+          <h2 ref={title} tabIndex={-1}>{loan.direction === 'lent' ? t('{person} pays you back', { person: loan.person }) : t('You pay {person} back', { person: loan.person })}</h2>
+          {text(state).detail && <p className="sub">{text(state).detail}</p>}
+        </div>
+        <button type="button" className="button" autoFocus={isEditing === false} aria-label={t('Edit the loan of {person}', { person: loan.person })} onClick={() => {
+          onTouch()
+          setEditing(true)
+        }}>{t('Edit')}</button>
+      </div>
+      <Repayment key={left} state={state} onTouch={onTouch} onPaid={() => title.current?.focus()} />
+    </section>
+  )
+}
+
+function Repayment({ state: { loan, left }, onTouch, onPaid }: { state: LoanState; onTouch: () => void; onPaid: () => void }) {
+  const { t } = useI18n()
+  const { ledger, today } = useSite()
+  const { save, isSaving, wrong, problem } = useSave()
+  const [amount, setAmount] = useState(bahtTyped(left))
+  const [day, setDay] = useState(today)
+  const [accountId, setAccountId] = useState(mainAccount(ledger.accounts)!.id)
+  const isLent = loan.direction === 'lent'
+  const paid = typedAmount(amount)
+  if (left <= 0) return <p className="says" aria-live="polite">{t('This one is settled.')}</p>
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    // the button is gone once it is saved
+    const box = event.currentTarget.querySelector('.is-primary')!.getBoundingClientRect()
+    onTouch()
+    if (!(await save('repayLoan', { id: loan.id, amount, accountId, day }))) return
+    throwCoins(box.left + box.width / 2, box.top, 14)
+    onPaid()
+  }
+  return (
+    <form onSubmit={submit} noValidate>
+      <div className="form-grid">
+        <Field className="is-large" label={t('Amount in baht')} value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" maxLength={20} error={wrong('amount')} />
+        <AccountField label={isLent ? t('Received in') : t('Paid from')} value={accountId} onChange={setAccountId} error={wrong('accountId')} />
+        <FieldGroup label={isLent ? t('Received on') : t('Paid on')} error={wrong('day')}>
+          {(errorId) => <DatePicker label={isLent ? t('Received on') : t('Paid on')} errorId={errorId} value={day} onChange={setDay} today={today} max={today} weekStart={ledger.profile.week_start_day} />}
+        </FieldGroup>
+      </div>
+      <p className="says" aria-live="polite">
+        {!paid ? t('Enter how much was paid.')
+          : paid > left ? t('That is more than the {amount} left. Enter {amount} or less.', { amount: bahtOf(left) })
+          : paid === left ? t('This settles it. Nothing is left after this.')
+          : t('{amount} will be left after this.', { amount: bahtOf(left - paid) })}
+      </p>
+      <FormError>{problem('amount', 'accountId', 'day')}</FormError>
+      <div className="form-end">
+        <button type="button" className="button" onClick={() => setAmount(bahtTyped(left))}>{t('Use the full amount')}</button>
+        <button className="button is-primary" disabled={isSaving || !paid || paid > left}>{t('Record payment')}</button>
+      </div>
+    </form>
+  )
+}

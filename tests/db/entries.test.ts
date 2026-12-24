@@ -56,6 +56,16 @@ test('TXN-37 the Log again list is saved in its own order', async () => {
   await run(user, 'saveLogAgain', { opened: (await ledgerOf(user)).quick_items, items: items.slice(1).toReversed() })
   expect((await ledgerOf(user)).quick_items).toEqual([1, 2].map((position) => ({ position, name: ['Iced tea', 'Lunch'][position - 1], category_id: id.Food, amount: 4500 })))
 })
+test('LON-01 and LON-08 a loan is saved, and two repayments at once cannot go past what is owed', async () => {
+  await run(user, 'addLoan', { direction: 'lent', person: 'Fah', amount: '300', reason: 'Taxi', dueOn: '2026-12-01', accountId: id.Cash!, day: TODAY })
+  const { loans, transactions } = await ledgerOf(user)
+  expect(loans).toMatchObject([{ person: 'Fah', reason: 'Taxi', due_on: '2026-12-01' }])
+  expect(transactions).toMatchObject([{ kind: 'loan_out', amount: 30_000, loan_id: loans[0]!.id }])
+  const repay = () => run(user, 'repayLoan', { id: loans[0]!.id, amount: '200', accountId: id.Cash!, day: TODAY })
+  const both = await Promise.allSettled([repay(), repay()])
+  expect(both.map((r) => r.status).toSorted()).toEqual(['fulfilled', 'rejected'])
+  expect((await ledgerOf(user)).transactions.map((e) => e.amount)).toEqual([30_000, 20_000])
+})
 test('LON-11, LON-13 a loan, its entries and their names change and go together', async () => {
   const moved = (name: string, kind: string, amount: number) => ({ op: 'insert' as const, table: 'transactions' as const, refs: { loan_id: 'l' }, rows: [{ happened_on: TODAY, name, kind, amount, account_id: id.Cash }] })
   await apply(user, [

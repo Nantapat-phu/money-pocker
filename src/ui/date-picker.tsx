@@ -21,11 +21,13 @@ type Props = {
   max?: Day
   /** Days that are one press away. */
   quick?: { label: string; day: Day }[]
+  /** The date can be left empty. */
+  onClear?: () => void
   errorId?: string
 }
 
 /** A day from a calendar, in the site's own look. Arrows move by day and week. */
-export function DatePicker({ label, value, onChange, today, weekStart, min = '1900-01-01', max = '2199-12-31', quick = [], errorId }: Props) {
+export function DatePicker({ label, value, onChange, today, weekStart, min = '1900-01-01', max = '2199-12-31', quick = [], onClear, errorId }: Props) {
   const { t, dates } = useI18n()
   const { isOpen, close, buttonProps, panelProps } = usePopover({
     height: 430,
@@ -34,7 +36,7 @@ export function DatePicker({ label, value, onChange, today, weekStart, min = '19
   const [shown, setShown] = useState<Day | null>(null)
   const month = firstOfMonth(shown ?? value ?? (today > max ? max : today < min ? min : today))
   const last = addDays(month, daysInMonth(yearOf(month), monthOf(month)) - 1)
-  const text = value ? `${dates.shortWeekday(weekdayOf(value))} ${dates.shortYear(value)}` : t('Choose a date')
+  const text = value ? `${dates.shortWeekday(weekdayOf(value))} ${dates.shortYear(value)}` : onClear ? t('No date') : t('Choose a date')
   const pick = (day: Day) => {
     close()
     onChange(day)
@@ -70,9 +72,15 @@ export function DatePicker({ label, value, onChange, today, weekStart, min = '19
                 </button>
               ))}
             </div>
-            {quick.length > 0 && (
+            {(quick.length > 0 || onClear) && (
               <div className="date-quick">
                 {quick.map(({ label, day }) => <button key={day} type="button" className="button" aria-pressed={day === value} onClick={() => pick(day)}>{label}</button>)}
+                {onClear && (
+                  <button type="button" className="button" aria-pressed={!value} onClick={() => {
+                    close()
+                    onClear()
+                  }}>{t('No date')}</button>
+                )}
               </div>
             )}
           </>

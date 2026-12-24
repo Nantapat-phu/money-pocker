@@ -74,11 +74,15 @@
   .hint.is-good { background: var(--color-green-pale); color: var(--color-green); }
   .hint.is-warning { background: var(--color-orange-pale); color: var(--color-orange-dark); }
 
+  .date-box { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; width: 4.0625rem; height: 4.0625rem; border-radius: 1.125rem; background: var(--color-page); font-size: var(--text-note); line-height: 1.1; }
+  .date-box b { font-size: var(--text-lead); font-weight: 600; }
+
   .dot { display: inline-block; flex: none; width: 0.6875rem; height: 0.6875rem; border-radius: 3px; background: var(--color-ink); }
   .dot.is-want { background: var(--color-orange); }
   .legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; }
   .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
   @media (max-width: 640px) {
     .hint { min-height: 3.125rem; }
+    .date-box { width: 3.25rem; height: 3.25rem; border-radius: 0.875rem; }
   }
 }

@@ -1,0 +1,41 @@
+.loan-list .huge { margin-top: 0.875rem; }
+.loan-list > .sub { margin-top: 1.75rem; }
+.loan-list ul { display: grid; gap: 0.625rem; margin-top: 1.75rem; }
+.loan-list li button { display: flex; align-items: center; gap: 0.875rem; width: 100%; padding: 1rem 1.125rem; border-radius: 1rem; background: #ffffff; color: var(--color-ink); text-align: left; transition: box-shadow 0.2s, transform 0.18s; }
+.loan-list li button:active { transform: scale(0.99); }
+.loan-list li button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--color-ink); }
+.loan-list.is-dark li button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--color-orange); }
+.loan-list b { font-weight: 600; overflow-wrap: anywhere; }
+.loan-list small { display: block; margin-top: 0.125rem; color: var(--color-muted); font-size: var(--text-note); overflow-wrap: anywhere; }
+.loan-list .main { flex: 1; min-width: 0; }
+.loan-list .pill { margin-top: 0.375rem; }
+.loan-list .owed { flex: none; text-align: right; }
+.loan-list .owed b { font-size: var(--text-title); }
+.loan-list .text-button { align-self: flex-start; min-height: 2.75rem; margin-top: 0.5rem; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
+.initial { display: flex; flex: none; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #e9e9e6; font-size: var(--text-note); font-weight: 600; }
+
+.loan-form .form-grid { margin-top: 1rem; }
+.loan-form .form-end > .warns { margin-right: auto; }
+.pay-back { flex: 1; }
+.pay-back .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(14.5rem, 100%), 1fr)); }
+.pay-back > .row p { margin-top: 0.25rem; }
+.pay-back > form:not(.loan-form) { display: flex; flex: 1; flex-direction: column; margin-top: 1.125rem; }
+.pay-back .is-large .field-box { font-size: var(--text-title); font-weight: 500; }
+.says { display: flex; flex: 1; align-items: center; min-height: 4rem; margin: 1rem 0; padding: 0.875rem; border-radius: 1rem; background: var(--color-page); font-weight: 500; }
+.pay-back > form:not(.loan-form) .form-error { margin: 0 0 0.75rem; }
+.pay-back > form:not(.loan-form) .form-end { margin-top: 0; }
+
+.loan-history { margin-top: 0.5rem; }
+.loan-history .main b { font-weight: 500; }
+.loan-history .date-box { width: 3.25rem; height: 3.25rem; border-radius: 0.875rem; }
+.loan-history .date-box b { font-size: var(--text-title); }
+.loan-history small { display: block; font-size: var(--text-note); }
+.loan-history-end { margin-top: auto; padding-top: 0.75rem; }
+.loan-history-end .button { flex: none; }
+@media (max-width: 640px) {
+  .says { flex: none; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loan-list li button { transition: none; }
+  .loan-list li button:active { transform: none; }
+}

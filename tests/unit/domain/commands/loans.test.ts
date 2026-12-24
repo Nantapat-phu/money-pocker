@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import { editAdjustment, deleteEntry } from '@/domain/commands/entries'
-import { editLoan, editRepayment } from '@/domain/commands/loans'
+import { addLoan, editLoan, editRepayment, repayLoan } from '@/domain/commands/loans'
 import { accountBalances } from '@/domain/ledger'
-import { loanStates } from '@/domain/loans'
+import { daysLate, loanStates } from '@/domain/loans'
 import type { Ledger } from '@/domain/types'
-import { ACCOUNT, B, entry, november, refusal } from '../../../support/november'
+import { ACCOUNT, B, entry, november, refusal, TODAY } from '../../../support/november'
 
 const nov = november()
 const PLOY = 3
@@ -13,6 +13,43 @@ const ploy = (ledger: Ledger) => loanStates(ledger).find((s) => s.loan.id === PL
 const { loan, start, repayments } = ploy(nov)
 const everyday = (ledger: Ledger) => accountBalances(ledger).get(ACCOUNT.Everyday)! / B
 
+describe('a new loan', () => {
+  const FAH = { direction: 'lent' as const, person: 'Fah', amount: '150', reason: 'Taxi', dueOn: '2026-12-01', accountId: ACCOUNT.Cash, day: TODAY }
+  const add = (changed: object = {}) => applyChanges(nov, addLoan(nov, { ...FAH, ...changed }, TODAY))
+  test('LON-01 money lent leaves the account and is not spending', () => {
+    const ledger = add()
+    expect(loanStates(ledger).at(-1)).toMatchObject({ loan: { direction: 'lent', person: 'Fah', reason: 'Taxi', due_on: '2026-12-01', subscription_id: null }, total: 150 * B, left: 150 * B })
+    expect(ledger.transactions.at(-1)).toMatchObject({ kind: 'loan_out', name: 'Lent to Fah', happened_on: TODAY, category_id: null })
+    expect(accountBalances(ledger).get(ACCOUNT.Cash)).toBe(230 * B)
+  })
+  test('LON-02 money borrowed goes the other way round', () => {
+    const ledger = add({ direction: 'borrowed', person: 'Bank', amount: '400', accountId: ACCOUNT.Wallet })
+    expect(ledger.transactions.at(-1)).toMatchObject({ kind: 'loan_in', name: 'Borrowed from Bank' })
+    expect(accountBalances(ledger).get(ACCOUNT.Wallet)).toBe(811 * B)
+  })
+  test('LON-03 the date and the reason can be left empty, the name and the amount cannot', () => {
+    expect(loanStates(add({ dueOn: null, reason: '' })).at(-1)!.loan).toMatchObject({ due_on: null, reason: null })
+    expect(refusal(() => add({ person: ' ' }))).toBe('Fill this in.')
+    expect(refusal(() => add({ amount: '0' }))).toBe('Enter an amount above 0.')
+    expect(refusal(() => add({ direction: 'given' }))).toBe('Choose one.')
+  })
+  test('it cannot be due back before the day it was lent, or be lent on a day to come', () => {
+    expect(refusal(() => add({ dueOn: '2026-11-21' }))).toBe('This is before the day of the loan. Choose a later one.')
+    expect(refusal(() => add({ dueOn: '2026-11-21', day: '2026-11-10' }))).toBeNull()
+    expect(refusal(() => add({ day: '2026-11-23' }))).toBe('This date is in the future. Choose today or a day before.')
+  })
+})
+describe('late', () => {
+  const mint = (ledger: Ledger, today: string) => daysLate(loanStates(ledger).find((s) => s.loan.id === 1)!, today)
+  test('LON-09 from the day after its date', () => {
+    expect([mint(nov, '2026-11-22'), mint(nov, '2026-11-24'), mint(nov, '2026-11-25')]).toEqual([-2, 0, 1])
+  })
+  test('LON-10 never when it is settled, or without a date', () => {
+    const settled = applyChanges(nov, repayLoan(nov, { id: 1, amount: '300', accountId: ACCOUNT.Everyday, day: '2026-11-23' }, '2026-11-23'))
+    expect(mint(settled, '2026-11-30')).toBeNull()
+    expect(daysLate(loanStates(nov).find((s) => s.loan.id === 2)!, '2027-11-30')).toBeNull()
+  })
+})
 describe('changing a loan', () => {
   const change = (changed: object, ledger = nov) => applyChanges(ledger, editLoan(ledger, { opened: loan, start: start!, person: 'Ploy', reason: 'Textbooks', amount: '500', accountId: ACCOUNT.Everyday, ...changed }))
   test('LON-11 it cannot be made smaller than what was paid back', () => {
@@ -23,6 +60,12 @@ describe('changing a loan', () => {
     const { transactions } = change({ person: 'Praew' })
     expect(transactions.filter((e) => e.loan_id === PLOY).map((e) => e.name)).toEqual(['Borrowed from Praew', 'Paid back Praew'])
   })
+  test('its date can move, or go away', () => {
+    expect(ploy(change({ dueOn: '2026-12-15' })).loan.due_on).toBe('2026-12-15')
+    expect(ploy(change({ dueOn: null })).loan.due_on).toBeNull()
+    expect(ploy(change({})).loan.due_on).toBe('2026-11-30')
+    expect(refusal(() => change({ dueOn: '2026-11-01' }))).toBe('This is before the day of the loan. Choose a later one.')
+  })
   test('a name is needed, a reason is not', () => {
     expect(refusal(() => change({ person: ' ' }))).toBe('Fill this in.')
     expect(ploy(change({ reason: ' ' })).loan.reason).toBeNull()
@@ -31,6 +74,8 @@ describe('changing a loan', () => {
     const { loan: opened, start } = loanStates(nov).find((s) => s.loan.subscription_id)!
     const after = applyChanges(nov, editLoan(nov, { opened, start: start!, person: 'Somebody else', reason: 'Other', amount: '200', accountId: ACCOUNT.Cash }))
     expect(loanStates(after).find((s) => s.loan.id === opened.id)).toMatchObject({ loan: opened, left: 200 * B })
+    const dated = applyChanges(nov, editLoan(nov, { opened, start: start!, person: 'Mint', reason: '', amount: '219', accountId: ACCOUNT.Everyday, dueOn: '2026-12-01' }))
+    expect(loanStates(dated).find((s) => s.loan.id === opened.id)!.loan).toEqual({ ...opened, due_on: '2026-12-01' })
   })
 })
 describe('changing a repayment', () => {

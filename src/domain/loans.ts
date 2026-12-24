@@ -1,6 +1,7 @@
+import { daysBetween } from './dates'
 import { fill, msg } from './errors'
 import { sum } from './money'
-import type { Ledger, Loan, Satang, Transaction } from './types'
+import type { Day, Ledger, Loan, Satang, Transaction } from './types'
 
 export const PERSON_LENGTH = 40
 export const REASON_LENGTH = 80
@@ -39,6 +40,9 @@ export function loanStates({ loans, transactions }: Pick<Ledger, 'loans' | 'tran
     return { loan, total, left: total - sum(repayments, (t) => t.amount), start: starts[0], repayments }
   })
 }
+/** How many days a loan is past its date: 0 on the day itself, below 0 before it. Nothing when it is settled or has no date. */
+export const daysLate = ({ loan, left }: LoanState, today: Day) => (left > 0 && loan.due_on ? daysBetween(loan.due_on, today) : null)
+
 export const owedTotals = (states: LoanState[]) => ({
   toUser: sum(states, (s) => (s.loan.direction === 'lent' ? s.left : 0)),
   byUser: sum(states, (s) => (s.loan.direction === 'borrowed' ? s.left : 0)),
