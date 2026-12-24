@@ -1,5 +1,5 @@
-import { dayIn, daysBetween } from './dates'
-import { entriesIn, totalOf, wantsAndNeeds } from './ledger'
+import { addDays, dayIn, daysBetween, eachDay } from './dates'
+import { dailyBalances, entriesIn, totalOf, wantsAndNeeds } from './ledger'
 import { BAHT, sum } from './money'
 import { periodOf, shiftPeriod, type Period } from './periods'
 import { unpaidUntil, type Due } from './schedule'
@@ -78,3 +78,12 @@ function expectedIncome({ transactions, paydays }: Ledger, period: Period, today
 
 /** What to spend less each day to get there, in whole baht and never too little. null on the last day, when there is nothing left to divide. */
 export const lessADay = (missing: number, daysLeft: number): Satang | null => (daysLeft ? Math.max(0, Math.ceil(missing / daysLeft / BAHT - 1e-6)) * BAHT : null)
+
+/** The balance of a month by day. The days still to come are an estimate, a straight line to what is likely to be left. */
+export function balanceLine(ledger: Ledger, now: Outlook, { start, end }: Period, today: Day) {
+  if (end < today) return { days: dailyBalances(ledger, { start, end }), estimate: [] }
+  const days = dailyBalances(ledger, { start, end: today })
+  const incomeToCome = now.income - totalOf(entriesIn(ledger.transactions, { start, end: today }), 'income')
+  const aDay = (incomeToCome - now.moreWants - now.moreNeeds) / now.daysLeft
+  return { days, estimate: eachDay(addDays(today, 1), end).map((day, i) => ({ day, balance: days.at(-1)!.balance + aDay * (i + 1) })) }
+}

@@ -1,8 +1,9 @@
 import { median, sum } from './money'
-import { entriesIn } from './ledger'
+import { entriesIn, totalOf } from './ledger'
 import { daysBetween } from './dates'
 import { periodOf, shiftPeriod, type Period } from './periods'
-import type { Category, Day, Ledger } from './types'
+import { outlook } from './forecast'
+import type { Category, Day, Ledger, Satang } from './types'
 
 export type Direction = 'up' | 'down' | 'steady'
 const MONTHS = 6
@@ -54,4 +55,39 @@ export function categoryTrends({ transactions, categories, profile }: Ledger, to
     return [{ category, change, direction: directionOf(change, median(values), 0.04) }]
   })
   return trends.sort((a, b) => b.change - a.change)
+}
+
+export type MonthSpending = {
+  period: Period
+  spent: Satang
+  /** The whole month, in satang with fractions. More than `spent` only while the month goes on. */
+  expected: number
+  /** Next to the month before. */
+  direction: Direction
+}
+
+/** The spending of six months, the oldest first. */
+export function monthlySpending(ledger: Ledger, today: Day): MonthSpending[] {
+  const thisMonth = periodOf(today, ledger.profile.month_start_day)
+  const { income, saving } = outlook(ledger, today)
+  const months = monthsUpTo(thisMonth).map((period) => {
+    const spent = totalOf(entriesIn(ledger.transactions, period), 'expense')
+    return { period, spent, expected: period.start === thisMonth.start ? Math.max(spent, income - saving) : spent }
+  })
+  const first = months.findIndex((m) => m.spent > 0)
+  // the first month did not rise from nothing
+  return months.map((month, i) => {
+    const before = months[i - 1]
+    return { ...month, direction: before && i > first && first >= 0 ? directionOf(month.expected - before.expected, before.expected, 0.02) : 'steady' }
+  })
+}
+
+/** How the spending changes from month to month, or null while there are too few months. */
+export function spendingTrend(months: MonthSpending[]) {
+  // nothing yet this month says nothing about the month
+  const known = months.at(-1)!.spent ? months : months.slice(0, -1)
+  const values = known.slice(known.findIndex((m) => m.spent > 0)).map((m) => m.expected)
+  if (known.filter((m) => m.spent > 0).length < ENOUGH_MONTHS) return null
+  const change = usualChange(values)
+  return { change, direction: directionOf(change, median(values), 0.01) }
 }
