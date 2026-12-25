@@ -145,7 +145,7 @@ An empty field is easier to fix than a wrong one, so the category model is allow
 | **Files and email** | [Nodemailer](https://nodemailer.com) 11 with Gmail | Alerts, summaries and backups |
 | | [Papa Parse](https://www.papaparse.com) 5, `read-excel-file` 9 | Importing CSV and Excel |
 | | `write-excel-file` 4 | Excel export and backup files |
-| | [`@react-pdf/renderer`](https://react-pdf.org) 4 | The one-page PDF report |
+| | [`@react-pdf/renderer`](https://react-pdf.org) 4 | The PDF statement and the one-page summary |
 | | Canvas in the browser | Pictures to share |
 | **Tests and checks** | [Vitest](https://vitest.dev) 5 | Rules, emails, files and database |
 | | [Playwright](https://playwright.dev) 1.63 | The whole site in a browser |
