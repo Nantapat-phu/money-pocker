@@ -28,7 +28,7 @@ export function RealBalances({ entries }: { entries: Transaction[] }) {
           </li>
         ))}
       </ul>
-      {account && <Dialog title={t('Adjust balance')} onClose={() => setAdjusting(null)}>{(close) => <AdjustBalance account={account} balance={balances.get(account.id)!} onDone={close} />}</Dialog>}
+      {account && <Dialog title={t('Adjust the balance of {name}', { name: tName(account.name) })} onClose={() => setAdjusting(null)}>{(close) => <AdjustBalance account={account} balance={balances.get(account.id)!} onDone={close} />}</Dialog>}
     </section>
   )
 }

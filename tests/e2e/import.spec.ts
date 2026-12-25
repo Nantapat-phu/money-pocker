@@ -93,7 +93,7 @@ test('IMP-33 after the import the balances can be put right', async ({ page }) =
   await expect(balances.nth(0)).toContainText('Everyday฿3,230')
   await expect(balances.nth(1)).toContainText('Cash฿335')
   await page.getByRole('button', { name: 'Adjust the balance of Everyday' }).click()
-  const form = page.getByRole('dialog', { name: 'Adjust balance' })
+  const form = page.getByRole('dialog', { name: 'Adjust the balance of Everyday' })
   await form.getByRole('textbox').fill('4000')
   await form.getByRole('button', { name: 'Save balance' }).click()
   await expect(form).toBeHidden()
