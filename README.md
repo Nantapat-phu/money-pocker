@@ -1,5 +1,12 @@
 <p align="center">
   <a href="https://money-pocker.vercel.app"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg">
+    <img src="docs/images/wordmark-light.svg" alt="Money Pocker" width="340">
+  </picture></a>
+</p>
+
+<p align="center">
+  <a href="https://money-pocker.vercel.app"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/cover.png">
     <source type="image/avif" srcset="docs/images/intro.avif">
     <img src="docs/images/intro.gif" alt="Money Pocker in thirty seconds. An iced tea for 45 baht is typed in one line, Pocker the wallet asks where the money went, and the Overview answers: 245 baht a day until 30 November and 838 baht expected saving. Then share pictures, PDF and Excel files, and the weekly email. It ends with the question: will anything be left at the end of the month?" width="100%">
@@ -93,17 +100,10 @@ Around the pages there are notifications in the site and by email, monthly summa
 
 ## How it is built
 
-```mermaid
-%%{init: {"theme": "neutral"}}%%
-flowchart TB
-  browser["Browser<br>React pages"] -->|sign in, server actions| next["Next.js on Vercel"]
-  next -->|rights of the signed-in user| db[("Supabase<br>PostgreSQL with row level security")]
-  db -->|schedule, every few minutes and every night| jobs["/api/jobs"]
-  jobs --> mail["Gmail<br>alerts, summaries, backups"]
-  jobs -->|daily totals only| model["/api/forecast<br>Python, scikit-learn"]
-  model -->|expected spending| jobs
-  jobs --> db
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/built-dark.svg">
+  <img src="docs/images/built-light.svg" alt="The browser talks to Next.js on Vercel, which reads and writes Supabase with the rights of the signed-in user. A schedule in the database calls the jobs, which send mail through Gmail and ask the forecast model. Below is one day in Thailand: the reminder and the summary every 5 minutes, each at the time you chose, the forecast at 00:10, old server logs deleted at 03:30, alerts and backup at 19:00." width="100%">
+</picture>
 
 Four decisions hold it together.
 
