@@ -36,9 +36,10 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => ap
 
 const encode = (value: object | Buffer) => (Buffer.isBuffer(value) ? value : Buffer.from(JSON.stringify(value))).toString('base64url')
 const sign = (text: string) => encode(createHmac('sha256', SECRET).update(text).digest())
-function tokenFor(id: string, role = 'authenticated') {
+/** The server is nobody, as with Supabase's own secret key. */
+function tokenFor(id: string | null, role = 'authenticated') {
   const now = Math.floor(Date.now() / 1000)
-  const content = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: id, role, aud: 'authenticated', iat: now, exp: now + YEAR })}`
+  const content = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ ...(id && { sub: id }), role, aud: 'authenticated', iat: now, exp: now + YEAR })}`
   return `${content}.${sign(content)}`
 }
 function idIn(token = '') {
@@ -83,7 +84,7 @@ createServer(async (request, response) => {
     const { authorization, ...headers } = request.headers as Record<string, string>
     const result = await fetch(`http://localhost:${API_PORT}${url.pathname.slice('/rest/v1'.length)}${url.search}`, {
       method: request.method,
-      headers: { ...headers, ...(idIn(token) && { authorization: authorization! }), ...(token === ADMIN && { authorization: `Bearer ${tokenFor('server', 'service_role')}` }) },
+      headers: { ...headers, ...(idIn(token) && { authorization: authorization! }), ...(token === ADMIN && { authorization: `Bearer ${tokenFor(null, 'service_role')}` }) },
       body: body.length ? body : undefined,
     })
     response.writeHead(result.status, { 'content-type': result.headers.get('content-type') ?? 'application/json' })

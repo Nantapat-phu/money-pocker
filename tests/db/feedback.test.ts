@@ -1,14 +1,15 @@
 import pg from 'pg'
 import { afterAll, expect, test } from 'vitest'
 import { feedbackRow } from '@/features/feedback/feedback'
-import { as, asAdmin, closePool, newUser } from './client'
+import { as, asAdmin, asService, closePool, newUser } from './client'
 import { DATABASE } from './setup'
 
 afterAll(closePool)
 
 const row = feedbackRow({ kind: 'hard_to_use', message: '😀'.repeat(1000), section: 'goals', screen: '390x844' }, 'Safari')
-const send = (user: string) =>
-  as(user, 'insert into public.feedback (kind, message, page, screen_size, browser) values ($1, $2, $3, $4, $5)', [row.kind, row.message, row.page, row.screen_size, row.browser])
+const INSERT = 'insert into public.feedback (kind, message, page, screen_size, browser) values ($1, $2, $3, $4, $5)'
+const VALUES = [row.kind, row.message, row.page, row.screen_size, row.browser]
+const send = (user: string) => as(user, INSERT, VALUES)
 
 test('FBK-02 FBK-06 a user can send 10 messages in 24 hours, and somebody else is not held back', async () => {
   const user = await newUser()
@@ -37,4 +38,20 @@ test('FBK-06 two messages at the same moment do not get past the limit', async (
   } finally {
     await first.end()
   }
+})
+
+test('FBK-11 the demo can send 20 messages in 24 hours, and only through the server', async () => {
+  const sendFromDemo = () => asService(INSERT, VALUES)
+  for (let i = 0; i < 20; i++) await sendFromDemo()
+  await expect(sendFromDemo()).rejects.toThrow('feedback_daily_limit')
+  const user = await newUser()
+  await send(user)
+  expect(await as(user, 'select user_id from public.feedback')).toHaveLength(1)
+
+  await asAdmin(`update public.feedback set created_at = now() - interval '24 hours 1 minute' where id = (select min(id) from public.feedback where user_id is null)`)
+  await sendFromDemo()
+  await expect(sendFromDemo()).rejects.toThrow('feedback_daily_limit')
+
+  await expect(as(null, INSERT, VALUES)).rejects.toThrow('permission denied')
+  await expect(as(user, `insert into public.feedback (user_id, kind, message, page) values (null, 'idea', 'x', 'Goals')`)).rejects.toThrow('permission denied')
 })

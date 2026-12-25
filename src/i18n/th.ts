@@ -897,7 +897,7 @@ export const th: Record<string, string> = {
   "Not sent. Check your connection and try again.": "ยังไม่ได้ส่ง ลองเช็กอินเทอร์เน็ตแล้วกดส่งอีกครั้ง",
   "Thank you": "ขอบคุณ",
   "Send feedback": "ส่งความเห็น",
-  "This is the demo, so nothing was sent. Sign in to send real feedback.": "ตอนนี้อยู่ในโหมดเดโม ข้อความเลยยังไม่ได้ส่งจริง เข้าสู่ระบบก่อนแล้วส่งได้เลย",
+  "The demo has sent a lot of messages today. Please try again tomorrow.": "วันนี้มีข้อความจากโหมดเดโมเข้ามาเยอะแล้ว ลองส่งใหม่พรุ่งนี้",
   "Your feedback was sent.": "ส่งความเห็นแล้ว",
   "Tell us what went wrong, or what would make this easier.": "เล่าให้ฟังหน่อยว่าตรงไหนมีปัญหา หรือทำยังไงถึงจะใช้ง่ายขึ้น",
   "What it is about": "เกี่ยวกับอะไร",

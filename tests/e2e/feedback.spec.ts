@@ -52,15 +52,32 @@ test('FBK-05 closing the window keeps the text until the page changes', async ({
   form = await openFeedback(page)
   await expect(form.getByRole('textbox', { name: 'What happened, and what did you expect?' })).toHaveValue('')
 })
-test('FBK-07 in the demo nothing is sent, and it says so', async ({ page }) => {
-  await openDemo(page)
-  const form = await openFeedback(page)
-  await form.getByRole('textbox').fill('A dark theme')
-  const requests: string[] = []
-  page.on('request', (request) => request.method() === 'POST' && requests.push(request.url()))
-  await form.getByRole('button', { name: 'Send' }).click()
-  await expect(page.getByRole('dialog')).toContainText('This is the demo, so nothing was sent. Sign in to send real feedback.')
-  expect(requests).toEqual([])
+test('FBK-07 feedback from the demo is sent too, and belongs to nobody', async ({ page }) => {
+  const db = new pg.Client(addressOf('money_pocker_e2e'))
+  await db.connect()
+  try {
+    await openDemo(page, 'transactions?q=coffee')
+    const message = `A dark theme ${crypto.randomUUID()}`
+    let form = await openFeedback(page)
+    await form.getByRole('textbox').fill(message)
+    await form.getByRole('button', { name: 'Send' }).click()
+    await expect(page.getByRole('dialog', { name: 'Thank you' })).toContainText('Your feedback was sent.')
+    await page.keyboard.press('Escape')
+    form = await openFeedback(page)
+    await expect(form.getByRole('textbox')).toHaveValue('')
+
+    const { rows: [row] } = await db.query('select * from public.feedback where message = $1', [message])
+    expect(row).toMatchObject({ user_id: null, kind: 'problem', page: 'Transactions', screen_size: expect.stringMatching(/^\d+x\d+$/), browser: expect.stringContaining('Mozilla') })
+    expect(JSON.stringify(row)).not.toContain('coffee')
+
+    await db.query(`insert into public.feedback (kind, message, page) select 'idea', 'x', 'Goals' from generate_series(1, 20 - (select count(*)::int from public.feedback where user_id is null))`)
+    await form.getByRole('textbox').fill('One more')
+    await form.getByRole('button', { name: 'Send' }).click()
+    await expect(form).toContainText('The demo has sent a lot of messages today. Please try again tomorrow.')
+  } finally {
+    await db.query('delete from public.feedback where user_id is null')
+    await db.end()
+  }
 })
 test('FBK-04 FBK-06 signed in it is saved without the search, and the 11th of a day is refused', async ({ page }) => {
   const db = new pg.Client(addressOf('money_pocker_e2e'))

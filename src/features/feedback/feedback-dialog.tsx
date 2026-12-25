@@ -9,7 +9,7 @@ import { FormError } from '@/ui/field'
 import { Segmented } from '@/ui/segmented'
 import type { Section } from '../site/sections'
 import { useSite } from '../site/site-provider'
-import { sendFeedback } from './actions'
+import { sendDemoFeedback, sendFeedback } from './actions'
 import { feedbackRow, KINDS, MESSAGE_LENGTH, type Kind } from './feedback'
 import './feedback-dialog.css'
 
@@ -46,9 +46,9 @@ export function FeedbackDialog({ section, draft, onDraft, onClose }: Props) {
     setSending(true)
     try {
       feedbackRow(input, '')
-      const refused = mode === 'demo' ? null : await sendFeedback(input)
+      const refused = await (mode === 'demo' ? sendDemoFeedback : sendFeedback)(input)
       if (refused) return setRefusal(refused)
-      if (mode === 'live') onDraft(NO_DRAFT)
+      onDraft(NO_DRAFT)
       setDone(true)
     } catch (error) {
       const refused = error instanceof RuleError ? error : new RuleError(msg('Not sent. Check your connection and try again.'))
@@ -63,7 +63,7 @@ export function FeedbackDialog({ section, draft, onDraft, onClose }: Props) {
     <Dialog title={isDone ? t('Thank you') : t('Send feedback')} isHeld={isSending} onClose={onClose}>
       {(close) => isDone ? (
         <>
-          <p role="status">{mode === 'demo' ? t('This is the demo, so nothing was sent. Sign in to send real feedback.') : t('Your feedback was sent.')}</p>
+          <p role="status">{t('Your feedback was sent.')}</p>
           <div className="form-end"><button type="button" className="button is-primary" onClick={close} autoFocus>{t('Close')}</button></div>
         </>
       ) : (

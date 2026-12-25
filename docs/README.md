@@ -4,7 +4,7 @@
 |---|---|
 | What Money Pocker is for | [The front page](../README.md) |
 | How each page is used, and why it looks the way it does | [Every page](pages.md) |
-| What the site has to do, case by case | [529 test cases](test-cases/README.md) |
+| What the site has to do, case by case | [532 test cases](test-cases/README.md) |
 | Which case checks which requirement | [Coverage](test-cases/coverage.md) |
 | How money is counted | [The rules](../src/domain/README.md) |
 | What is stored, and who can reach it | [The database](../supabase/README.md) |

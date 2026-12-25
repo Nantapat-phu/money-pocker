@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <h2>How to delete it</h2>
       <p>Open Profile and choose Delete account. Your profile, photo, accounts and every entry are removed at once and cannot be brought back. You can download a copy first. Feedback that was e-mailed before stays in the mailbox of the site.</p>
       <h2>The demo</h2>
-      <p>Watch demo uses made-up data in your own browser. Nothing you do there is sent or kept.</p>
+      <p>Watch demo uses made-up data in your own browser. Nothing you do there is sent or kept. Only a message you send with Feedback reaches us, with the same details as above and without your name.</p>
       <h2>The rules</h2>
       <p>What you can expect from the site, and what it expects from you, is in the <Link href="/terms">Terms of service</Link>.</p>
     </AboutPage>

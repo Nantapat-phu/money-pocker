@@ -28,7 +28,7 @@ Somebody new starts with two accounts, Everyday and Cash, both at ฿0, and 21 c
 
 ## The demo
 
-A black bar at the top says that the data is made up and nothing is saved. Everything works as on the real site: adding, paying, importing. Leaving the demo forgets it all.
+A black bar at the top says that the data is made up and nothing is saved. Everything works as on the real site: adding, paying, importing. Leaving the demo forgets it all. The one thing that is really sent is Feedback.
 
 ## Overview
 
