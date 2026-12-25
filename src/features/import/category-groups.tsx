@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { fileGroup, type ImportRow } from '@/domain/import/rows'
 import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
+import { Dialog } from '@/ui/dialog'
 import { Picker } from '@/ui/picker'
+import { CategoryForm } from '../categories/category-form'
 import { useSite } from '../site/site-provider'
 
 type Props = { rows: ImportRow[]; categoryFor: Record<string, number>; onChange: (categoryFor: Record<string, number>) => void }
@@ -10,8 +13,9 @@ type Props = { rows: ImportRow[]; categoryFor: Record<string, number>; onChange:
 export function CategoryGroups({ rows, categoryFor, onChange }: Props) {
   const { t, tName } = useI18n()
   const { ledger } = useSite()
+  const [adding, setAdding] = useState<ImportRow | null>(null)
   // one that was chosen stays in the list, and in its place, so it can be changed
-  const asks = new Set([...rows].sort((a, b) => a.index - b.index).filter((row) => row.fileCategory && (row.isUnsure || categoryFor[fileGroup(row)] !== undefined)).map(fileGroup))
+  const asks = new Set([...rows].sort((a, b) => a.index - b.index).filter((row) => row.fileCategory && (row.isUnsure || categoryFor[fileGroup(row)] !== undefined || row.index === adding?.index)).map(fileGroup))
   if (!asks.size) return null
   return (
     <div className="import-groups">
@@ -29,11 +33,29 @@ export function CategoryGroups({ rows, categoryFor, onChange }: Props) {
                 value={categoryFor[group] ?? null}
                 onChange={(id) => onChange({ ...categoryFor, [group]: id })}
                 options={ledger.categories.filter((c) => c.kind === kind && !c.is_hidden).map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))}
+                action={{ label: t('Add new category'), onPick: () => setAdding(same[0]!) }}
               />
             </li>
           )
         })}
       </ul>
+      {adding && (
+        <Dialog title={t('New category')} onClose={() => setAdding(null)}>
+          {(close) => (
+            <>
+              <p className="sub">{t('Every {name} entry goes in it. The category stays even if you cancel the import.', { name: adding.fileCategory })}</p>
+              <CategoryForm
+                category={null}
+                start={{ name: [...adding.fileCategory].slice(0, 40).join(''), kind: adding.kind }}
+                onDone={(_, id) => {
+                  if (id !== undefined) onChange({ ...categoryFor, [fileGroup(adding)]: id })
+                  close()
+                }}
+              />
+            </>
+          )}
+        </Dialog>
+      )}
     </div>
   )
 }

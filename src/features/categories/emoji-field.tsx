@@ -37,7 +37,11 @@ export function EmojiField({ value, onChange }: { value: string; onChange: (emoj
           role="group"
           aria-label={t('Choose an emoji')}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') close()
+            if (e.key === 'Escape') {
+              // a window around the form stays open
+              e.preventDefault()
+              close()
+            }
             // Enter in the search box would save the whole form
             if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault()
           }}

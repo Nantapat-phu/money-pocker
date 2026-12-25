@@ -13,7 +13,6 @@ import { RowButton } from '@/ui/row-opener'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { CategoryForm } from './category-form'
-import './categories.css'
 
 /** The categories in their three groups, to add, change, hide and delete. */
 export function CategoriesCard() {

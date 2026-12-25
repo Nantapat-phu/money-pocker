@@ -70,6 +70,9 @@
   .import-line > * { grid-row: 1; }
   .import-line .picker { grid-row: 2; grid-column: 2 / -1; width: auto; }
   .import-line .amount { grid-column: 3; width: auto; }
+  .import-groups li { flex-wrap: wrap; gap: 0.5rem; }
+  .import-groups .main { display: flex; flex: 1 0 100%; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+  .import-groups .picker { width: 100%; }
   .import-line.has-tick { grid-template-columns: 2.25rem minmax(0, 1fr) auto; }
   .import-line.has-tick .emoji-dot { grid-column: 1; }
   .import-line .main { grid-column: 2; }

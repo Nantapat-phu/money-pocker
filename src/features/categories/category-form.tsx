@@ -14,19 +14,27 @@ import { useTyped } from '@/ui/row-opener'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { EmojiField } from './emoji-field'
+import './categories.css'
 
-type Props = { /** null adds a new one. */ category: Category | null; onDone: (message?: string) => void }
+type Props = {
+  /** null adds a new one. */
+  category: Category | null
+  /** What a new one starts with. It is then for spending or for income, and that cannot be changed. */
+  start?: { name: string; kind: Category['kind'] }
+  /** Gets the id of a new one. */
+  onDone: (message?: string, id?: number) => void
+}
 const FIELDS = ['name', 'kind', 'limit', 'description', 'emoji']
 
-export function CategoryForm({ category, onDone }: Props) {
+export function CategoryForm({ category, start, onDone }: Props) {
   const { t, tName } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, wrong, problem, clear } = useSave()
   const [openedLimit] = useState(category && limitIn(ledger.spending_limits, category.id, periodOf(today, ledger.profile.month_start_day).month))
   const [emoji, setEmoji] = useState(category?.emoji ?? '🏷️')
-  const name = useNameBox(category?.name ?? '')
+  const name = useNameBox(category?.name ?? start?.name ?? '')
   const description = useNameBox(category?.description ?? '')
-  const [kind, setKind] = useState<string>(category ? (category.necessity ?? 'income') : 'want')
+  const [kind, setKind] = useState<string>(category ? (category.necessity ?? 'income') : start?.kind === 'income' ? 'income' : 'want')
   const [limit, setLimit] = useState(openedLimit ? bahtTyped(openedLimit) : '')
   const [isRemoving, setRemoving] = useState(false)
   const form = useRef<HTMLFormElement>(null)
@@ -35,6 +43,8 @@ export function CategoryForm({ category, onDone }: Props) {
   // the form opens above a long list, which can be out of sight
   useEffect(() => {
     form.current?.scrollIntoView({ block: 'nearest' })
+    // a window looks for this when it opens, and React leaves it out
+    form.current?.querySelector('input')?.setAttribute('autofocus', '')
   }, [])
 
   const input = { emoji, name: name.value, description: description.value, kind, limit }
@@ -42,17 +52,17 @@ export function CategoryForm({ category, onDone }: Props) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     const saved = category ? await save('editCategory', { ...input, opened: category, openedLimit }) : await save('addCategory', input)
-    if (saved) onDone(t(category ? 'Saved {name}.' : 'Added {name}.', { name: name.text.trim() }))
+    if (saved) onDone(t(category ? 'Saved {name}.' : 'Added {name}.', { name: name.text.trim() }), Math.max(...saved.categories.map((c) => c.id)))
   }
   if (category && isRemoving) return <RemoveCategory category={category} onCancel={() => setRemoving(false)} onDone={onDone} />
 
   return (
     <form ref={form} className="form category-form" {...typed} onSubmit={submit} noValidate>
-      <h3>{category ? t('Edit {name}', { name: title }) : t('New category')}</h3>
+      {!start && <h3>{category ? t('Edit {name}', { name: title }) : t('New category')}</h3>}
       <div className="category-fields">
         <EmojiField value={emoji} onChange={setEmoji} />
         <Field label={t('Name')} value={name.text} onChange={(e) => name.setText(e.target.value)} placeholder={t('Pets')} maxLength={40} error={wrong('name')} autoFocus />
-        <FieldGroup label={t('Kind')} error={wrong('kind')}>
+        {start?.kind !== 'income' && <FieldGroup label={t('Kind')} error={wrong('kind')}>
           {() => (
             <Segmented
               label={t('Kind')}
@@ -61,12 +71,12 @@ export function CategoryForm({ category, onDone }: Props) {
                 setKind(value)
                 clear()
               }}
-              options={[['want', t('Want')], ['need', t('Need')], ['income', t('Income')]].map(([value, label]) => ({ value: value!, label: label!, disabled: category !== null && (category.kind === 'income') !== (value === 'income') }))}
+              options={[['want', t('Want')], ['need', t('Need')], ...(start ? [] : [['income', t('Income')]])].map(([value, label]) => ({ value: value!, label: label!, disabled: category !== null && (category.kind === 'income') !== (value === 'income') }))}
             />
           )}
-        </FieldGroup>
+        </FieldGroup>}
         {kind !== 'income' && <Field label={t('Monthly limit, baht')} value={limit} onChange={(e) => setLimit(e.target.value)} placeholder={t('No limit')} inputMode="decimal" error={wrong('limit')} />}
-        <Field className="is-wide" label={t('What it is for, optional')} value={description.text} onChange={(e) => description.setText(e.target.value)} placeholder={t('Cat food and vet visits')} maxLength={90} error={wrong('description')} />
+        <Field className="is-wide" label={t('What it is for, optional')} value={description.text} onChange={(e) => description.setText(e.target.value)} placeholder={start ? undefined : t('Cat food and vet visits')} maxLength={90} error={wrong('description')} />
       </div>
       <p className="form-note sub note">{kind === 'income' ? t('For money coming in. It has no limit.') : t('Leave the limit empty if you do not want one.')}</p>
       <FormError>{problem(...FIELDS)}</FormError>

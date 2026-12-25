@@ -8,16 +8,16 @@ import { usePopover } from './use-popover'
 import './picker.css'
 
 export type Option<V> = { value: V; label: string; emoji?: string }
-type Props<V> = { label: string; options: Option<V>[]; value: V | null; onChange: (value: V) => void; disabled?: boolean; errorId?: string; className?: string }
+type Props<V> = { label: string; options: Option<V>[]; value: V | null; onChange: (value: V) => void; disabled?: boolean; errorId?: string; className?: string; /** One more line at the end, which stays in sight, such as to add a new one. */ action?: { label: string; onPick: () => void } }
 
 const TYPING_PAUSE = 700
 const optionsIn = (list: HTMLElement) => [...list.querySelectorAll<HTMLElement>('[role=option]')]
 
 /** A list to choose one thing from, in the site's own look. Arrows, Home, End and typing the first letters work as in a normal list. */
-export function Picker<V extends string | number>({ label, options, value, onChange, disabled, errorId, className }: Props<V>) {
+export function Picker<V extends string | number>({ label, options, value, onChange, disabled, errorId, className, action }: Props<V>) {
   const t = useT()
   const { isOpen, close, buttonProps, panelProps } = usePopover({
-    height: Math.min(340, options.length * 46 + 18),
+    height: Math.min(340, options.length * 46 + (action ? 70 : 18)),
     asWideAsButton: true,
     onOpen: (list) => {
       const all = optionsIn(list)
@@ -88,6 +88,21 @@ export function Picker<V extends string | number>({ label, options, value, onCha
               {option.value === value && <Icon name="check" />}
             </button>
           ))}
+        {isOpen && action && (
+          <button
+            type="button"
+            role="option"
+            tabIndex={-1}
+            aria-selected={false}
+            className="picker-action"
+            onClick={() => {
+              close()
+              action.onPick()
+            }}
+          >
+            <span className="picker-text"><Icon name="plus" /><span>{action.label}</span></span>
+          </button>
+        )}
       </div>
     </div>
   )

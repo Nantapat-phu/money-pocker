@@ -1054,6 +1054,8 @@ export const th: Record<string, string> = {
   "Income goes up by {amount}.": "รายรับจะเพิ่ม {amount}",
   "Which category are these?": "ชื่อพวกนี้อยู่หมวดไหน",
   "The site does not know these names from your file. Choose once, and every entry with that name follows.": "เว็บไม่รู้จักชื่อหมวดพวกนี้ในไฟล์ของคุณ เลือกครั้งเดียว รายการที่ใช้ชื่อเดียวกันจะเปลี่ยนตามทั้งหมด",
+  "Add new category": "เพิ่มหมวดใหม่",
+  "Every {name} entry goes in it. The category stays even if you cancel the import.": "รายการ {name} ทั้งหมดจะเข้าหมวดนี้ ถึงยกเลิกการนำเข้า หมวดก็ยังอยู่",
   "Category for every {name}": "หมวดของ {name} ทุกรายการ",
   "Is this what you really have?": "ยอดนี้ตรงกับเงินที่มีจริงไหม",
   "Money from before the first entry is not in the file. Check with your bank and put it right here.": "ในไฟล์ไม่มีเงินที่มีอยู่ก่อนรายการแรก ลองเทียบกับแอปธนาคาร ถ้าไม่ตรงปรับได้ตรงนี้เลย",
