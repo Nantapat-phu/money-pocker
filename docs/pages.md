@@ -160,7 +160,7 @@ What the site keeps and why, who can open it, how to delete it, and what the sit
 | Window | From | What it does |
 |---|---|---|
 | Notifications | The bell | Limits, payments and loans in groups. Each one leads to its page |
-| Export | Overview, Transactions | Excel with every entry, or a one-page PDF report |
+| Export | Overview, Transactions, Settings | One month, chosen days or everything, with every entry or only some categories. As a statement with the balance after each entry (PDF), a one-page summary (PDF) or Excel |
 | Share | Overview | Five pictures of the month or a single one. Amounts stay hidden until they are ticked |
 | Feedback | The profile menu | A problem, something hard to use, or an idea. It shows what is sent along |
 | Notice bar | Appears by itself | Only when something important is going to change, with the date |

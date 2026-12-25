@@ -1,16 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Locator, Page } from '@playwright/test'
-import { expect, openDemo, SECTIONS, signIn, test } from './site'
+import type { Locator } from '@playwright/test'
+import { expect, openDemo, SECTIONS, signIn, test, useThai } from './site'
 
 const PAGES = ['/', '/privacy', '/terms', ...SECTIONS.map((section) => `/demo/${section}`)]
 const WIDTHS = [320, 360, 390, 768, 1024, 1050, 1440]
 
-/** The demo stays in the language it was put in. */
-async function useThai(page: Page) {
-  await openDemo(page, 'settings')
-  await page.locator('.settings-side').getByRole('button', { name: 'ไทย' }).click()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'th')
-}
 const LANGUAGES = [{ language: 'English', pages: PAGES }, { language: 'Thai', pages: PAGES.filter((address) => address.startsWith('/demo')) }] // prettier-ignore
 
 for (const { language, pages } of LANGUAGES)

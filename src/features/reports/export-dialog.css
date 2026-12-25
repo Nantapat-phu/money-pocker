@@ -1,4 +1,18 @@
-.export-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.75rem; margin-top: 1.125rem; }
+.export-part { margin-top: 1.125rem; }
+.export-part .segmented button { flex: 1 1 0; }
+.export-span { display: flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; margin-top: 0.625rem; }
+.export-span .month-picker { flex: 1; border: 1px solid var(--color-line); }
+.export-span > :not(span):not(p) { flex: 1; min-width: 0; }
+.export-span.is-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); }
+.export-span > p { flex: 1; text-align: center; }
+.export-categories { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.export-categories button { display: flex; align-items: center; gap: 0.4375rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--color-line); border-radius: 999px; transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+.export-categories small { color: var(--color-muted); }
+.export-categories button:hover { border-color: var(--color-ink); }
+.export-categories button[aria-pressed='true'] { border-color: var(--color-ink); background: var(--color-ink); color: #ffffff; }
+.export-categories button[aria-pressed='true'] small { color: var(--color-on-dark); }
+.export-sum { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 1.25rem; color: var(--color-muted); }
+.export-sum b { color: var(--color-ink); }
 .export-choices { display: grid; margin-top: 0.75rem; border-top: 1px solid var(--color-line); }
 .export-choice { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; padding: 0.625rem 0; border-bottom: 1px solid var(--color-line); text-align: left; transition: color 0.15s; }
 .export-choice .main { flex: 1; min-width: 0; }
@@ -10,4 +24,10 @@
 .export-choice:disabled, .export-choice:disabled :is(.icon, .sub) { color: #8a8a84; }
 @media (prefers-reduced-motion: reduce) {
   .export-choice, .export-choice .icon { transition: none; }
+}
+@media (max-width: 640px) {
+  .export-categories small { display: none; }
+  .export-part .segmented { gap: 0; }
+  .export-part .segmented button { flex: 1 1 auto; padding: 0 0.375rem; }
+  .export-span .month-button { min-width: 0; }
 }

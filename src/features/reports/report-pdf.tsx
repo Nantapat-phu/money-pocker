@@ -5,11 +5,11 @@ import type { Day, Satang } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import type { DateFormats } from '@/i18n/format'
 import type { Translate } from '@/i18n/translate'
+import { GREEN, INK, LINE, MUTED, ORANGE, ORANGE_DARK } from './pdf-colors'
 
 export type ReportWords = { t: Translate; tName: (name: string) => string; dates: DateFormats }
 export type ReportFonts = { regular: string; semibold: string }
 
-const [INK, MUTED, LINE, ORANGE, ORANGE_DARK, GREEN] = ['#1e1e17', '#5f5f5a', '#dcdcd7', '#e0623a', '#a03714', '#1f6b43']
 const css = StyleSheet.create({
   page: { padding: '40 44 52', fontFamily: 'Anuphan', fontSize: 9.5, lineHeight: 1.4, color: INK },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
@@ -33,15 +33,17 @@ const css = StyleSheet.create({
 })
 
 const thai = new Intl.Segmenter('th', { granularity: 'word' })
+/** Longer than any real word, and still less than the narrowest column with text a user typed. */
+const LONGEST_WORD = /[^]{1,14}/gu
 
 export function registerFonts({ regular, semibold }: ReportFonts) {
   Font.register({ family: 'Anuphan', fonts: [{ src: regular, fontWeight: 400 }, { src: semibold, fontWeight: 600 }] })
-  // Thai has no spaces between words, so a line may end after any word. Nothing gets a hyphen.
+  // Thai has no spaces between words, so a line may end after any word, and inside one that has no end. Nothing gets a hyphen.
   Font.registerHyphenationCallback((text) => {
     const parts: { string: string; hyphen: null }[] = []
     for (const { segment, isWordLike } of thai.segment(text)) {
       // a comma stays with the word before it
-      if (isWordLike || !parts.length) parts.push({ string: segment, hyphen: null })
+      if (isWordLike || !parts.length) parts.push(...segment.match(LONGEST_WORD)!.map((string) => ({ string, hyphen: null })))
       else parts.at(-1)!.string += segment
     }
     return parts

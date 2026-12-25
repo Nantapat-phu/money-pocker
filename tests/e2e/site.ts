@@ -26,3 +26,10 @@ export async function signIn(page: Page) {
   await page.getByRole('button', { name: 'Continue with Google' }).click()
   await page.waitForURL('**/overview')
 }
+
+/** The demo stays in the language it was put in. */
+export async function useThai(page: Page) {
+  await openDemo(page, 'settings')
+  await page.locator('.settings-side').getByRole('button', { name: 'ไทย' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'th')
+}

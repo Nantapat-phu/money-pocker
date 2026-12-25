@@ -85,7 +85,7 @@ All pages work on a phone and a tablet. The plus button sits under the thumb, be
 | [Upcoming](docs/pages.md#upcoming) | What still has to be paid, and when? |
 | [Borrow and lend](docs/pages.md#borrow-and-lend) | Who owes me, and whom do I owe? |
 
-Around the pages there are notifications in the site and by email, monthly summaries, backup files by email, export to Excel and PDF, and pictures of the month to share, with the amounts hidden unless you choose to show them. The site is in English, with Thai as a choice in Settings. It counts in baht and uses Thai time.
+Around the pages there are notifications in the site and by email, monthly summaries, backup files by email, a statement of any days as PDF or Excel, and pictures of the month to share, with the amounts hidden unless you choose to show them. The site is in English, with Thai as a choice in Settings. It counts in baht and uses Thai time.
 
 ## How it is built
 
@@ -169,7 +169,7 @@ Each step had to answer something before the next one could start.
 6. **Code.** One pull request at a time, each starting from a failing test.
 7. **Use.** Trying the finished site changed it again. The first Overview answered so many questions that none stood out, so the analysis moved to a page of its own, Insights.
 
-There are 544 test cases now. The ones added later are there because somebody found something, and each was written before its fix. [Read them](docs/test-cases/README.md).
+There are 551 test cases now. The ones added later are there because somebody found something, and each was written before its fix. [Read them](docs/test-cases/README.md).
 
 ## Around the repository
 
