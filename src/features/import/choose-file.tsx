@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { msg, RuleError } from '@/domain/errors'
 import { useI18n } from '@/i18n/provider'
 import { Cards } from '@/ui/cards'
@@ -11,7 +11,7 @@ import { useSite } from '../site/site-provider'
 import type { OpenedFile } from './import-page'
 import { readFile } from './read-file'
 
-export function ChooseFile({ isUndone, onOpen }: { isUndone?: boolean; onOpen: (file: OpenedFile) => void }) {
+export function ChooseFile({ isUndone, onOpen, children }: { isUndone?: boolean; onOpen: (file: OpenedFile) => void; children?: ReactNode }) {
   const { t } = useI18n()
   const [problem, setProblem] = useState<RuleError | null>(null)
   const [isReading, setReading] = useState(false)
@@ -33,7 +33,7 @@ export function ChooseFile({ isUndone, onOpen }: { isUndone?: boolean; onOpen: (
     [t('Date'), t('Such as 22/11/2026 or 22 Nov 2026')],
     [t('Item name'), t('What you paid for')],
     [t('Amount'), t('One column, or money in and money out apart')],
-    [t('Category and account'), t('Only if you have them. We guess the rest.')],
+    [t('Category, account and note'), t('Only if you have them. We guess the first two.')],
   ]
   return (
     <Cards>
@@ -80,6 +80,7 @@ export function ChooseFile({ isUndone, onOpen }: { isUndone?: boolean; onOpen: (
         </ul>
         <Template />
       </section>
+      {children}
     </Cards>
   )
 }

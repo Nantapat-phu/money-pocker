@@ -11,6 +11,7 @@ import { useI18n, useNameBox } from '@/i18n/provider'
 import { Field, FieldGroup } from '@/ui/field'
 import { Picker } from '@/ui/picker'
 import { AccountField } from '../accounts/account-field'
+import { NoteField } from '../entries/note-field'
 import { useSite } from '../site/site-provider'
 import { LineForm } from './line-form'
 
@@ -37,9 +38,9 @@ function EditPlain({ entry, ...rest }: Props) {
   const { t, tName } = useI18n()
   const { base, ledger } = useSite()
   const name = useNameBox(entry.name)
-  const [form, setForm] = useState({ amount: bahtTyped(entry.amount), categoryId: entry.category_id, accountId: entry.account_id, toAccountId: entry.to_account_id })
+  const [form, setForm] = useState({ amount: bahtTyped(entry.amount), categoryId: entry.category_id, accountId: entry.account_id, toAccountId: entry.to_account_id, note: entry.note ?? '' })
   const change = (changed: Partial<typeof form>) => setForm({ ...form, ...changed })
-  const isChanged = name.value !== entry.name || form.amount !== bahtTyped(entry.amount) || form.categoryId !== entry.category_id || form.accountId !== entry.account_id || form.toAccountId !== entry.to_account_id
+  const isChanged = name.value !== entry.name || form.amount !== bahtTyped(entry.amount) || form.categoryId !== entry.category_id || form.accountId !== entry.account_id || form.toAccountId !== entry.to_account_id || form.note !== (entry.note ?? '')
   const isTransfer = entry.kind === 'transfer'
   const categories = ledger.categories.filter((c) => c.kind === entry.kind && (!c.is_hidden || c.id === entry.category_id))
   return (
@@ -47,10 +48,10 @@ function EditPlain({ entry, ...rest }: Props) {
       {...rest}
       entry={entry}
       command="editEntry"
-      input={{ ...form, opened: entry, kind: entry.kind, name: name.value, day: entry.happened_on, note: entry.note ?? '' }}
+      input={{ ...form, opened: entry, kind: entry.kind, name: name.value, day: entry.happened_on }}
       title={isTransfer ? t('Edit this transfer') : t('Edit this entry')}
       message={isTransfer ? t('Both account balances change. It is not counted as spending.') : t('Your balance and every page follow.')}
-      more={isChanged ? t('Save this first to change the date, type or note.') : <Link href={`${base}/add?edit=${entry.id}`}>{t('Change the date, type or note')}</Link>}
+      more={isChanged ? t('Save this first to change the date or type.') : <Link href={`${base}/add?edit=${entry.id}`}>{t('Change the date or type')}</Link>}
       deleteLabel={t('Delete entry')}
     >
       <Field label={t('Item name')} value={name.text} maxLength={NAME_LENGTH} onChange={(e) => name.setText(e.target.value)} />
@@ -62,6 +63,7 @@ function EditPlain({ entry, ...rest }: Props) {
       <AmountField value={form.amount} onChange={(amount) => change({ amount })} />
       <AccountField keepsFirst label={isTransfer ? t('Move from') : entry.kind === 'income' ? t('Received in') : t('Paid from')} value={form.accountId} onChange={(accountId) => change({ accountId })} />
       {isTransfer && <AccountField keepsFirst label={t('Move to')} value={form.toAccountId!} onChange={(toAccountId) => change({ toAccountId })} />}
+      <NoteField className="is-whole" value={form.note} onChange={(note) => change({ note })} />
     </LineForm>
   )
 }
@@ -71,11 +73,13 @@ function EditAdjustment({ entry, ...rest }: Props) {
   const name = useNameBox(entry.name)
   const [amount, setAmount] = useState(bahtTyped(Math.abs(entry.amount)))
   const [accountId, setAccountId] = useState(entry.account_id)
+  const [note, setNote] = useState(entry.note ?? '')
   return (
-    <LineForm {...rest} entry={entry} command="editAdjustment" input={{ opened: entry, name: name.value, amount, accountId }} title={t('Edit this entry')} message={t('Your balance changes. It is not counted as income or spending.')} deleteLabel={t('Delete entry')}>
+    <LineForm {...rest} entry={entry} command="editAdjustment" input={{ opened: entry, name: name.value, amount, accountId, note }} title={t('Edit this entry')} message={t('Your balance changes. It is not counted as income or spending.')} deleteLabel={t('Delete entry')}>
       <Field label={t('Item name')} value={name.text} maxLength={NAME_LENGTH} onChange={(e) => name.setText(e.target.value)} />
       <AmountField value={amount} onChange={setAmount} />
       <AccountField keepsFirst label={t('Account')} value={accountId} onChange={setAccountId} />
+      <NoteField className="is-whole" value={note} onChange={setNote} />
     </LineForm>
   )
 }
@@ -84,7 +88,7 @@ type LoanProps = Props & { state: ReturnType<typeof loanStates>[number] }
 
 function EditLoan({ entry, state: { loan, total, left, repayments }, ...rest }: LoanProps) {
   const { t } = useI18n()
-  const [form, setForm] = useState({ person: loan.person, reason: loan.reason ?? '', amount: bahtTyped(entry.amount), accountId: entry.account_id })
+  const [form, setForm] = useState({ person: loan.person, reason: loan.reason ?? '', amount: bahtTyped(entry.amount), accountId: entry.account_id, note: entry.note ?? '' })
   const change = (changed: Partial<typeof form>) => setForm({ ...form, ...changed })
   const isLent = loan.direction === 'lent'
   return (
@@ -105,25 +109,29 @@ function EditLoan({ entry, state: { loan, total, left, repayments }, ...rest }: 
       )}
       <AmountField value={form.amount} onChange={(amount) => change({ amount })} />
       <AccountField keepsFirst label={isLent ? t('Paid from') : t('Received in')} value={form.accountId} onChange={(accountId) => change({ accountId })} />
+      <NoteField className="is-whole" value={form.note} onChange={(note) => change({ note })} />
     </LineForm>
   )
 }
+
 function EditRepayment({ entry, state: { loan, left }, ...rest }: LoanProps) {
   const { t } = useI18n()
   const [amount, setAmount] = useState(bahtTyped(entry.amount))
   const [accountId, setAccountId] = useState(entry.account_id)
+  const [note, setNote] = useState(entry.note ?? '')
   return (
     <LineForm
       {...rest}
       entry={entry}
       command="editRepayment"
-      input={{ opened: entry, amount, accountId }}
+      input={{ opened: entry, amount, accountId, note }}
       title={t('Edit this repayment')}
       message={t('Borrow and lend changes too. {amount} will be left to pay back.', { amount: bahtOf(Math.max(0, left + entry.amount - typedAmount(amount))) })}
       deleteLabel={t('Delete entry')}
     >
       <AmountField value={amount} onChange={setAmount} />
       <AccountField keepsFirst label={loan.direction === 'lent' ? t('Received in') : t('Paid from')} value={accountId} onChange={setAccountId} />
+      <NoteField className="is-whole" value={note} onChange={setNote} />
     </LineForm>
   )
 }

@@ -1,5 +1,5 @@
 import type { Change } from '../changes'
-import { NAME_LENGTH } from '../entries'
+import { NAME_LENGTH, NOTE_LENGTH } from '../entries'
 import { msg, refuseIf } from '../errors'
 import { MAX_AMOUNT } from '../money'
 import { lastBatch } from '../ledger'
@@ -11,7 +11,7 @@ export type ImportInput = {
   fileName: string
   /** The newest file that this preview knew of, or 0. */
   lastBatchId: number
-  rows: { day: Day; name: string; amount: Satang; kind: 'income' | 'expense'; categoryId: number; accountId: number }[]
+  rows: { day: Day; name: string; amount: Satang; kind: 'income' | 'expense'; categoryId: number; accountId: number; note: string }[]
 }
 
 /** Saves the entries of a file together. They count at once, and wait to be checked. */
@@ -28,6 +28,7 @@ export function importEntries(ledger: Ledger, input: ImportInput, today: Day): C
       name: form.text('name', NAME_LENGTH),
       kind,
       amount: form.whole('amount', 1, MAX_AMOUNT),
+      note: form.optionalText('note', NOTE_LENGTH),
       category_id: row.categoryId,
       account_id: activeAccount(ledger, form.id('accountId')).id,
       to_check: true,

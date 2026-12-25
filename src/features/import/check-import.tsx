@@ -1,35 +1,33 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { outlook } from '@/domain/forecast'
+import { entriesOf } from '@/domain/import/history'
 import { entriesIn, totalBalance, totalOf } from '@/domain/ledger'
 import { baht } from '@/domain/money'
 import type { ImportBatch } from '@/domain/types'
 import { countOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { Cards } from '@/ui/cards'
-import { Dialog } from '@/ui/dialog'
 import { FormError } from '@/ui/field'
 import { RollingNumber } from '@/ui/rolling-number'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
-import { ImportLine } from './import-line'
-import { Paged } from './paged'
+import { ImportNext } from './import-next'
+import { ImportedEntries } from './imported-entries'
 import { RealBalances } from './real-balances'
+import { UndoImport } from './undo-import'
 
 type Props = { batch: ImportBatch; /** Entries whose category was only a guess. */ unsure: Set<number>; onUndone: () => void; onMore: () => void }
 
 /** What came in, to be ticked by the user. It counts already. */
 export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
-  const { t, tName, dates } = useI18n()
+  const { t, dates } = useI18n()
   const { base, ledger, today } = useSite()
   const { save, isSaving, problem } = useSave()
-  const [isUndoing, setUndoing] = useState(false)
-  const [moved, setMoved] = useState<ReadonlySet<number>>(new Set())
-  const isAdjusted = ledger.transactions.some((e) => e.import_batch_id === batch.id && e.kind === 'adjustment')
   const entries = useMemo(
-    () => ledger.transactions.filter((e) => e.import_batch_id === batch.id && e.kind !== 'adjustment').sort((a, b) => Number(unsure.has(b.id)) - Number(unsure.has(a.id)) || b.happened_on.localeCompare(a.happened_on) || a.id - b.id),
+    () => entriesOf(ledger.transactions, batch.id).sort((a, b) => Number(unsure.has(b.id)) - Number(unsure.has(a.id))),
     [ledger.transactions, batch.id, unsure],
   )
   const now = useMemo(() => outlook(ledger, today), [ledger, today])
@@ -37,7 +35,7 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
   const checked = entries.filter((e) => !e.to_check).length
   const isDone = checked === entries.length
   const month = dates.month(now.period.month)
-  const undo = <button type="button" className="button" disabled={isSaving} onClick={() => setUndoing(true)}>{t('Undo the import')}</button>
+  const undo = <UndoImport batch={batch} count={entries.length} onUndone={onUndone} />
 
   return (
     <Cards>
@@ -60,26 +58,12 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
         <div className="row at-top">
           <div>
             <h2 className="import-title" aria-live="polite">{t('{done} of {count} checked', { done: countOf(checked), count: countOf(entries.length) })}</h2>
-            <p className="sub">{t('Tick an entry when it is right. To change an amount, open it in Transactions.')}</p>
+            <p className="sub">{t('Tick an entry when it is right. Press Edit to change the rest.')}</p>
           </div>
           <button type="button" className="button" disabled={isDone || isSaving} onClick={() => save('tickAllImported', { id: batch.id })}>{t('Tick all')}</button>
         </div>
         <FormError>{problem()}</FormError>
-        <Paged items={entries}>
-          {(entry) => (
-            <ImportLine
-              key={entry.id}
-              name={entry.name}
-              kind={entry.kind as 'income' | 'expense' | 'transfer'}
-              amount={entry.amount}
-              categoryId={entry.category_id}
-              onCategory={async (categoryId) => (await save('moveImported', { opened: entry, categoryId })) && setMoved((now) => new Set(now).add(entry.id))}
-              isUnsure={entry.to_check && unsure.has(entry.id) && !moved.has(entry.id)}
-              about={`${dates.shortYear(entry.happened_on)}, ${tName(ledger.accounts.find((a) => a.id === entry.account_id)!.name)}`}
-              tick={<input className="check" type="checkbox" aria-label={t('I checked {name}', { name: entry.name })} checked={!entry.to_check} onChange={(e) => save('tickImported', { id: entry.id, isRight: e.target.checked })} />}
-            />
-          )}
-        </Paged>
+        <ImportedEntries entries={entries} unsure={unsure} hasTicks />
       </section>
       <div className="stack" style={{ '--span': 4 }}>
         <section className="card is-roomy is-dark import-after">
@@ -93,27 +77,8 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
           </dl>
         </section>
         <RealBalances batchId={batch.id} entries={entries} />
-        <section className="card import-next">
-          <h2>{t('What next')}</h2>
-          <Link className="button" href={`${base}/transactions`}>{t('See them in Transactions')}</Link>
-          <button type="button" className="button" onClick={onMore}>{t('Import another file')}</button>
-          {isDone && undo}
-        </section>
+        <ImportNext onMore={onMore}>{isDone && undo}</ImportNext>
       </div>
-      {isUndoing && (
-        <Dialog title={t('Undo the import?')} onClose={() => setUndoing(false)}>
-          {(close) => (
-            <>
-              <p className="sub">{entries.length === 1 ? t('The entry from {file} is deleted, also if you changed it.', { file: batch.file_name }) : t('All {count} entries from {file} are deleted, also the ones you changed.', { count: countOf(entries.length), file: batch.file_name })} {isAdjusted && `${t('The balances you put right here go back too.')} `}{t('Everything else stays.')}</p>
-              <FormError>{problem()}</FormError>
-              <div className="form-end">
-                <button type="button" className="button" onClick={close} autoFocus>{t('Cancel')}</button>
-                <button type="button" className="button is-danger" disabled={isSaving} onClick={async () => (await save('undoImport', { id: batch.id })) && onUndone()}>{t('Undo the import')}</button>
-              </div>
-            </>
-          )}
-        </Dialog>
-      )}
     </Cards>
   )
 }

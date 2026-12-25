@@ -6,7 +6,8 @@
     "amount": ["amount", "baht", "thb", "price", "total", "value", "cost", "จำนวนเงิน", "จำนวน", "ยอดเงิน", "ยอด", "ราคา", "บาท"],
     "account": ["paid from", "account", "from", "wallet", "bank", "paid with", "จ่ายจาก", "บัญชี", "กระเป๋า"],
     "category": ["category", "group", "หมวดหมู่", "หมวด"],
-    "name": ["item name", "item", "name", "detail", "details", "description", "title", "payee", "ชื่อรายการ", "รายการ", "รายละเอียด", "ชื่อ"]
+    "name": ["item name", "item", "name", "detail", "details", "description", "title", "payee", "ชื่อรายการ", "รายการ", "รายละเอียด", "ชื่อ"],
+    "note": ["note", "notes", "memo", "remark", "remarks", "comment", "comments", "หมายเหตุ", "โน้ต", "โน๊ต", "บันทึกช่วยจำ"]
   },
   "categories": {
     "Food": ["dining", "eating out", "meal", "ค่าอาหาร"],

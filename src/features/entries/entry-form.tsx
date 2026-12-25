@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useEffectEvent, type FormEvent, type Ref } from 'react'
 import { activeAccounts } from '@/domain/accounts'
 import { addDays } from '@/domain/dates'
-import { NAME_LENGTH, NOTE_LENGTH } from '@/domain/entries'
+import { NAME_LENGTH } from '@/domain/entries'
 import type { Effect } from '@/domain/entry-effect'
 import { msg } from '@/domain/errors'
 import { typedAmount } from '@/domain/money'
@@ -22,6 +22,7 @@ import { Segmented } from '@/ui/segmented'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { CategoryGrid } from './category-grid'
+import { NoteField } from './note-field'
 import type { EntryFormState } from './use-entry-form'
 
 type Props = { ref: Ref<HTMLFormElement>; entry: EntryFormState; effect: Effect }
@@ -119,7 +120,7 @@ export function EntryForm({ ref, entry, effect }: Props) {
             />
           )}
         </FieldGroup>
-        <Field className={cx(form.kind !== 'transfer' && 'is-wide')} label={t('Note, optional')} value={form.note} maxLength={NOTE_LENGTH} onChange={(e) => change({ note: e.target.value })} error={wrong('note')} />
+        <NoteField className="is-wide" value={form.note} onChange={(note) => change({ note })} error={wrong('note')} />
       </div>
       {form.kind !== 'transfer' && <p className="sub note">{t('Category guesses and amount checks learn from your entries. They get more accurate after about 3 months.')}</p>}
       <FormError>{problem(...FIELDS)}</FormError>

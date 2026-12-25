@@ -15,28 +15,34 @@ type Props = {
   onCategory: (id: number) => unknown
   isUnsure: boolean
   about: string
+  /** What the user wrote about it. */
+  note?: string | null
   /** Before the picture. */
   tick?: ReactNode
   /** Under the text. */
   notes?: string[]
+  /** After the amount. */
+  end?: ReactNode
 }
 /** One entry of a file, with a category that can be changed. */
-export function ImportLine({ name, kind, amount, categoryId, onCategory, isUnsure, about, tick, notes = [] }: Props) {
+export function ImportLine({ name, kind, amount, categoryId, onCategory, isUnsure, about, note, tick, notes = [], end }: Props) {
   const { t, tName } = useI18n()
   const { ledger } = useSite()
   const category = ledger.categories.find((c) => c.id === categoryId)
   const choices = ledger.categories.filter((c) => c.kind === kind && (!c.is_hidden || c.id === categoryId))
   return (
-    <li className={cx('import-line', tick !== undefined && 'has-tick')}>
+    <li className={cx('import-line', Boolean(tick) && 'has-tick', Boolean(end) && 'has-end')}>
       {tick}
       <span className={cx('emoji-dot', category?.necessity === 'want' && 'is-want')} aria-hidden>{category?.emoji ?? '💸'}</span>
       <span className="main">
         <b>{name}</b> {isUnsure && <span className="pill is-near">{t('Not sure')}</span>}
         <small className="sub">{about}</small>
-        {notes.map((note) => <small key={note} className="import-note">{note}</small>)}
+        {note && <small className="import-memo">{note}</small>}
+        {notes.map((said) => <small key={said} className="import-note">{said}</small>)}
       </span>
       {categoryId !== null && <Picker label={t('Category for {name}', { name })} value={categoryId} onChange={onCategory} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />}
       <span className={cx('amount', kind === 'income' && 'is-in')}>{kind === 'income' && '+'}{bahtOf(amount)}</span>
+      {end}
     </li>
   )
 }

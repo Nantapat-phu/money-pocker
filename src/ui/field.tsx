@@ -18,6 +18,18 @@ export function Field({ label, error, hint, className, ...input }: Common & Comp
     </label>
   )
 }
+/** The same for a text of more than one line. */
+export function AreaField({ label, error, hint, className, ...area }: Common & ComponentProps<'textarea'>) {
+  const id = useId()
+  const about = error || hint ? id : undefined
+  return (
+    <label className={cx('field', className)}>
+      <span>{label}</span>
+      <textarea className="field-box field-area" autoComplete="off" aria-invalid={Boolean(error)} aria-describedby={about} {...area} />
+      <FieldNote id={id} error={error} hint={hint} />
+    </label>
+  )
+}
 /** The same for something that is not an input, such as a picker. Its child gets the id of the message. */
 export function FieldGroup({ label, error, hint, className, children }: Common & { className?: string; children: (errorId?: string) => ReactNode }) {
   const id = useId()

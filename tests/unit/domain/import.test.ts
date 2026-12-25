@@ -4,13 +4,14 @@ import { adjustBalance } from '@/domain/commands/accounts'
 import { importEntries, moveImported, tickAllImported, tickImported, undoImport } from '@/domain/commands/imports'
 import { readAmount, readDay, type Cell } from '@/domain/import/cells'
 import { guessFields, hasMixedAmounts, hasPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
+import { pastImports } from '@/domain/import/history'
 import { fileGroup, readRows } from '@/domain/import/rows'
 import { accountBalances, entriesIn, totalOf } from '@/domain/ledger'
 import { ACCOUNT, B, CATEGORY, entry, november, refusal, TODAY } from '../../support/november'
 
 const nov = november()
 const HEADER = ['Day', 'Detail', 'Group', 'Baht', 'From', 'Memo']
-const FIELDS: Field[] = ['day', 'name', 'category', 'amount', 'account', 'none']
+const FIELDS: Field[] = ['day', 'name', 'category', 'amount', 'account', 'note']
 const said = (item: { message: string } | null | undefined) => item?.message ?? null
 /** The preview of some rows in the example columns. */
 const preview = (rows: Cell[][], more: Partial<Parameters<typeof readRows>[0]> = {}) =>
@@ -42,7 +43,12 @@ describe('columns', () => {
     // one amount, or money in and money out
     expect(withField(FIELDS, 5, 'moneyIn')).toEqual(['day', 'name', 'category', 'none', 'account', 'moneyIn'])
     expect(withField(['day', 'moneyIn', 'moneyOut', 'none'], 3, 'amount')).toEqual(['day', 'none', 'none', 'amount'])
-    expect(withField(FIELDS, 2, 'none')).toEqual(['day', 'name', 'none', 'amount', 'account', 'none'])
+    expect(withField(FIELDS, 2, 'none')).toEqual(['day', 'name', 'none', 'amount', 'account', 'note'])
+  })
+  test('IMP-35 a column of notes is matched by its name', () => {
+    for (const title of ['Memo', 'Notes', 'หมายเหตุ', 'Remarks (optional)']) expect(guessFields({ header: ['Date', 'Amount', title], rows: [] })).toEqual(['day', 'amount', 'note'])
+    // the day something was written down is not a note about it
+    expect(guessFields({ header: ['Date', 'Amount', 'เวลาที่บันทึก'], rows: [] })).toEqual(['day', 'amount', 'none'])
   })
   test('IMP-04 a file without a date or an amount says what is missing', () => {
     expect(missingFields(guessFields({ header: ['Detail', 'Group'], rows: [] }))).toEqual(['day', 'amount'])
@@ -215,7 +221,7 @@ describe('categories and accounts', () => {
     expect(preview(cells, { ledger, firstCategories: nov.categories }).at(-1)).toMatchObject({ kind: 'income', categoryId: 900, isUnsure: false })
   })
   test('IMP-33 a balance that is put right after an import belongs to the file', () => {
-    const row = (day: string, accountId: number) => ({ day, name: 'Pen', amount: 100 * B, kind: 'expense' as const, categoryId: CATEGORY.Food!, accountId })
+    const row = (day: string, accountId: number) => ({ day, name: 'Pen', amount: 100 * B, kind: 'expense' as const, categoryId: CATEGORY.Food!, accountId, note: '' })
     const after = applyChanges(nov, importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: [row('2026-08-03', ACCOUNT.Cash), row('2026-08-09', ACCOUNT.Everyday), row('2026-09-01', ACCOUNT.Everyday)] }, TODAY))
     const batchId = after.import_batches.at(-1)!.id
     const adjusted = (balance: string) => applyChanges(after, adjustBalance(after, { id: ACCOUNT.Everyday, balance, batchId }, TODAY))
@@ -274,7 +280,7 @@ describe('rows that are there already', () => {
   })
 })
 
-const asInput = (row: ReturnType<typeof one>) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId })
+const asInput = (row: ReturnType<typeof one>) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId, note: row.note })
 
 describe('saving', () => {
   const rows = preview([['1/11/2026', 'Pen', 'Education', -100, 'Everyday', ''], ['1/11/2026', 'Snack', 'Food', -45, 'Cash', '']]).map(asInput)
@@ -332,4 +338,36 @@ describe('saving', () => {
     expect(preview(many, { ledger }).filter((row) => !row.problem)).toHaveLength(5000)
     expect(performance.now() - start).toBeLessThan(4000)
   })
+})
+describe('IMP-35 notes come in with the entries', () => {
+  const memo = (text: Cell, more?: Parameters<typeof preview>[1]) => one(['21/11/2026', 'Lunch', 'Food', -70, 'Cash', text], more)
+  test('the text of the column is the note of the entry', () => {
+    const row = memo(' with Mint\nshe pays next time ')
+    expect([row.note, row.notes]).toEqual(['with Mint\nshe pays next time', []])
+    const after = applyChanges(nov, importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: [asInput(row), asInput(memo(null))] }, TODAY))
+    expect(after.transactions.slice(-2).map((e) => e.note)).toEqual(['with Mint\nshe pays next time', null])
+  })
+  test('a long one is cut and says so, and a column that is not used brings nothing', () => {
+    const long = memo('n'.repeat(600))
+    expect([long.note.length, long.notes.map(said), long.problem]).toEqual([500, ['The note was cut at {max} characters.'], null])
+    expect(memo('with Mint', { fields: withField(FIELDS, 5, 'none') }).note).toBe('')
+  })
+  test('the server refuses one that is too long', () => {
+    expect(refusal(() => importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: [{ ...asInput(memo('x')), note: 'n'.repeat(501) }] }, TODAY))).toBe('Use up to {max} characters.')
+  })
+})
+test('IMP-36 files that came in before are listed, the newest first', () => {
+  expect(pastImports(nov)).toEqual([])
+  const load = (ledger: typeof nov, fileName: string, rows: Cell[][]) => applyChanges(ledger, importEntries(ledger, { fileName, lastBatchId: Math.max(0, ...ledger.import_batches.map((b) => b.id)), rows: preview(rows).map(asInput) }, TODAY))
+  const first = load(nov, 'one.csv', [['3/10/2026', 'Pen', 'Education', -100, 'Cash', ''], ['1/11/2026', 'Pay', 'Wages', 500, 'Cash', '']])
+  const checked = applyChanges(first, tickAllImported(first, { id: 1 }))
+  // a balance that was put right goes with the file, and is not one of its entries
+  const right = applyChanges(checked, adjustBalance(checked, { id: ACCOUNT.Cash, balance: '1000', batchId: 1 }, TODAY))
+  const both = load(right, 'two.csv', [['5/11/2026', 'Tea', 'Drinks', -45, 'Cash', '']])
+  expect(pastImports(both).map(({ batch, entries, waiting, start, end, spent, received }) => [batch.file_name, entries.length, waiting, start, end, spent, received])).toEqual([
+    ['two.csv', 1, 1, '2026-11-05', '2026-11-05', 45 * B, 0],
+    ['one.csv', 2, 0, '2026-10-03', '2026-11-01', 100 * B, 500 * B],
+  ])
+  // every entry of it can be deleted one by one
+  expect(pastImports({ ...first, transactions: [] })).toMatchObject([{ entries: [], waiting: 0, start: null, end: null }])
 })

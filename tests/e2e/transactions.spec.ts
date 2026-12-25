@@ -27,7 +27,7 @@ test('TXN-19 editing an amount updates every number that uses it', async ({ page
 test('an entry can be changed further on the full form', async ({ page }) => {
   await openDemo(page, 'transactions')
   await editLine(page, 'Groceries')
-  await page.getByRole('link', { name: 'Change the date, type or note' }).click()
+  await page.getByRole('link', { name: 'Change the date or type' }).click()
   await expect(page.getByLabel('Item name')).toHaveValue('Groceries')
   await page.getByLabel('Note, optional').fill('for the week')
   await page.getByRole('button', { name: 'Save changes' }).click()
@@ -141,14 +141,14 @@ test('what was typed in the list is not left behind on the way to the full form'
   await openDemo(page, 'transactions')
   await editLine(page, 'Groceries')
   await page.getByLabel('Amount in baht').fill('290')
-  await expect(page.locator('.line-form')).toContainText('Save this first to change the date, type or note.')
+  await expect(page.locator('.line-form')).toContainText('Save this first to change the date or type.')
   await expect(page.locator('.line-form').getByRole('link')).toHaveCount(0)
 })
 test('Add transaction starts an empty form after an entry was changed on it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openDemo(page, 'transactions')
   await editLine(page, 'Groceries')
-  await page.getByRole('link', { name: 'Change the date, type or note' }).click()
+  await page.getByRole('link', { name: 'Change the date or type' }).click()
   await page.getByRole('button', { name: 'Save changes' }).click()
   await page.getByRole('link', { name: 'Add transaction' }).click()
   await expect(page.getByLabel('Item name')).toHaveValue('')
@@ -208,4 +208,32 @@ test('TXN-41 pressing anywhere on an entry opens it', async ({ page }) => {
   // an address that names an entry which is not there is just the list
   await page.goto('/demo/transactions?entry=999999&day=nothing')
   await expect(total(page)).toHaveText('฿9,499')
+})
+test('TXN-44 a note is read in the list and found by Search', async ({ page }) => {
+  await openDemo(page, 'transactions')
+  await editLine(page, 'Groceries')
+  const note = page.getByRole('textbox', { name: 'Note, optional' })
+  await note.fill('Eggs and rice, enough for a week')
+  await page.getByRole('button', { name: 'Save entry' }).click()
+  await page.getByLabel('Search transactions').fill('enough for')
+  await expect(lines(page)).toHaveCount(1)
+  const box = async (part: string) => (await lines(page).locator(part).boundingBox())!
+  await expect(lines(page).locator('.entry-note')).toHaveText('Eggs and rice, enough for a week')
+  const [main, middle, account] = [await box('.main'), await box('.entry-note'), await box('.account')]
+  expect(middle.x).toBeGreaterThanOrEqual(main.x + main.width)
+  expect(account.x).toBeGreaterThanOrEqual(middle.x + middle.width)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(async () => expect((await box('.entry-note')).y).toBeGreaterThan((await box('.account')).y)).toPass()
+  await page.getByLabel('Search transactions').fill('Mini mart')
+  await expect(lines(page).locator('.entry-note')).toHaveCount(0)
+})
+test('TXN-43 a loan and a repayment can have a note', async ({ page }) => {
+  await openDemo(page, 'transactions')
+  for (const name of ['Borrowed from Ploy', 'Paid back Ploy']) {
+    await editLine(page, name)
+    await page.getByRole('textbox', { name: 'Note, optional' }).fill('By PromptPay\nThe rest in December')
+    await page.locator('.line-form').getByRole('button', { name: /^Save/ }).click()
+    await expect(page.locator('.line-form')).toHaveCount(0)
+    await expect(lines(page).locator('.entry-note')).toHaveText('By PromptPay The rest in December')
+  }
 })

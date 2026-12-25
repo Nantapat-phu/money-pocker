@@ -59,6 +59,7 @@ function EntryLine({ entry, isOpen, onPress }: { entry: Transaction; isOpen: boo
     <div className="entry-line whole-row">
       <span className={cx('emoji-dot', isWant && 'is-want')} aria-hidden>{emoji}</span>
       <span className="main"><b>{name}</b><small className="sub">{about}</small></span>
+      {entry.note && <span className="entry-note">{entry.note}</span>}
       <span className="account sub note">{entry.kind === 'transfer' ? t('{from} to {to}', { from: accountName(entry.account_id), to: accountName(entry.to_account_id) }) : accountName(entry.account_id)}</span>
       <span className={cx('amount', isIn && 'is-in')}>{amount}</span>
       <RowButton id={`edit-${entry.id}`} aria-expanded={isOpen} label={t('Edit {name}', { name })} onClick={onPress} />

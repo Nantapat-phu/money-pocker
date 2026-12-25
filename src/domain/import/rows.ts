@@ -1,5 +1,5 @@
 import { mainAccount } from '../accounts'
-import { NAME_LENGTH } from '../entries'
+import { NAME_LENGTH, NOTE_LENGTH } from '../entries'
 import { msg, RuleError, type Params } from '../errors'
 import { guesser, placeOf, type NameModel } from '../guess-category'
 import { change } from '../ledger'
@@ -33,6 +33,9 @@ export type ImportRow = {
   accountId: number
   /** The account in the file when the site does not know it, or nothing when the file does not say. */
   unknownAccount: string | null
+  /** What the user wrote about it, or nothing. */
+  note: string
+  /** What was changed in it, and what looks odd. */
   notes: Said[]
   /** Why it is left out. */
   problem: Said | null
@@ -113,10 +116,14 @@ export function readRows({ ledger, today, table, fields, plainKind, accountFor, 
     const times = timesUsual(amount, usual)
     if (times) notes.push({ message: msg('About {times} times your usual {amount}. Check for an extra 0.'), params: { times, amount: baht(usual!) } })
 
+    const typedNote = [...textOf(cell(row, 'note'))]
+    if (typedNote.length > NOTE_LENGTH) notes.push({ message: msg('The note was cut at {max} characters.'), params: { max: NOTE_LENGTH } })
+
     const typedAccount = textOf(cell(row, 'account'))
     const known = typedAccount ? accountOf(typedAccount) : null
     return {
       index, name, kind, amount, notes,
+      note: typedNote.slice(0, NOTE_LENGTH).join('').trim(),
       isNameless: !typedName,
       day: date?.day ?? null,
       typed: { day: textOf(cell(row, 'day')), amount: ['amount', 'moneyIn', 'moneyOut'].map((field) => textOf(cell(row, field as Field))).filter(Boolean).join(' / ') },

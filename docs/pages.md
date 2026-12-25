@@ -138,7 +138,8 @@ Two sides, sorted by the day the money should come back. Paying back in parts wo
 
 1. Choose an Excel or CSV file. It is read on the person's own device.
 2. Check it before anything is saved. Uncertain categories come first. Rows that are repeated or have a wrong date are left out, with the reason. A card shows the balance before and after.
-3. Import, and tick the entries off one by one or all at once.
+3. Import, and tick the entries off one by one or all at once. **Edit** opens any of them right there.
+4. Files from before stay in a list under the first step. Open one to look back, change its entries or undo it.
 
 If a column is unclear, the page asks which one holds the date and the amount. **Undo the import** removes the whole file again.
 

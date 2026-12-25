@@ -49,7 +49,7 @@ describe('Excel', () => {
   })
   test('the file can be imported again', async () => {
     const table = tableIn((await readBack(nov)) as never)!
-    expect(guessFields(table)).toEqual(['day', 'name', 'kind', 'category', 'none', 'amount', 'account', 'none', 'none'])
+    expect(guessFields(table)).toEqual(['day', 'name', 'kind', 'category', 'none', 'amount', 'account', 'none', 'note'])
     const rows = readRows({ ledger: { ...nov, transactions: [] }, today: TODAY, table, fields: guessFields(table), plainKind: 'expense', accountFor: {}, chosen: {} })
     expect(rows.filter((row) => !row.problem)).toHaveLength(49)
   })

@@ -31,7 +31,7 @@ export function listEntries(ledger: Ledger, period: Period, filter: EntryFilter,
   const words = filter.search.trim().toLowerCase()
   const isFound = (entry: Transaction) =>
     !words ||
-    [entry.name, shown.entry(entry), ...[categories.get(entry.category_id!), accounts.get(entry.account_id), accounts.get(entry.to_account_id!)].flatMap((row) => (row ? [row.name, shown.name(row.name)] : []))]
+    [entry.name, shown.entry(entry), entry.note ?? '', ...[categories.get(entry.category_id!), accounts.get(entry.account_id), accounts.get(entry.to_account_id!)].flatMap((row) => (row ? [row.name, shown.name(row.name)] : []))]
       .some((name) => name.toLowerCase().includes(words))
   const isOnAccount = (entry: Transaction) => filter.accountId === null || entry.account_id === filter.accountId || entry.to_account_id === filter.accountId
 

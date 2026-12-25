@@ -2,7 +2,7 @@ import { isLikeDay, readAmount, textOf, type Cell } from './cells'
 import words from './column-words.json'
 
 /** What a column of a file can be. */
-export const FIELDS = ['day', 'name', 'category', 'amount', 'moneyIn', 'moneyOut', 'kind', 'account', 'none'] as const
+export const FIELDS = ['day', 'name', 'category', 'amount', 'moneyIn', 'moneyOut', 'kind', 'account', 'note', 'none'] as const
 export type Field = (typeof FIELDS)[number]
 export type Table = { header: string[]; rows: Cell[][] }
 

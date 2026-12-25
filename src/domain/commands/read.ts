@@ -25,6 +25,8 @@ export function read(input: object) {
     refuseIf([...text].length > max, msg('Use up to {max} characters.'), { max }, field)
     return text || null
   }
+  /** For a form that can leave a text out, which then stays as it is. */
+  const changedText = <F extends string>(field: F, max: number) => (value(field) === undefined ? {} : { [field]: optionalText(field, max) })
   const id = (field: string) => {
     const n = value(field)
     if (typeof n !== 'number' || !Number.isSafeInteger(n)) throw new RuleError(msg('Choose one.'), {}, field)
@@ -42,6 +44,7 @@ export function read(input: object) {
       return text
     },
     optionalText,
+    changedText,
     amount: (field: string, options?: Parameters<typeof parseAmount>[1]): Satang => about(field, () => parseAmount(String(value(field) ?? ''), options)),
     /** Left empty means no amount, which is not the same as 0. */
     optionalAmount: (field: string): Satang | null => {

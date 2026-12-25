@@ -53,7 +53,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const rows = useMemo(() => (missingFields(fields).length || isTooLong || mustSay ? [] : readRows({ ledger, today, table, fields, plainKind: plainKind ?? 'expense', accountFor, categoryFor, firstCategories, chosen, nameOf, model })), [ledger, today, table, isTooLong, mustSay, fields, plainKind, accountFor, categoryFor, firstCategories, chosen, nameOf, model])
   const ready = useMemo(() => rows.filter((row) => !row.problem).sort((a, b) => Number(b.isUnsure) - Number(a.isUnsure)), [rows])
   const left = rows.filter((row) => row.problem)
-  const input = useMemo(() => ({ fileName: file.name, lastBatchId: lastBatch(ledger), rows: ready.map((row) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId })) }), [file.name, ledger, ready])
+  const input = useMemo(() => ({ fileName: file.name, lastBatchId: lastBatch(ledger), rows: ready.map((row) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId, note: row.note })) }), [file.name, ledger, ready])
   const after = useMemo(() => (input.rows.length ? applyChanges(ledger, importEntries(ledger, input, today)) : ledger), [ledger, input, today])
 
   const changeColumns = (next: Field[]) => {
@@ -171,6 +171,7 @@ function fieldName(t: ReturnType<typeof useI18n>['t'], field: Field) {
     case 'moneyOut': return t('Money out')
     case 'kind': return t('Income or spending')
     case 'account': return t('Paid from')
+    case 'note': return t('Note')
     case 'none': return t('Do not use')
   } // prettier-ignore
 }

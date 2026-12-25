@@ -1,0 +1,9 @@
+.line-form { margin: 2px 0 0.875rem; }
+.line-form h3 { margin-bottom: 0.75rem; font-weight: 600; }
+.line-form .form-end > .warns { margin-right: auto; }
+.line-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.375rem, 100%), 1fr)); gap: 0.875rem; }
+.line-fields > .is-whole { grid-column: 1 / -1; }
+@media (prefers-reduced-motion: no-preference) {
+  .line-form { animation: open-line 0.24s var(--ease-out); }
+}
+@keyframes open-line { from { opacity: 0; transform: translateY(-0.875rem) scale(0.98); } }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
-import { editAdjustment, deleteEntry } from '@/domain/commands/entries'
+import { deleteEntry, editAdjustment, editEntry } from '@/domain/commands/entries'
 import { addLoan, editLoan, editRepayment, repayLoan } from '@/domain/commands/loans'
 import { accountBalances } from '@/domain/ledger'
 import { daysLate, loanStates } from '@/domain/loans'
@@ -126,4 +126,25 @@ test('a balance adjustment keeps its direction', () => {
   const after = applyChanges(ledger, editAdjustment(ledger, { opened, name: 'Lost', amount: '80', accountId: ACCOUNT.Cash }))
   expect(after.transactions.at(-1)).toMatchObject({ name: 'Lost', amount: -80 * B, account_id: ACCOUNT.Cash, kind: 'adjustment' })
   expect(applyChanges(ledger, deleteEntry(ledger, { id: 900 })).transactions).toHaveLength(57)
+})
+describe('TXN-43 every kind of entry can have a note', () => {
+  const NOTE = 'By PromptPay\nThe rest in December'
+  const adjusted = entry({ id: 900, kind: 'adjustment', name: 'Balance adjustment', amount: -50 * B, category_id: null })
+  const spent = nov.transactions.find((e) => e.name === 'Groceries' && e.amount === 190 * B)!
+  const ledger = { ...nov, transactions: [...nov.transactions, adjusted] }
+  const forms = {
+    expense: [spent, (note?: string, opened = spent) => editEntry(ledger, { opened, kind: opened.kind, name: opened.name, amount: '190', categoryId: opened.category_id, accountId: opened.account_id, day: opened.happened_on, note: note ?? opened.note ?? '' }, '2026-11-22')],
+    adjustment: [adjusted, (note?: string, opened = adjusted) => editAdjustment(ledger, { opened, name: opened.name, amount: '50', accountId: opened.account_id, note })],
+    loan: [start!, (note?: string, opened = start!) => editLoan(ledger, { opened: loan, start: opened, person: loan.person, reason: loan.reason ?? '', amount: '500', accountId: opened.account_id, note })],
+    repayment: [repayments[0]!, (note?: string, opened = repayments[0]!) => editRepayment(ledger, { opened, amount: '200', accountId: opened.account_id, note })],
+  } as const
+  test.each(Object.entries(forms))('%s', (_, [was, change]) => {
+    const find = (after: typeof ledger) => after.transactions.find((e) => e.id === was.id)!
+    const noted = applyChanges(ledger, change(NOTE))
+    expect(find(noted)).toEqual({ ...was, note: NOTE })
+    // a form without a box for it leaves it as it is
+    expect(change(undefined, find(noted)).every((c) => c.op !== 'update' || !('note' in c.set) || c.set.note === NOTE)).toBe(true)
+    expect(find(applyChanges(noted, change(' ', find(noted)))).note).toBeNull()
+    expect(refusal(() => change('x'.repeat(501)))).toBe('Use up to {max} characters.')
+  })
 })

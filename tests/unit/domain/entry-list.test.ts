@@ -32,6 +32,10 @@ describe('the list of a month', () => {
   test('TXN-30 search ignores capital letters', () => {
     expect(list({ search: ' bts ' }).entries).toHaveLength(7)
   })
+  test('TXN-44 search finds a note', () => {
+    const transactions = nov.transactions.map((e) => (e.name === 'Groceries' && e.happened_on === '2026-11-21' ? { ...e, note: 'Eggs and rice, enough for a week' } : e))
+    expect(list({ search: 'Enough for' }, { ...nov, transactions }).entries.map((e) => e.name)).toEqual(['Groceries'])
+  })
   test('THA-15 search finds part of a Thai name', () => {
     const transactions = nov.transactions.map((e, i) => (i ? e : { ...e, name: 'ข้าวมันไก่' }))
     expect(list({ search: 'มันไก่' }, { ...nov, transactions }).entries).toHaveLength(1)

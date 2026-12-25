@@ -1,4 +1,5 @@
 import type { Change } from '../changes'
+import { NOTE_LENGTH } from '../entries'
 import { msg, refuseIf, RuleError } from '../errors'
 import { isShare, loanEntryName, loanStates, PERSON_LENGTH, REASON_LENGTH, repayKind, startKind } from '../loans'
 import { bahtOf } from '../money'
@@ -42,15 +43,15 @@ export function addLoan(ledger: Ledger, input: LoanInput & { direction: Loan['di
     { op: 'insert', table: 'transactions', rows: [entry], refs: { loan_id: 'loan' } },
   ]
 }
-/** Changes a loan together with the entry that started it. Without a `dueOn` its date stays. */
-export function editLoan(ledger: Ledger, input: LoanInput & { opened: Loan; start: Transaction }): Change[] {
+/** Changes a loan together with the entry that started it. Without a `dueOn` its date stays, and without a `note` the note. */
+export function editLoan(ledger: Ledger, input: LoanInput & { opened: Loan; start: Transaction; note?: string }): Change[] {
   const { opened, start } = input
   const { total, left, start: now } = stateOf(ledger, opened?.id)
   if (!now || now.id !== start?.id) throw new RuleError(GONE)
   const form = read(input)
   const amount = form.amount('amount')
   refuseIf(amount < total - left, msg('{amount} of this is already paid back, so it cannot be less than that.'), { amount: bahtOf(total - left) }, 'amount')
-  const entry = edit('transactions', start, { amount, account_id: accountIn(ledger, input, start) })
+  const entry = edit('transactions', start, { amount, account_id: accountIn(ledger, input, start), ...form.changedText('note', NOTE_LENGTH) })
   const date = input.dueOn === undefined ? {} : { due_on: dueOnIn(input, start.happened_on) }
   // whose share of a subscription it is was decided there
   if (isShare(opened)) return [entry, ...(input.dueOn === undefined ? [] : [edit('loans', opened, date)])]
@@ -71,13 +72,14 @@ export function repayLoan(ledger: Ledger, input: { id: number; amount: string; a
   const account_id = activeAccount(ledger, read(input).id('accountId'), 'accountId').id
   return [insert('transactions', { happened_on, name: loanEntryName(loan, kind), kind, amount, account_id, loan_id: loan.id })]
 }
-export function editRepayment(ledger: Ledger, input: { opened: Transaction; amount: string; accountId: number }): Change[] {
+export function editRepayment(ledger: Ledger, input: { opened: Transaction; amount: string; accountId: number; note?: string }): Change[] {
   const { opened } = input
   const state = stateOf(ledger, find(ledger, 'transactions', opened?.id).loan_id!)
   const now = state.repayments.find((entry) => entry.id === opened.id)
   if (!now) throw new RuleError(GONE)
   const most = state.left + now.amount
-  const amount = read(input).amount('amount')
+  const form = read(input)
+  const amount = form.amount('amount')
   refuseIf(amount > most, msg('Only {amount} was left to pay back.'), { amount: bahtOf(most) }, 'amount')
-  return [edit('transactions', opened, { amount, account_id: accountIn(ledger, input, opened) })]
+  return [edit('transactions', opened, { amount, account_id: accountIn(ledger, input, opened), ...form.changedText('note', NOTE_LENGTH) })]
 }

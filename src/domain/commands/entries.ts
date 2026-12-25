@@ -68,7 +68,7 @@ export function deleteEntry(ledger: Ledger, input: { id: number }): Change[] {
   return [started ? remove('loans', started.loan.id) : remove('transactions', entry.id)]
 }
 /** What a counted balance was off by. It keeps its direction. */
-export function editAdjustment(ledger: Ledger, input: { opened: Transaction; name: string; amount: string; accountId: number }): Change[] {
+export function editAdjustment(ledger: Ledger, input: { opened: Transaction; name: string; amount: string; accountId: number; note?: string }): Change[] {
   const { opened } = input
   refuseIf(find(ledger, 'transactions', opened?.id).kind !== 'adjustment', msg('This entry cannot be changed here.'))
   const form = read(input)
@@ -79,6 +79,7 @@ export function editAdjustment(ledger: Ledger, input: { opened: Transaction; nam
       name: form.optionalText('name', NAME_LENGTH) ?? opened.name,
       amount: opened.amount < 0 ? -amount : amount,
       account_id: accountId === opened.account_id ? accountId : activeAccount(ledger, accountId, 'accountId').id,
+      ...form.changedText('note', NOTE_LENGTH),
     }),
   ]
 }

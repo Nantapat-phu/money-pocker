@@ -9,6 +9,7 @@ import { useTyped } from '@/ui/row-opener'
 import { useSave } from '../site/use-save'
 import { DeleteEntry } from './delete-entry'
 import { useRefusal } from './use-refusal'
+import './line-form.css'
 
 type Props<N extends CommandName> = {
   entry: Transaction
