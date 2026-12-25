@@ -1243,7 +1243,7 @@ export const th: Record<string, string> = {
   "Clear all": "ล้างทั้งหมด",
   "Undo": "เลิกทำ",
   "Dismiss: {name}": "ปิด: {name}",
-  "Nothing new. Alerts show here and in your email.": "ยังไม่มีเรื่องใหม่ เรื่องที่ต้องรู้จะขึ้นตรงนี้และส่งไปทางอีเมล",
+  "Nothing new. Alerts show here, and in your email once you turn that on in Settings.": "ยังไม่มีเรื่องใหม่ เรื่องที่ต้องรู้จะขึ้นตรงนี้ ถ้าอยากได้ทางอีเมลด้วย เปิดได้ในตั้งค่า",
   "Student": "นักศึกษา",
   "Working": "คนทำงาน",
   "About you": "เกี่ยวกับคุณ",

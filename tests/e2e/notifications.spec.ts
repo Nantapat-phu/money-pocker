@@ -35,7 +35,7 @@ test('NOT-14 Clear all can be undone, without what was dismissed before', async 
   const before = await bell.getByRole('listitem').count()
   await bell.getByRole('button', { name: /^Dismiss: Shopping/ }).click()
   await bell.getByRole('button', { name: 'Clear all' }).click()
-  await expect(bell.getByRole('status')).toHaveText('Nothing new. Alerts show here and in your email.')
+  await expect(bell.getByRole('status')).toHaveText('Nothing new. Alerts show here, and in your email once you turn that on in Settings.')
   await expect(count(page)).toBeHidden()
   await bell.getByRole('button', { name: 'Undo' }).click()
   await expect(bell.getByRole('listitem')).toHaveCount(before - 1)

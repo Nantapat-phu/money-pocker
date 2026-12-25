@@ -76,7 +76,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | M4 | Logging reminder | OVW-21, NOT-30, NOT-31, NOT-32 |
 | N1 | Profile and settings | LED-19, LED-21, TXN-32, SET-01, SET-02, SET-03, SET-04, SET-05, SET-06, SET-15, SET-18, SET-19 |
 | N2 | Profile and settings | NOT-20, SET-07, SET-08, SET-09, SET-10, THA-20 |
-| N3 | Profile and settings | NOT-16, NOT-33, NOT-34, NOT-35, NOT-36, SET-11, SET-16, SET-17 |
+| N3 | Profile and settings | NOT-16, NOT-33, NOT-34, NOT-35, NOT-36, SET-11, SET-16, SET-17, NOT-43 |
 | N4 | Profile and settings | LED-20, GES-09, GES-10, CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-06, CAT-07, CAT-08, CAT-09, CAT-10, CAT-11, CAT-12, CAT-13, CAT-14, CAT-15 |
 | N5 | Profile and settings | FCT-06, CAL-10, SET-12, SET-13 |
 | N6 | Profile and settings | SET-09, SET-14, WEB-03 |

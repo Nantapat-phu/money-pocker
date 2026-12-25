@@ -77,7 +77,7 @@ export function Bell() {
                 </AnimatePresence>
               )
             })}
-            {!alerts.length && <p className="sub bell-empty" role="status">{t('Nothing new. Alerts show here and in your email.')}</p>}
+            {!alerts.length && <p className="sub bell-empty" role="status">{t('Nothing new. Alerts show here, and in your email once you turn that on in Settings.')}</p>}
             {refused && <p className="form-error" role="alert">{refused}</p>}
           </>
         )}

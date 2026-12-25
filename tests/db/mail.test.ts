@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, test } from 'vitest'
 import type { AlertKey } from '@/domain/alerts'
+import { EMPTY_LEDGER } from '@/domain/empty-ledger'
 import type { Notification } from '@/domain/types'
 import { dailyRound, eveningRound, type Post } from '@/features/mail/rounds'
 import type { Call } from '@/lib/call'
@@ -20,11 +21,13 @@ const call: Call = async (name, input) => {
   const values = Object.values(input).map((value) => (name === 'claim_mail' && Array.isArray(value) ? JSON.stringify(value) : value))
   return (await asService<{ r: unknown }>(`select ${FUNCTIONS[name]} r`, values))[0]!.r
 }
-/** A user with an address, and a post office that only looks after this one. */
-async function mailUser() {
+const turnOn = (user: string) => asAdmin('update public.profiles set email_limits = true, email_payments = true, email_loans = true where user_id = $1', [user])
+/** A user with an address, and a post office that only looks after this one. Mail about limits, payments and loans is on. */
+async function mailUser({ isNew = false } = {}) {
   const user = await newUser()
   await asAdmin('update auth.users set email = $2, email_confirmed_at = now() where id = $1', [user, `${user}@example.com`])
   await asAdmin(`update public.profiles set created_at = '2026-01-01' where user_id = $1`, [user])
+  if (!isNew) await turnOn(user)
   const posts: Post[] = []
   const store = mailStore(call)
   const onlyThis = { ...store, people: async (now: Date) => (await store.people(now)).filter((person) => person.id === user) }
@@ -89,6 +92,20 @@ describe('scheduled mail', () => {
     await Promise.all([1, 2].map(() => dailyRound(tools(at(`${day}01`, '19:00')))))
     await dailyRound(tools(at(`${day}02`, '19:00')))
     expect(posts.map((post) => [post.subject, post.attachments?.length])).toEqual([['Your Money Pocker backup', 1]])
+  })
+  test('NOT-43 every kind of mail is off until the user turns it on', async () => {
+    const { user, id, posts, tools } = await mailUser({ isNew: true })
+    await run(user, 'setSpendingLimit', { categoryId: id.Shopping!, amount: '500', opened: null }, '2026-11-02')
+    await spend(user, id, '690', '2026-11-20')
+    for (const time of ['20:30', '21:00']) await eveningRound(tools(at('2026-11-22', time)))
+    await dailyRound(tools(at('2026-11-22', '19:00')))
+    expect(posts).toEqual([])
+    const { profile } = await load(user)
+    // the demo and the database start the same, apart from the unit of money
+    expect(profile).toEqual({ ...EMPTY_LEDGER.profile, display_name: profile.display_name, saving_goal: 1000 })
+    await turnOn(user)
+    await dailyRound(tools(at('2026-11-23', '19:00')))
+    expect(posts).toHaveLength(1)
   })
   test('the evening round knows what was logged and what went out', async () => {
     const { user, id, posts, tools, store } = await mailUser()

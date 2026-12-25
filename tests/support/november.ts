@@ -45,7 +45,8 @@ export function november(): Ledger {
   const c = CATEGORY
   return {
     ...EMPTY_LEDGER,
-    profile: { ...EMPTY_LEDGER.profile, display_name: 'Pocker' },
+    // somebody who turned on every mail
+    profile: { ...EMPTY_LEDGER.profile, display_name: 'Pocker', email_log_reminder: true, email_summary: true, email_limits: true, email_payments: true, email_loans: true },
     paydays: [{ day: 1 }, { day: 20 }],
     // starting balances that give the approved balances on 22 November
     accounts: [

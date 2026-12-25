@@ -149,7 +149,7 @@ If a column is unclear, the page asks which one holds the date and the amount. *
 
 Profile has the name, the picture, the saving goal and the paydays. Deleting the account is in a card of its own at the bottom, offers a copy of the data first and says that it can't be undone.
 
-Settings starts with the categories, since that is what people change most. Below are the email alerts, a backup file every month or every few months, the language, the size of the site, and the days on which a week and a month start. Emails have their own language setting.
+Settings starts with the categories, since that is what people change most. Below are the email alerts, which are all off until somebody ticks the ones they want, a backup file every month or every few months, the language, the size of the site, and the days on which a week and a month start. Emails have their own language setting.
 
 ## What we store and Terms
 

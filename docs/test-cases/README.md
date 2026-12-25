@@ -1,6 +1,6 @@
 # Test cases
 
-552 test cases for Money Pocker. 456 of them were written before any website code, and 96 came later, each before the change it belongs to. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+553 test cases for Money Pocker. 456 of them were written before any website code, and 97 came later, each before the change it belongs to. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
@@ -17,7 +17,7 @@
 | [Installments](installments.md) | INS | 10 |
 | [Upcoming page](calendar.md) | CAL | 15 |
 | [Borrow and lend](loans.md) | LON | 13 |
-| [Notifications and reminders](notifications.md) | NOT | 42 |
+| [Notifications and reminders](notifications.md) | NOT | 43 |
 | [Reports](reports.md) | RPT | 24 |
 | [Import data](import.md) | IMP | 39 |
 | [Feedback](feedback.md) | FBK | 12 |
@@ -38,7 +38,7 @@
 |---|---|---:|---|
 | unit | Vitest on `src/domain` and on server code with the outside service replaced | 312 | No |
 | py | pytest on `ml/` and `api/` | 7 | No |
-| db | A local PostgreSQL 16 with the project's schema | 40 | No |
+| db | A local PostgreSQL 16 with the project's schema | 41 | No |
 | demo | Playwright on the demo, plus the signed-in pages with a local database | 177 | No |
 | check | A person or a script reads the result | 8 | Some |
 | live | The deployed site with real sign in | 8 | Yes, so these wait |
