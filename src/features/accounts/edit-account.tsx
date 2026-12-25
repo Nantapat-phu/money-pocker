@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { holdsMoney } from '@/domain/accounts'
+import { holdsMoney } from '@/domain/ledger/accounts'
 import type { Account } from '@/domain/types'
 import { useI18n, useNameBox } from '@/i18n/provider'
-import { Dialog } from '@/ui/dialog'
-import { Field, FormError } from '@/ui/field'
+import { Dialog } from '@/ui/controls/dialog'
+import { Field, FormError } from '@/ui/controls/field'
 import { useSave } from '../site/use-save'
 
 export function EditAccount({ account, onClose }: { account: Account; onClose: () => void }) {

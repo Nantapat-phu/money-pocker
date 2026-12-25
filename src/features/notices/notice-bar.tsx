@@ -1,6 +1,6 @@
 'use client'
 
-import { noticesOn, type Notice } from '@/domain/notices'
+import { noticesOn, type Notice } from '@/domain/reports/notices'
 import type { Day } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { NOTICES } from './notices'

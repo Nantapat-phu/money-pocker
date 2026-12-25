@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import { BAHT } from '@/domain/money'
-import { monthlySpending, spendingTrend } from '@/domain/trends'
+import { monthlySpending, spendingTrend } from '@/domain/insights/trends'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
-import { HowTitle } from '@/ui/how'
+import { HowTitle } from '@/ui/controls/how'
 import { DIRECTION_NAMES } from '../goals/category-trends'
 import { useSite } from '../site/site-provider'
 

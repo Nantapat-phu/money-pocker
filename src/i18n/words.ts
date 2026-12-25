@@ -1,4 +1,4 @@
-import { STARTER_CATEGORIES } from '@/domain/starter-categories'
+import { STARTER_CATEGORIES } from '@/domain/ledger/starter-categories'
 import { dateFormats, type DateFormats } from './format'
 import { translator, type Dictionary, type Language, type Translate } from './translate'
 

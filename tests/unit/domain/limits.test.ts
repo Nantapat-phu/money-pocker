@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
-import { limitIn, setLimit } from '@/domain/limits'
+import { limitIn, setLimit } from '@/domain/insights/limits'
 import { B, CATEGORY, november } from '../../support/november'
 
 const Food = CATEGORY.Food!

@@ -1,4 +1,4 @@
-import { totalOf } from '../ledger'
+import { totalOf } from '../ledger/ledger'
 import type { Day, ImportBatch, Ledger, Transaction } from '../types'
 
 /** The entries of one file, the newest first. A balance that was put right after the import goes with the file, but is not in it. */

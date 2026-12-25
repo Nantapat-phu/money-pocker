@@ -1,6 +1,6 @@
-import type { Alert } from '@/domain/alerts'
+import type { Alert } from '@/domain/reports/alerts'
 import { msg } from '@/domain/errors'
-import type { DueKind } from '@/domain/schedule'
+import type { DueKind } from '@/domain/calendar/schedule'
 import { baht, bahtOf } from '@/i18n/format'
 import type { Words } from '@/i18n/words'
 import type { Section } from '../site/sections'

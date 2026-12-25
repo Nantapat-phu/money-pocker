@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { coinPath } from '@/ui/coin-path'
+import { coinPath } from '@/ui/page/coin-path'
 
 test('WEB-22 a coin flies in one smooth arc', () => {
   const { duration, points } = coinPath({ side: 140, rise: 200, drop: 250 })

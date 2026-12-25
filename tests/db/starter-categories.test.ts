@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'vitest'
-import { STARTER_CATEGORIES } from '@/domain/starter-categories'
+import { STARTER_CATEGORIES } from '@/domain/ledger/starter-categories'
 import { closePool, load, newUser } from './client'
 
 afterAll(closePool)

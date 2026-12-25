@@ -1,5 +1,5 @@
-import type { CutPlan, Left, trySpending } from '@/domain/cut-plan'
-import type { Outlook } from '@/domain/forecast'
+import type { CutPlan, Left, trySpending } from '@/domain/insights/cut-plan'
+import type { Outlook } from '@/domain/insights/forecast'
 
 /** What the cards with sliders share, so that they always say the same. */
 export type Trial = {

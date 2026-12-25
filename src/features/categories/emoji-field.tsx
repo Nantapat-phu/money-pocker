@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from 'react'
 import { useT } from '@/i18n/provider'
 import { Icon } from '@/ui/icon'
-import { moveInGrid } from '@/ui/move-in-grid'
+import { moveInGrid } from '@/ui/controls/move-in-grid'
 import { EMOJI } from './emoji'
 
 /** The emoji of a category, and a panel to search for another one. */

@@ -216,6 +216,8 @@ test('WEB-26 a chosen button keeps the color of its words under the mouse', asyn
   let found = 0
   for (const section of SECTIONS) {
     await openDemo(page, section)
+    // how often a mail comes can only be chosen once it is on
+    if (section === 'settings') for (const mail of ['Money summary', 'Backup file']) await page.getByRole('checkbox', { name: mail }).check()
     for (const button of await page.locator('.segmented button[aria-pressed="true"]:enabled:visible').all()) {
       await page.mouse.move(0, 0)
       const before = await button.evaluate(color)

@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
-import { everyDay } from '@/domain/report'
+import { everyDay } from '@/domain/reports/report'
 import { useI18n } from '@/i18n/provider'
-import { Cards } from '@/ui/cards'
-import { FormError } from '@/ui/field'
+import { Cards } from '@/ui/page/cards'
+import { FormError } from '@/ui/controls/field'
 import { ExportButton } from '../reports/export-button'
 import { signOut } from '../auth/actions'
 import { useSite } from '../site/site-provider'

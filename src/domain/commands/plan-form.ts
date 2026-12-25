@@ -1,6 +1,6 @@
 import type { Change } from '../changes'
 import { msg, refuseIf } from '../errors'
-import { PLAN_NAME_LENGTH } from '../plans'
+import { PLAN_NAME_LENGTH } from '../calendar/plans'
 import type { Day, Ledger, Transaction } from '../types'
 import { activeAccount, insert, spentOn } from './find'
 import { pastDay, read } from './read'

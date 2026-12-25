@@ -1,8 +1,8 @@
 import { daysInMonth, makeDay, yearOf } from '../dates'
 import { msg, refuseIf, RuleError } from '../errors'
-import words from '../line-words.json'
+import words from '../reading/line-words.json'
 import { BAHT, MAX_AMOUNT, parseAmount } from '../money'
-import { MONTH, monthNamed, westernDigits, yearIn } from '../read-line'
+import { MONTH, monthNamed, westernDigits, yearIn } from '../reading/read-line'
 import type { Day, Satang } from '../types'
 
 /** One box of a file. */

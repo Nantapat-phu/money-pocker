@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import Papa from 'papaparse'
 import { describe, expect, test } from 'vitest'
-import { guessCategory, type NameModel } from '@/domain/guess-category'
-import nameModel from '@/domain/name-model.json'
-import { sureness } from '@/domain/name-model'
+import { guessCategory, type NameModel } from '@/domain/reading/guess-category'
+import nameModel from '@/domain/reading/name-model.json'
+import { sureness } from '@/domain/reading/name-model'
 import type { Ledger } from '@/domain/types'
 import { entry, november } from '../../support/november'
 

@@ -6,6 +6,20 @@ Every calculation on the site, as plain functions. Nothing here imports React, t
 - **Days** are text such as `'2026-11-22'`, in Thai time. No function reads the clock. The caller says what day it is.
 - **A ledger** is everything one user has: accounts, categories, entries, loans and so on.
 
+## Where to look
+
+| Folder | What it works out |
+|---|---|
+| [`ledger`](ledger) | What has happened: balances, entries, loans, categories |
+| [`calendar`](calendar) | What is still to be paid: bills, subscriptions, installments |
+| [`insights`](insights) | What it means: the forecast, limits, trends and what to cut |
+| [`commands`](commands) | What a user can change |
+| [`reading`](reading) | One typed line into an entry, and a name into a category |
+| [`import`](import) | A CSV or Excel file into entries |
+| [`reports`](reports) | What is told outside the pages: alerts, emails, statements, pictures |
+
+The files beside them are what all of these share, such as money, days and the types.
+
 ## Reading and changing
 
 Reading is a function of the ledger and the day, such as the balance, the forecast or what is due.

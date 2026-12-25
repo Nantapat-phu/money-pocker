@@ -2,12 +2,12 @@
 
 import { useMemo } from 'react'
 import { periodOf, shiftPeriod } from '@/domain/periods'
-import { biggest, categoryTrends, type Direction } from '@/domain/trends'
+import { biggest, categoryTrends, type Direction } from '@/domain/insights/trends'
 import { msg } from '@/domain/errors'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
-import { HowTitle } from '@/ui/how'
+import { HowTitle } from '@/ui/controls/how'
 import { useSite } from '../site/site-provider'
 
 export const DIRECTION_NAMES: Record<Direction, string> = { up: msg('Going up'), down: msg('Going down'), steady: msg('Steady') }

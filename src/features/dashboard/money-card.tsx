@@ -2,13 +2,13 @@
 
 import Link from 'next/link'
 import { useMemo } from 'react'
-import { activeAccounts } from '@/domain/accounts'
-import { accountBalances } from '@/domain/ledger'
-import { loanStates, owedTotals } from '@/domain/loans'
+import { activeAccounts } from '@/domain/ledger/accounts'
+import { accountBalances } from '@/domain/ledger/ledger'
+import { loanStates, owedTotals } from '@/domain/ledger/loans'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
-import { HowTitle } from '@/ui/how'
+import { HowTitle } from '@/ui/controls/how'
 import { useSite } from '../site/site-provider'
 
 /** Where the balance is, and what is lent and borrowed. */

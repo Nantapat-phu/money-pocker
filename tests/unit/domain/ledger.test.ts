@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { todayInThailand } from '@/domain/dates'
-import { accountBalances, belowZero, dailyBalances, entriesIn, spendingByCategory, totalBalance, totalOf, wantsAndNeeds } from '@/domain/ledger'
+import { accountBalances, belowZero, dailyBalances, entriesIn, spendingByCategory, totalBalance, totalOf, wantsAndNeeds } from '@/domain/ledger/ledger'
 import { periodOf } from '@/domain/periods'
 import type { Ledger, Transaction } from '@/domain/types'
 import { ACCOUNT, B, CATEGORY, entry, november } from '../../support/november'

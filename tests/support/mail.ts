@@ -1,6 +1,6 @@
-import type { AlertKey } from '@/domain/alerts'
+import type { AlertKey } from '@/domain/reports/alerts'
 import { addDays, todayInThailand } from '@/domain/dates'
-import type { MailPerson } from '@/domain/due-mail'
+import type { MailPerson } from '@/domain/reports/due-mail'
 import type { Day, Ledger, Notification } from '@/domain/types'
 import type { MailStore, Post } from '@/features/mail/rounds'
 

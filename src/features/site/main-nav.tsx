@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useT } from '@/i18n/provider'
-import { useSlidingPill } from '@/ui/use-sliding-pill'
+import { useSlidingPill } from '@/ui/hooks/use-sliding-pill'
 import { isReady } from './pages'
 import { SECTIONS, type Section } from './sections'
 import { useSite } from './site-provider'

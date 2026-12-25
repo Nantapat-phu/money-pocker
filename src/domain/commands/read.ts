@@ -1,5 +1,5 @@
 import { isDay } from '../dates'
-import { IN_FUTURE } from '../entries'
+import { IN_FUTURE } from '../ledger/entries'
 import { msg, refuseIf, RuleError } from '../errors'
 import { parseAmount } from '../money'
 import type { Day, Satang } from '../types'

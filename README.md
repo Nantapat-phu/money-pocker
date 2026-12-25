@@ -179,7 +179,8 @@ There are 553 test cases now. The ones added later are there because somebody fo
 | `src/app` | The addresses of the site, and the endpoints the schedule calls |
 | `src/features` | One folder for each part of the site, such as `goals` or `loans` |
 | [`src/domain`](src/domain/README.md) | The calculations and the commands |
-| `src/ui`, `src/styles` | Shared controls, colours and sizes |
+| `src/ui`, `src/styles` | Shared controls, charts, colours and sizes |
+| `src/lib` | The way to Supabase, Gmail and the model |
 | `src/i18n` | The Thai translation |
 | [`ml`](ml/README.md), `api` | The two models, their training data and the forecast endpoint |
 | [`supabase`](supabase/README.md) | The database, one step at a time |

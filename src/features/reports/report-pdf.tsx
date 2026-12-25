@@ -1,5 +1,5 @@
 import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
-import type { Report } from '@/domain/report'
+import type { Report } from '@/domain/reports/report'
 import { sum } from '@/domain/money'
 import type { Day, Satang } from '@/domain/types'
 import { baht } from '@/i18n/format'

@@ -1,4 +1,4 @@
-import type { Mood } from '@/domain/mood'
+import type { Mood } from '@/domain/insights/mood'
 import { brushOn } from './brush'
 import { PICTURES, type Style, type Things } from './pictures'
 

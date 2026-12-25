@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import Papa from 'papaparse'
 import { EMPTY_LEDGER } from '@/domain/empty-ledger'
-import { STARTER_CATEGORIES } from '@/domain/starter-categories'
+import { STARTER_CATEGORIES } from '@/domain/ledger/starter-categories'
 import type { Ledger, Transaction } from '@/domain/types'
 
 export const B = 100 // satang in a baht

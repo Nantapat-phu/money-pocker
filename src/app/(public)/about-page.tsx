@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { BackLink } from '@/ui/back-link'
-import { Brand } from '@/ui/brand'
-import { Footer } from '@/ui/footer'
+import { BackLink } from '@/ui/controls/back-link'
+import { Brand } from '@/ui/page/brand'
+import { Footer } from '@/ui/page/footer'
 import './about-page.css'
 
 /** The frame of the pages about the site itself, which anyone can read. */

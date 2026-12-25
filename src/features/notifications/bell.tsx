@@ -3,14 +3,14 @@
 import { AnimatePresence, motion } from 'motion/react'
 import Link from 'next/link'
 import { useMemo, useRef, useState } from 'react'
-import { alertGroup, keyOf, newAlerts, partOfKey, type Alert } from '@/domain/alerts'
+import { alertGroup, keyOf, newAlerts, partOfKey, type Alert } from '@/domain/reports/alerts'
 import { useI18n } from '@/i18n/provider'
 import { Icon } from '@/ui/icon'
-import { usePopover } from '@/ui/use-popover'
+import { usePopover } from '@/ui/hooks/use-popover'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { alertText, GROUPS } from './alert-text'
-import '@/ui/picker.css'
+import '@/ui/controls/picker.css'
 import './bell.css'
 
 /** What needs a look, on every page. It is worked out here, so it is right also when no mail could be sent. */

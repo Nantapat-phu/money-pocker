@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useI18n } from '@/i18n/provider'
-import type { Range } from '@/domain/report'
+import type { Range } from '@/domain/reports/report'
 import { ExportDialog } from './export-dialog'
 
 type Props = { /** The days that are chosen at first. */ range: Range; label?: string }

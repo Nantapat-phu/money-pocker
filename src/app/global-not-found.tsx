@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { MessagePage } from '@/ui/message-page'
-import { RootDocument } from '@/ui/root-document'
+import { MessagePage } from '@/ui/page/message-page'
+import { RootDocument } from '@/ui/page/root-document'
 
 export const metadata: Metadata = { title: 'Page not found | Money Pocker', icons: '/logo.svg' }
 

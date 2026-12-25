@@ -1,4 +1,4 @@
-import { alertsOf, keyOf, partOfKey, type AlertKey } from '../alerts'
+import { alertsOf, keyOf, partOfKey, type AlertKey } from '../reports/alerts'
 import type { Change } from '../changes'
 import type { Day, Ledger } from '../types'
 import { insert } from './find'

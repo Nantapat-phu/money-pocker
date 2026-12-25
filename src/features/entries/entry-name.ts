@@ -1,5 +1,5 @@
-import { loanEntryTitle } from '@/domain/loans'
-import { SHARE_NAME, sharedPlanOf } from '@/domain/plans'
+import { loanEntryTitle } from '@/domain/ledger/loans'
+import { SHARE_NAME, sharedPlanOf } from '@/domain/calendar/plans'
 import type { Loan, Transaction } from '@/domain/types'
 import type { Words } from '@/i18n/words'
 

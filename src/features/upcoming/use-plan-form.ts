@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { mainAccount } from '@/domain/accounts'
+import { mainAccount } from '@/domain/ledger/accounts'
 import type { Ledger } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { useSite } from '../site/site-provider'

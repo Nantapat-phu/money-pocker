@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { accountBalances } from '@/domain/ledger'
+import { accountBalances } from '@/domain/ledger/ledger'
 import { baht } from '@/domain/money'
 import type { Transaction } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
-import { Dialog } from '@/ui/dialog'
+import { Dialog } from '@/ui/controls/dialog'
 import { AdjustBalance } from '../accounts/adjust-balance'
 import { useSite } from '../site/site-provider'
 

@@ -7,7 +7,7 @@ import { SiteProvider } from '@/features/site/site-provider'
 import { loadDictionary } from '@/i18n/translate'
 import { serverToday } from '@/lib/today'
 import { currentUser, loadLedger } from '@/lib/user-ledger'
-import { RootDocument } from '@/ui/root-document'
+import { RootDocument } from '@/ui/page/root-document'
 
 export { metadata, viewport } from '../metadata'
 

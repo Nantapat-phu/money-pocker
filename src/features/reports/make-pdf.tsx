@@ -1,6 +1,6 @@
 import { pdf } from '@react-pdf/renderer'
-import type { Report } from '@/domain/report'
-import type { Statement } from '@/domain/statement'
+import type { Report } from '@/domain/reports/report'
+import type { Statement } from '@/domain/reports/statement'
 import type { Day } from '@/domain/types'
 import { registerFonts, ReportPdf, type ReportWords } from './report-pdf'
 import { StatementPdf, type StatementWords } from './statement-pdf'

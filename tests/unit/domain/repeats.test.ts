@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { repeatingCosts } from '@/domain/repeats'
+import { repeatingCosts } from '@/domain/calendar/repeats'
 import type { Ledger } from '@/domain/types'
 import { B, CATEGORY, entry, november, TODAY } from '../../support/november'
 

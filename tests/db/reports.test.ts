@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'vitest'
-import { reportOf } from '@/domain/report'
+import { reportOf } from '@/domain/reports/report'
 import { entryCells } from '@/features/reports/excel'
 import { closePool, idsOf, ledgerOf, newUser, run } from './client'
 

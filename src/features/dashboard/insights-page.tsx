@@ -1,8 +1,8 @@
 'use client'
 
 import { useI18n } from '@/i18n/provider'
-import { Cards } from '@/ui/cards'
-import { MonthPicker } from '@/ui/month-picker'
+import { Cards } from '@/ui/page/cards'
+import { MonthPicker } from '@/ui/controls/month-picker'
 import { ActivityCard } from './activity-card'
 import { AnswersCard } from './answers-card'
 import { BalanceCard } from './balance-card'

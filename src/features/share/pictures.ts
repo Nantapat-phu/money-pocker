@@ -1,4 +1,4 @@
-import type { Wrap } from '@/domain/wrap'
+import type { Wrap } from '@/domain/reports/wrap'
 import type { Brush } from './brush'
 import type { Words } from './words'
 

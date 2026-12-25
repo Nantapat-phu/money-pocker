@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { alertsOf } from '@/domain/alerts'
-import { calendarIn, nextBillDay, nextInstallment, paymentsLeft, unpaidUntil, type Due } from '@/domain/schedule'
-import { entriesIn, totalOf } from '@/domain/ledger'
-import { splitPrice } from '@/domain/shares'
-import { loanStates, owedTotals } from '@/domain/loans'
+import { alertsOf } from '@/domain/reports/alerts'
+import { calendarIn, nextBillDay, nextInstallment, paymentsLeft, unpaidUntil, type Due } from '@/domain/calendar/schedule'
+import { entriesIn, totalOf } from '@/domain/ledger/ledger'
+import { splitPrice } from '@/domain/calendar/shares'
+import { loanStates, owedTotals } from '@/domain/ledger/loans'
 import { B, entry, november, refusal, TODAY } from '../../support/november'
 
 const nov = november()

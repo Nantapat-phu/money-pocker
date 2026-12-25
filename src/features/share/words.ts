@@ -1,7 +1,7 @@
 import { dayOfMonth } from '@/domain/dates'
 import { shiftPeriod } from '@/domain/periods'
 import type { Satang } from '@/domain/types'
-import type { SpentOn, Wrap } from '@/domain/wrap'
+import type { SpentOn, Wrap } from '@/domain/reports/wrap'
 import { baht, type DateFormats } from '@/i18n/format'
 import type { Translate } from '@/i18n/translate'
 

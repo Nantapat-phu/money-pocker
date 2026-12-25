@@ -1,8 +1,8 @@
 'use client'
 
 import { useI18n } from '@/i18n/provider'
-import { Dialog } from '@/ui/dialog'
-import { FormError } from '@/ui/field'
+import { Dialog } from '@/ui/controls/dialog'
+import { FormError } from '@/ui/controls/field'
 import { useSave } from '../site/use-save'
 
 type Props = { command: 'removeSubscription' | 'removeInstallment' | 'removeBill'; plan: { id: number; name: string }; onClose: () => void; onRemoved?: () => void }

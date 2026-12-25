@@ -1,6 +1,6 @@
 import { daysBetween, todayInThailand } from '@/domain/dates'
 import type { Day, Forecast, Ledger, Satang } from '@/domain/types'
-import { wantsHistory, type WantsHistory } from '@/domain/wants-history'
+import { wantsHistory, type WantsHistory } from '@/domain/insights/wants-history'
 import { forEveryone } from '@/lib/for-everyone'
 
 export type ForecastStore = {

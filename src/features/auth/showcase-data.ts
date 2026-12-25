@@ -1,6 +1,6 @@
 import { addDays, eachDay } from '@/domain/dates'
-import { outlook } from '@/domain/forecast'
-import { accountBalances, dailyBalances, entriesIn, totalOf } from '@/domain/ledger'
+import { outlook } from '@/domain/insights/forecast'
+import { accountBalances, dailyBalances, entriesIn, totalOf } from '@/domain/ledger/ledger'
 import { periodOf } from '@/domain/periods'
 import type { Category, Transaction } from '@/domain/types'
 import { sampleLedger } from '../demo/sample-ledger'

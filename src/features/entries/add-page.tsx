@@ -2,9 +2,9 @@
 
 import { useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
-import { effectOf } from '@/domain/entry-effect'
+import { effectOf } from '@/domain/ledger/entry-effect'
 import { useI18n } from '@/i18n/provider'
-import { Cards } from '@/ui/cards'
+import { Cards } from '@/ui/page/cards'
 import { CancelLink } from '../site/cancel-link'
 import { useSite } from '../site/site-provider'
 import { EntryEffect } from './entry-effect'

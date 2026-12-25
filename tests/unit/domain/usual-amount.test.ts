@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { timesUsual, usualAmount } from '@/domain/usual-amount'
+import { timesUsual, usualAmount } from '@/domain/ledger/usual-amount'
 import { B, CATEGORY, entry, november } from '../../support/november'
 
 const nov = november()

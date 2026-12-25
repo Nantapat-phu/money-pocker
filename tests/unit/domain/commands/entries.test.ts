@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import * as commands from '@/domain/commands/entries'
-import { accountBalances, entriesIn, spendingByCategory, totalBalance, totalOf, wantsAndNeeds } from '@/domain/ledger'
+import { accountBalances, entriesIn, spendingByCategory, totalBalance, totalOf, wantsAndNeeds } from '@/domain/ledger/ledger'
 import type { Ledger } from '@/domain/types'
 import { ACCOUNT, B, CATEGORY, november, refusal, TODAY } from '../../../support/november'
 

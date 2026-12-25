@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { activeAccounts } from '@/domain/accounts'
-import { cardDues, nextOn } from '@/domain/schedule'
+import { activeAccounts } from '@/domain/ledger/accounts'
+import { cardDues, nextOn } from '@/domain/calendar/schedule'
 import type { Account, Card } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { Icon } from '@/ui/icon'

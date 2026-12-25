@@ -3,7 +3,7 @@
     pip install -r requirements.txt
     python ml/train_name_model.py
 
-It writes src/domain/name-model.json, which the browser reads. No entry of any user is in it.
+It writes src/domain/reading/name-model.json, which the browser reads. No entry of any user is in it.
 """
 
 import csv
@@ -15,10 +15,10 @@ from sklearn.linear_model import LogisticRegression
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "ml" / "data"
-WORDS = ROOT / "src" / "domain" / "category-words.json"
-MODEL = ROOT / "src" / "domain" / "name-model.json"
+WORDS = ROOT / "src" / "domain" / "reading" / "category-words.json"
+MODEL = ROOT / "src" / "domain" / "reading" / "name-model.json"
 INCOME = {"Allowance", "Wages", "Gift", "Other"}  # few enough for the word list alone
-SURE_ENOUGH = 0.45  # the same as in src/domain/guess-category.ts
+SURE_ENOUGH = 0.45  # the same as in src/domain/reading/guess-category.ts
 
 
 def read_names(file: str) -> list[tuple[str, str]]:

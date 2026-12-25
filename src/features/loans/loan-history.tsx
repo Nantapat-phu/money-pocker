@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { dayOfMonth } from '@/domain/dates'
-import { isShare, loanStates, repayKind } from '@/domain/loans'
+import { isShare, loanStates, repayKind } from '@/domain/ledger/loans'
 import type { Loan, Transaction } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'

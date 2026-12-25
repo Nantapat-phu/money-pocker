@@ -1,5 +1,5 @@
 import { addDays, todayInThailand } from '@/domain/dates'
-import type { MailPerson } from '@/domain/due-mail'
+import type { MailPerson } from '@/domain/reports/due-mail'
 import type { MailStore } from '@/features/mail/rounds'
 import { ledgerOf, type Call } from './call'
 import { rowToSatang } from './money-columns'

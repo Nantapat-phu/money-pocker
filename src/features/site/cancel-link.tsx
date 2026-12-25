@@ -1,5 +1,5 @@
 import { useT } from '@/i18n/provider'
-import { BackLink } from '@/ui/back-link'
+import { BackLink } from '@/ui/controls/back-link'
 import type { Section } from './sections'
 import { useSite } from './site-provider'
 

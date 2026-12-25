@@ -1,6 +1,6 @@
 'use client'
 
-import type { LimitUse } from '@/domain/limits'
+import type { LimitUse } from '@/domain/insights/limits'
 import { baht } from '@/i18n/format'
 import { useT } from '@/i18n/provider'
 import { cx } from '@/ui/cx'

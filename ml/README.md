@@ -25,13 +25,13 @@ pip install -r requirements.txt
 python ml/train_name_model.py
 ```
 
-This writes `src/domain/name-model.json` and prints the result on the test names.
+This writes `src/domain/reading/name-model.json` and prints the result on the test names.
 
 ## Training data
 
 | File | From | Licence |
 |---|---|---|
-| `src/domain/category-words.json` | Written for this site | |
+| `src/domain/reading/category-words.json` | Written for this site | |
 | `data/smart-spend-names.csv` | [smart-spend](https://github.com/puttibenz/smart-spend) | [MIT](data/smart-spend-names.LICENSE.txt) |
 | `data/kaggle-names.csv` | [Personal Expense Classification Dataset](https://www.kaggle.com/datasets/sahideseker/personal-expense-classification-dataset) | [CC BY-SA 4.0](data/kaggle-names.LICENSE.txt) |
 

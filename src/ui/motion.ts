@@ -1,4 +1,4 @@
-import { coinPath } from './coin-path'
+import { coinPath } from './page/coin-path'
 
 // Movements shared by more than one place. Each one does nothing when the visitor asked for less motion.
 export const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches

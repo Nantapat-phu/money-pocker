@@ -1,9 +1,9 @@
 'use client'
 
-import type { Due } from '@/domain/schedule'
+import type { Due } from '@/domain/calendar/schedule'
 import type { Bill, Installment, Ledger, Subscription } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
-import { Dialog } from '@/ui/dialog'
+import { Dialog } from '@/ui/controls/dialog'
 import { BillDialog } from './bill-dialog'
 import { InstallmentForm } from './installment-form'
 import { SubscriptionForm } from './subscription-form'

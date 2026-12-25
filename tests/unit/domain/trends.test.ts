@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { addMonths } from '@/domain/dates'
-import { biggest, categoryTrends } from '@/domain/trends'
+import { biggest, categoryTrends } from '@/domain/insights/trends'
 import type { Ledger, Transaction } from '@/domain/types'
 import { B, CATEGORY, entry, november } from '../../support/november'
 

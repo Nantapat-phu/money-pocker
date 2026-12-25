@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { addDays } from '@/domain/dates'
 import type { Ledger, Transaction } from '@/domain/types'
-import { wantsHistory } from '@/domain/wants-history'
+import { wantsHistory } from '@/domain/insights/wants-history'
 import { B, CATEGORY, entry, november, TODAY } from '../../support/november'
 
 const nov = november()

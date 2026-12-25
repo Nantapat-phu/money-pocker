@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, describe, expect, test } from 'vitest'
 import { plan } from '@/domain/commands'
-import { accountBalances } from '@/domain/ledger'
-import { loanStates } from '@/domain/loans'
-import { nextBillDay, paymentsLeft } from '@/domain/schedule'
+import { accountBalances } from '@/domain/ledger/ledger'
+import { loanStates } from '@/domain/ledger/loans'
+import { nextBillDay, paymentsLeft } from '@/domain/calendar/schedule'
 import { changeToBaht } from '@/lib/money-columns'
 import { apply, as, closePool, idsOf, ledgerOf, newUser, run } from './client'
 

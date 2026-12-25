@@ -1,6 +1,6 @@
 import type { Change } from '../changes'
 import { msg, refuseIf } from '../errors'
-import { limitIn, setLimit } from '../limits'
+import { limitIn, setLimit } from '../insights/limits'
 import { periodOf } from '../periods'
 import type { Day, Ledger, Satang } from '../types'
 import { find, GONE } from './find'

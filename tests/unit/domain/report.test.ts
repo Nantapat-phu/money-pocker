@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { limitsIn } from '@/domain/limits'
-import { entriesIn, totalOf } from '@/domain/ledger'
+import { limitsIn } from '@/domain/insights/limits'
+import { entriesIn, totalOf } from '@/domain/ledger/ledger'
 import { periodNamed } from '@/domain/periods'
-import { rangeProblem, reportOf } from '@/domain/report'
+import { rangeProblem, reportOf } from '@/domain/reports/report'
 import { B, CATEGORY, november } from '../../support/november'
 
 const nov = november()

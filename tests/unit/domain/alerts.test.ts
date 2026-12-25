@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { alertsOf, keyOf, newAlerts, type Alert } from '@/domain/alerts'
+import { alertsOf, keyOf, newAlerts, type Alert } from '@/domain/reports/alerts'
 import { applyChanges } from '@/domain/apply-changes'
 import { dismissAlerts, restoreAlerts } from '@/domain/commands/alerts'
 import type { Ledger, Transaction } from '@/domain/types'

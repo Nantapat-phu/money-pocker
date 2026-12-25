@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'vitest'
-import { outlook } from '@/domain/forecast'
+import { outlook } from '@/domain/insights/forecast'
 import { forecastRound } from '@/features/forecast/round'
 import type { Call } from '@/lib/call'
 import { forecastStore } from '@/lib/forecast-store'

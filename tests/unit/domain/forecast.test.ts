@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { lessADay, outlook, savingParts } from '@/domain/forecast'
+import { lessADay, outlook, savingParts } from '@/domain/insights/forecast'
 import type { Ledger } from '@/domain/types'
 import { B, CATEGORY, entry, november, TODAY } from '../../support/november'
 

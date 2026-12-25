@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { addDays, dayOfMonth, firstOfMonth } from '@/domain/dates'
-import { accountBalances, entriesIn, totalOf, wantsAndNeeds } from '@/domain/ledger'
+import { accountBalances, entriesIn, totalOf, wantsAndNeeds } from '@/domain/ledger/ledger'
 import { periodOf, shiftPeriod } from '@/domain/periods'
-import { NOTE_LENGTH } from '@/domain/entries'
+import { NOTE_LENGTH } from '@/domain/ledger/entries'
 import { sampleLedger } from '@/features/demo/sample-ledger'
 import { ACCOUNT, B, november, TODAY } from '../../support/november'
 

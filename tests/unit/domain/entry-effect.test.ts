@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { effectOf } from '@/domain/entry-effect'
-import { outlook } from '@/domain/forecast'
+import { effectOf } from '@/domain/ledger/entry-effect'
+import { outlook } from '@/domain/insights/forecast'
 import { ACCOUNT, B, CATEGORY, november, TODAY } from '../../support/november'
 
 const nov = november()

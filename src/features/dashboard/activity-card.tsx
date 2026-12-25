@@ -1,15 +1,15 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { entriesByDay, longBack } from '@/domain/activity'
+import { entriesByDay, longBack } from '@/domain/ledger/activity'
 import { yearOf } from '@/domain/dates'
-import { startOfWeek } from '@/domain/month-calendar'
+import { startOfWeek } from '@/domain/calendar/month-calendar'
 import { sum } from '@/domain/money'
 import { useI18n } from '@/i18n/provider'
-import { HeatGrid, HeatScale } from '@/ui/heat-grid'
-import { HowTitle } from '@/ui/how'
-import { RollingNumber } from '@/ui/rolling-number'
-import { Segmented } from '@/ui/segmented'
+import { HeatGrid, HeatScale } from '@/ui/charts/heat-grid'
+import { HowTitle } from '@/ui/controls/how'
+import { RollingNumber } from '@/ui/charts/rolling-number'
+import { Segmented } from '@/ui/controls/segmented'
 import { useSite } from '../site/site-provider'
 
 const whole = (n: number) => String(Math.round(n))

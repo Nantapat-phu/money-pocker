@@ -1,6 +1,6 @@
 'use client'
 
-import type { EntryFilter, EntryList } from '@/domain/entry-list'
+import type { EntryFilter, EntryList } from '@/domain/ledger/entry-list'
 import type { Day } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'

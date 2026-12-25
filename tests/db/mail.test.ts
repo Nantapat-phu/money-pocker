@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'vitest'
-import type { AlertKey } from '@/domain/alerts'
+import type { AlertKey } from '@/domain/reports/alerts'
 import { EMPTY_LEDGER } from '@/domain/empty-ledger'
 import type { Notification } from '@/domain/types'
 import { dailyRound, eveningRound, type Post } from '@/features/mail/rounds'

@@ -2,8 +2,8 @@ import { expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import { payCreditCard } from '@/domain/commands/accounts'
 import { repayLoan } from '@/domain/commands/loans'
-import { calendarIn, unpaidUntil } from '@/domain/schedule'
-import { fiveWeeks, groupOf, leavingSoon, type DueGroup } from '@/domain/upcoming'
+import { calendarIn, unpaidUntil } from '@/domain/calendar/schedule'
+import { fiveWeeks, groupOf, leavingSoon, type DueGroup } from '@/domain/calendar/upcoming'
 import { B, entry, november, TODAY } from '../../support/november'
 
 const nov = november()

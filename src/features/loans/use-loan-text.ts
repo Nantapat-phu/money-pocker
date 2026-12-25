@@ -1,4 +1,4 @@
-import { daysLate, isShare, type LoanState } from '@/domain/loans'
+import { daysLate, isShare, type LoanState } from '@/domain/ledger/loans'
 import type { Day } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { useSite } from '../site/site-provider'

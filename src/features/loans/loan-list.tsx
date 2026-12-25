@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react'
-import type { LoanState } from '@/domain/loans'
+import type { LoanState } from '@/domain/ledger/loans'
 import type { Loan, Satang } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
-import { HowTitle } from '@/ui/how'
+import { HowTitle } from '@/ui/controls/how'
 import { Icon } from '@/ui/icon'
-import { RollingNumber } from '@/ui/rolling-number'
+import { RollingNumber } from '@/ui/charts/rolling-number'
 import { useLoanText } from './use-loan-text'
 
 type Props = { direction: Loan['direction']; total: Satang; states: LoanState[]; picked?: number; onPick: (id: number) => void; onAdd: (button: HTMLElement) => void; /** The form for a new one, while it is open. */ children: ReactNode }

@@ -2,14 +2,14 @@
 
 import { useRef, useState, type FormEvent } from 'react'
 import { msg } from '@/domain/errors'
-import { outlook } from '@/domain/forecast'
+import { outlook } from '@/domain/insights/forecast'
 import { baht, bahtTyped, parseAmount } from '@/domain/money'
 import type { Satang } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
-import { Field, FieldGroup, FormError } from '@/ui/field'
+import { Field, FieldGroup, FormError } from '@/ui/controls/field'
 import { Icon } from '@/ui/icon'
 import { coinsFrom } from '@/ui/motion'
-import { Picker } from '@/ui/picker'
+import { Picker } from '@/ui/controls/picker'
 import { useSite } from '../site/site-provider'
 import { useDraft } from '../site/use-draft'
 

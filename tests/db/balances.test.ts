@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { accountBalances } from '@/domain/ledger'
-import { loanStates } from '@/domain/loans'
+import { accountBalances } from '@/domain/ledger/ledger'
+import { loanStates } from '@/domain/ledger/loans'
 import type { Ledger } from '@/domain/types'
 import { ledgerToSatang } from '@/lib/money-columns'
 import { november } from '../support/november'

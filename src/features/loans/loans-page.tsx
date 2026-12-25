@@ -2,10 +2,10 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { loanStates, owedTotals, type LoanState } from '@/domain/loans'
+import { loanStates, owedTotals, type LoanState } from '@/domain/ledger/loans'
 import type { Loan } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
-import { Cards } from '@/ui/cards'
+import { Cards } from '@/ui/page/cards'
 import { useSite } from '../site/site-provider'
 import { LoanForm } from './loan-form'
 import { FIRST_ROWS, LoanHistory } from './loan-history'

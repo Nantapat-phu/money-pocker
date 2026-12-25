@@ -1,6 +1,6 @@
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { firstOfMonth } from '@/domain/dates'
-import type { Statement, StatementGroup, StatementRow } from '@/domain/statement'
+import type { Statement, StatementGroup, StatementRow } from '@/domain/reports/statement'
 import type { Day, Satang, Transaction } from '@/domain/types'
 import { bahtExact, countOf } from '@/i18n/format'
 import { kindName } from './kind-name'

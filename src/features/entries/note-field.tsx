@@ -1,6 +1,6 @@
-import { NOTE_LENGTH } from '@/domain/entries'
+import { NOTE_LENGTH } from '@/domain/ledger/entries'
 import { useT } from '@/i18n/provider'
-import { AreaField } from '@/ui/field'
+import { AreaField } from '@/ui/controls/field'
 
 type Props = { value: string; error?: string; className?: string; onChange: (note: string) => void }
 

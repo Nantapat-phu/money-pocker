@@ -3,7 +3,7 @@
 import { Fragment, useState } from 'react'
 import type { Transaction } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
-import { FormError } from '@/ui/field'
+import { FormError } from '@/ui/controls/field'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { EditEntry } from '../transactions/edit-entry'

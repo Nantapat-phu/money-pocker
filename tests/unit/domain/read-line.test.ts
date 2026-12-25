@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { readLine } from '@/domain/read-line'
+import { readLine } from '@/domain/reading/read-line'
 import type { Ledger } from '@/domain/types'
 import { B, november, TODAY } from '../../support/november'
 

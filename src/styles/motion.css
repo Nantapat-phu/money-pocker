@@ -1,4 +1,4 @@
-/* The small movements that every page shares. Cards wait with theirs until they are in sight, see src/ui/cards.tsx. */
+/* The small movements that every page shares. Cards wait with theirs until they are in sight, see src/ui/page/cards.tsx. */
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
     .date-box, .emoji-dot, .initial { transition: transform 0.22s var(--ease-spring); }

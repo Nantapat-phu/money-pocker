@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { movesOf } from '@/domain/accounts'
-import { entriesIn } from '@/domain/ledger'
+import { movesOf } from '@/domain/ledger/accounts'
+import { entriesIn } from '@/domain/ledger/ledger'
 import { periodOf } from '@/domain/periods'
 import type { Account } from '@/domain/types'
 import { bahtOf } from '@/i18n/format'

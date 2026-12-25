@@ -2,8 +2,8 @@
 import { addMonths, dayIn, dayOfMonth, daysInMonth, firstOfMonth, monthOf, yearOf } from '@/domain/dates'
 import { EMPTY_LEDGER } from '@/domain/empty-ledger'
 import { BAHT, sum } from '@/domain/money'
-import { accountBalances } from '@/domain/ledger'
-import { STARTER_CATEGORIES } from '@/domain/starter-categories'
+import { accountBalances } from '@/domain/ledger/ledger'
+import { STARTER_CATEGORIES } from '@/domain/ledger/starter-categories'
 import type { Account, Day, Ledger, Loan, Satang, Transaction } from '@/domain/types'
 import { addNotes } from './sample-notes'
 

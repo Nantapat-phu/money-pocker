@@ -1,6 +1,6 @@
 # Counting rules
 
-These rules feed every number on the site, so build them first, as pure functions in `src/domain/ledger`.
+These rules feed every number on the site, so build them first, as pure functions in `src/domain`.
 
 [How to read these tables](README.md)
 

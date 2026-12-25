@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useMemo } from 'react'
-import { entriesIn, spendingByCategory } from '@/domain/ledger'
-import { limitIn } from '@/domain/limits'
+import { entriesIn, spendingByCategory } from '@/domain/ledger/ledger'
+import { limitIn } from '@/domain/insights/limits'
 import { periodOf } from '@/domain/periods'
 import type { Category, Transaction } from '@/domain/types'
 import { baht } from '@/i18n/format'

@@ -1,4 +1,4 @@
-import type { Notice } from '@/domain/notices'
+import type { Notice } from '@/domain/reports/notices'
 
 /**
  * Every notice so far, the old ones too. To announce a change, add one that starts at least 7 days from today:

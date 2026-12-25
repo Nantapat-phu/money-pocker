@@ -1,12 +1,12 @@
 'use client'
 
-import type { Effect } from '@/domain/entry-effect'
+import type { Effect } from '@/domain/ledger/entry-effect'
 import { typedAmount } from '@/domain/money'
 import type { Transaction } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
-import { HowTitle } from '@/ui/how'
+import { HowTitle } from '@/ui/controls/how'
 import { useSite } from '../site/site-provider'
 import type { EntryForm } from './use-entry-form'
 

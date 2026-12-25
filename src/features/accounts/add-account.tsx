@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from 'react'
 import { useI18n, useNameBox } from '@/i18n/provider'
-import { Field, FieldGroup, FormError } from '@/ui/field'
-import { Picker } from '@/ui/picker'
+import { Field, FieldGroup, FormError } from '@/ui/controls/field'
+import { Picker } from '@/ui/controls/picker'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { KIND_NAMES } from './words'

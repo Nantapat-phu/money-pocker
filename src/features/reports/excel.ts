@@ -1,6 +1,6 @@
 import type { Cell } from 'write-excel-file/universal-single-thread'
-import type { Range } from '@/domain/report'
-import { statementOf } from '@/domain/statement'
+import type { Range } from '@/domain/reports/report'
+import { statementOf } from '@/domain/reports/statement'
 import type { Ledger, Transaction } from '@/domain/types'
 import type { Translate } from '@/i18n/translate'
 import { kindName } from './kind-name'

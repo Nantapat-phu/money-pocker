@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { I18nProvider } from '@/i18n/provider'
-import { RootDocument } from '@/ui/root-document'
+import { RootDocument } from '@/ui/page/root-document'
 
 export { metadata, viewport } from '../metadata'
 

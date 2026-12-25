@@ -7,7 +7,7 @@ import { readAmount, readDay, type Cell } from '@/domain/import/cells'
 import { guessFields, hasMixedAmounts, hasPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
 import { pastImports } from '@/domain/import/history'
 import { fileGroup, MOST_BYTES, readRows, weightOf } from '@/domain/import/rows'
-import { accountBalances, entriesIn, totalOf } from '@/domain/ledger'
+import { accountBalances, entriesIn, totalOf } from '@/domain/ledger/ledger'
 import { ACCOUNT, B, CATEGORY, entry, november, refusal, TODAY } from '../../support/november'
 
 const nov = november()

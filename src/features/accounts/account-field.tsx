@@ -1,8 +1,8 @@
-import { activeAccounts } from '@/domain/accounts'
+import { activeAccounts } from '@/domain/ledger/accounts'
 import { useI18n } from '@/i18n/provider'
 import { useState } from 'react'
-import { FieldGroup } from '@/ui/field'
-import { Picker } from '@/ui/picker'
+import { FieldGroup } from '@/ui/controls/field'
+import { Picker } from '@/ui/controls/picker'
 import { useSite } from '../site/site-provider'
 
 type Props = { label: string; value: number; onChange: (id: number) => void; error?: string; hint?: string; /** An entry that is there already may stay on an account that was removed. */ keepsFirst?: boolean }
