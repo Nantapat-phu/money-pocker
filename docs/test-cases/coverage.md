@@ -54,7 +54,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J2 | Forecast, alerts and smart help | FCT-09, FCT-10, FCT-11, FCT-12, FCT-14, FCT-15, FCT-18, FCT-19, FCT-20, FCT-21 |
 | J3 | Forecast, alerts and smart help | NOT-04, NOT-05, NOT-06, NOT-17, DBS-04 |
 | J4 | Forecast, alerts and smart help | NOT-15, NOT-16, NOT-17, NOT-20, NOT-21, NOT-22 |
-| J5 | Forecast, alerts and smart help | NOT-12, NOT-13, NOT-14, NOT-18, NOT-19, NOT-41 |
+| J5 | Forecast, alerts and smart help | NOT-12, NOT-13, NOT-14, NOT-18, NOT-19, NOT-41, NOT-42 |
 | J6 | Forecast, alerts and smart help | GES-01, GES-02, GES-03, GES-04, GES-05, GES-06, GES-07, GES-08, GES-09, GES-10, IMP-12, THA-10, THA-11, THA-12, THA-13, THA-14 |
 | J7 | Forecast, alerts and smart help | GES-11, GES-12, GES-13, GES-14, GES-15, IMP-13 |
 | J8 | Forecast, alerts and smart help | GES-16 |

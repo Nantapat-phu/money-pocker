@@ -52,7 +52,18 @@ export const pocker = (site: string, line: string) =>
     'padding:10px 20px 18px;text-align:center',
   )
 
-export function page({ preview, foot, body }: Mail, { language, site, settings }: { language: Language; site: string; /** What the link to the settings says. */ settings: string }): Html {
+type Around = { language: Language; site: string; /** What the link to the settings says. */ settings: string }
+
+/** The same words without the looks, for readers that show no HTML. A mail with only HTML also looks more like spam. */
+export const plain = ({ foot, body }: Mail, { site, settings }: Omit<Around, 'language'>) =>
+  `${body}<p>${esc(foot)}</p><a href="${site}/settings">${esc(settings)}</a>`
+    .replace(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g, '$2: $1')
+    .replace(/<[^>]+>/g, '\n')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/\s*\n\s*/g, '\n')
+    .trim()
+
+export function page({ preview, foot, body }: Mail, { language, site, settings }: Around): Html {
   const inside =
     cell(`<img src="${site}/mail/logo.png" height="44" alt="Money Pocker" style="display:block">`, 'padding:28px 32px 20px') +
     body +

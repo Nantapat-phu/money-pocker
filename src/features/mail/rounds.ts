@@ -8,7 +8,7 @@ import { loadDictionary } from '@/i18n/translate'
 import { wordsIn, type Words } from '@/i18n/words'
 import { forEveryone } from '@/lib/for-everyone'
 import { backupFile } from './backup-file'
-import { page, type Mail } from './layout'
+import { page, plain, type Mail } from './layout'
 import { backupMail, moneyMail, reminderMail, SETTINGS_LINK, summaryMail } from './mails'
 
 export type MailKey = { topic: NotificationTopic; subject: string; period_on: Day }
@@ -24,7 +24,7 @@ export type MailStore = {
   release: (ids: number[]) => Promise<void>
 }
 export type File = { filename: string; content: Buffer }
-export type Post = { to: string; subject: string; html: string; attachments?: File[] }
+export type Post = { to: string; subject: string; html: string; text: string; /** Gmail shows this address as Unsubscribe beside the sender. */ list: { unsubscribe: string }; attachments?: File[] }
 export type Tools = { store: MailStore; send: (post: Post) => Promise<void>; site: string; now: Date; /** false when the round has to stop. The next one goes on with the rest. */ hasTime: () => boolean }
 export type Outcome = { sent: number; failed: number }
 
@@ -76,12 +76,13 @@ async function post({ store, send, site, now }: Tools, person: MailPerson, keys:
   const language = languageOf(person.profile)
   const words = wordsIn(language, await loadDictionary(language))
   const mail = write(words)
-  const html = page(mail, { language, site, settings: words.t(SETTINGS_LINK) })
+  const around = { language, site, settings: words.t(SETTINGS_LINK) }
+  const message = { subject: mail.subject, html: page(mail, around), text: plain(mail, around), list: { unsubscribe: `${site}/settings` } }
   const attachments = attach && [await attach()]
   const claimed = await store.claim(person.id, keys, now)
   if (!claimed.length) return 0
   try {
-    await send({ to: person.email, subject: mail.subject, html, ...(attachments && { attachments }) })
+    await send({ to: person.email, ...message, ...(attachments && { attachments }) })
   } catch (error) {
     await store.release(claimed)
     throw error

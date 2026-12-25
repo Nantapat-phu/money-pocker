@@ -47,3 +47,4 @@ Every alert is saved in the site first and emailed second. Times are Thai time.
 | NOT-39 | N7 | unit | A backup that failed is sent on a later day, once | The mail server is down on 1 and 2 January | One mail, on 3 January |
 | NOT-40 | N7 | demo | How often the backup comes can be chosen in Settings | Turn it on, choose every 3 months, save and reload. Then turn it off | Off at first. The choice stays, and the text names the months |
 | NOT-41 | J5 | db | An address that nobody confirmed gets no mail | A user with a confirmed address, then the same one without | On the list for mail first, then no longer |
+| NOT-42 | J5 | unit | Every mail also comes as plain text, and says where to turn it off | Alerts with a subscription called `<b>Tom & Co</b>`, the backup, the reminder and the summary | Each has the same words without HTML and ends with the address of Settings. The mail program gets that address to unsubscribe |

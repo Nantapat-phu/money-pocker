@@ -84,6 +84,18 @@ describe('money alerts', () => {
     expect(thai).toContain('ช้อปปิ้ง')
     expect(thai).toContain('Cloud storage')
   })
+  test('NOT-42 every mail also comes as plain text, and says where to turn it off', async () => {
+    const { posts, tools } = postOffice({ pocker: { ...with_({ backup_every: 1, email_summary: true, email_log_reminder: true }), subscriptions: [{ ...nov.subscriptions[2]!, name: '<b>Tom & Co</b>' }] } })
+    await dailyRound(tools(at('2026-12-01', '19:00')))
+    for (const time of ['20:30', '21:00']) await eveningRound(tools(at('2026-12-01', time)))
+    expect(posts).toHaveLength(4)
+    for (const { text, list } of posts) {
+      expect(text).not.toMatch(/&#|style=|\n\s*\n/)
+      expect(text).toMatch(/Change emails in Settings: https:\/\/money-pocker.example\/settings$/)
+      expect(list.unsubscribe).toBe('https://money-pocker.example/settings')
+    }
+    expect(posts[0]!.text).toContain('<b>Tom & Co</b>\nWas due on Wednesday 25 November')
+  })
   test('NOT-21 a name is shown as text', async () => {
     const name = '<b>Plan</b><script>x</script>'
     const { posts, tools } = postOffice({ pocker: { ...nov, subscriptions: [{ ...nov.subscriptions[2]!, name }] } })
