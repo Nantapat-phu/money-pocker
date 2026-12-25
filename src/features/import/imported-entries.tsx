@@ -47,6 +47,7 @@ export function ImportedEntries({ entries, unsure, hasTicks }: Props) {
               note={entry.note}
               categoryId={entry.category_id}
               onCategory={async (categoryId) => (await save('moveImported', { opened: entry, categoryId })) && setMoved((now) => new Set(now).add(entry.id))}
+              isFixed={entry.id === openId}
               isUnsure={entry.to_check && unsure?.has(entry.id) === true && !moved.has(entry.id)}
               about={`${dates.shortYear(entry.happened_on)}, ${tName(ledger.accounts.find((a) => a.id === entry.account_id)!.name)}`}
               tick={hasTicks && <input className="check" type="checkbox" aria-label={t('I checked {name}', { name: entry.name })} checked={!entry.to_check} onChange={(e) => save('tickImported', { id: entry.id, isRight: e.target.checked })} />}

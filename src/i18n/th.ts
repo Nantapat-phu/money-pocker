@@ -1085,6 +1085,7 @@ export const th: Record<string, string> = {
   "This is an old Excel file. Save it as .xlsx in Excel, then choose it again.": "ไฟล์นี้เป็น Excel แบบเก่า บันทึกเป็น .xlsx ใน Excel ก่อน แล้วเลือกใหม่",
   "Choose an Excel file (.xlsx) or a CSV file (.csv).": "เลือกไฟล์ Excel (.xlsx) หรือ CSV (.csv)",
   "This file is empty.": "ไฟล์นี้ว่างเปล่า",
+  "The names and notes in this file are too long to save at once. Split it into smaller files.": "ชื่อกับโน้ตในไฟล์นี้ยาวเกินกว่าจะบันทึกในครั้งเดียว แบ่งเป็นไฟล์เล็กลงก่อน",
   "This file is larger than 5 MB. Split it into smaller files.": "ไฟล์นี้ใหญ่กว่า 5 MB แบ่งเป็นไฟล์เล็กลงก่อน",
   "This file could not be opened. It may be damaged, or not be what its name says.": "เปิดไฟล์นี้ไม่ได้ ไฟล์อาจเสีย หรือไม่ใช่ไฟล์ชนิดตามชื่อ",
   "There are no rows in this file.": "ไม่มีแถวข้อมูลในไฟล์นี้",

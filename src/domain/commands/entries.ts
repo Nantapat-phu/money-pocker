@@ -58,7 +58,9 @@ export function editEntry(ledger: Ledger, input: EntryInput & { opened: Transact
   refuseIf(opened.subscription_id !== null && entry.kind !== 'expense', msg('This pays for a subscription, so it stays an expense. You can delete it instead.'))
   // what is no longer an expense no longer pays for a plan
   const unlinked = entry.kind === 'expense' ? {} : { subscription_id: null, installment_id: null, bill_id: null, due_on: null }
-  return [edit('transactions', opened, { ...entry, ...unlinked, to_check: false }), ...unmarkDay(ledger, entry)]
+  // it can be ticked while it is being changed, so that is not compared with what was opened
+  const checked: Change = { op: 'update', table: 'transactions', match: { id: opened.id, to_check: true }, set: { to_check: false } }
+  return [edit('transactions', opened, { ...entry, ...unlinked }), checked, ...unmarkDay(ledger, entry)]
 }
 export function deleteEntry(ledger: Ledger, input: { id: number }): Change[] {
   const entry = find(ledger, 'transactions', input.id)

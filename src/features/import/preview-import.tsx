@@ -5,7 +5,7 @@ import { applyChanges } from '@/domain/apply-changes'
 import { importEntries } from '@/domain/commands/imports'
 import { FIELDS, guessFields, hasMixedAmounts, hasPlainAmounts, missingFields, withField, type Field } from '@/domain/import/columns'
 import { textOf } from '@/domain/import/cells'
-import { readRows, type ImportRow } from '@/domain/import/rows'
+import { MOST_BYTES, readRows, weightOf, type ImportRow } from '@/domain/import/rows'
 import { accountBalances, entriesIn, lastBatch, totalOf } from '@/domain/ledger'
 import { baht } from '@/domain/money'
 import { periodOf } from '@/domain/periods'
@@ -54,6 +54,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const ready = useMemo(() => rows.filter((row) => !row.problem).sort((a, b) => Number(b.isUnsure) - Number(a.isUnsure)), [rows])
   const left = rows.filter((row) => row.problem)
   const input = useMemo(() => ({ fileName: file.name, lastBatchId: lastBatch(ledger), rows: ready.map((row) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId, note: row.note })) }), [file.name, ledger, ready])
+  const isTooHeavy = useMemo(() => weightOf(input.rows) > MOST_BYTES, [input.rows])
   const after = useMemo(() => (input.rows.length ? applyChanges(ledger, importEntries(ledger, input, today)) : ledger), [ledger, input, today])
 
   const changeColumns = (next: Field[]) => {
@@ -126,9 +127,9 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
       </section>
       <div className="stack" style={{ '--span': 4 }}>
         <AfterImport before={ledger} after={after}>
-          <FormError>{problem()}</FormError>
+          <FormError>{isTooHeavy ? t('The names and notes in this file are too long to save at once. Split it into smaller files.') : problem()}</FormError>
           <div className="import-actions">
-            <button type="button" className="button" disabled={!ready.length || isSaving} onClick={load}>{isSaving ? t('Importing…') : t('Import {entries}', { entries: entries(ready.length) })}</button>
+            <button type="button" className="button" disabled={!ready.length || isTooHeavy || isSaving} onClick={load}>{isSaving ? t('Importing…') : t('Import {entries}', { entries: entries(ready.length) })}</button>
             <button type="button" className="button is-plain" disabled={isSaving} onClick={onCancel}>{t('Cancel')}</button>
           </div>
         </AfterImport>

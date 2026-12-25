@@ -13,6 +13,8 @@ type Props = {
   /** Nothing for an entry that was changed to a transfer. */
   categoryId: number | null
   onCategory: (id: number) => unknown
+  /** Its category is being changed somewhere else. */
+  isFixed?: boolean
   isUnsure: boolean
   about: string
   /** What the user wrote about it. */
@@ -25,7 +27,7 @@ type Props = {
   end?: ReactNode
 }
 /** One entry of a file, with a category that can be changed. */
-export function ImportLine({ name, kind, amount, categoryId, onCategory, isUnsure, about, note, tick, notes = [], end }: Props) {
+export function ImportLine({ name, kind, amount, categoryId, onCategory, isFixed, isUnsure, about, note, tick, notes = [], end }: Props) {
   const { t, tName } = useI18n()
   const { ledger } = useSite()
   const category = ledger.categories.find((c) => c.id === categoryId)
@@ -40,7 +42,7 @@ export function ImportLine({ name, kind, amount, categoryId, onCategory, isUnsur
         {note && <small className="import-memo">{note}</small>}
         {notes.map((said) => <small key={said} className="import-note">{said}</small>)}
       </span>
-      {categoryId !== null && <Picker label={t('Category for {name}', { name })} value={categoryId} onChange={onCategory} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />}
+      {categoryId !== null && <Picker label={t('Category for {name}', { name })} value={categoryId} disabled={isFixed} onChange={onCategory} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />}
       <span className={cx('amount', kind === 'income' && 'is-in')}>{kind === 'income' && '+'}{bahtOf(amount)}</span>
       {end}
     </li>

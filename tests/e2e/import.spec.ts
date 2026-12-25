@@ -299,6 +299,9 @@ test('IMP-38 an entry can be changed while it is being checked', async ({ page }
   const form = page.locator('.import-edit')
   await form.getByLabel('Item name').fill('Thai tea')
   await form.getByLabel('Amount in baht').fill('55')
+  // ticking it meanwhile is fine, and its category is in the form now
+  await page.getByRole('checkbox', { name: 'I checked Iced tea' }).check()
+  await expect(line(page, 'Iced tea').getByRole('combobox')).toBeDisabled()
   await form.getByRole('button', { name: 'Save entry' }).click()
   await expect(form).toHaveCount(0)
   await expect(line(page, 'Thai tea')).toContainText('฿55')

@@ -12,6 +12,11 @@ import columnWords from './column-words.json'
 import { hasPlainAmounts, isEitherWay, isExpenseWord, isIncomeWord, type Field, type Table } from './columns'
 
 type Kind = Category['kind']
+/** The host takes about 4 MB in one request. Only thousands of long notes come near it. */
+export const MOST_BYTES = 4_000_000
+/** How large something is on its way to the server. A Thai letter counts as 3. */
+export const weightOf = (sent: unknown) => new TextEncoder().encode(JSON.stringify(sent)).length
+
 export type Said = { message: string; params?: Params }
 export type ImportRow = {
   /** Where it is in the file, from 0. */

@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
 import { adjustBalance } from '@/domain/commands/accounts'
+import { editEntry } from '@/domain/commands/entries'
 import { importEntries, moveImported, tickAllImported, tickImported, undoImport } from '@/domain/commands/imports'
 import { readAmount, readDay, type Cell } from '@/domain/import/cells'
 import { guessFields, hasMixedAmounts, hasPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
 import { pastImports } from '@/domain/import/history'
-import { fileGroup, readRows } from '@/domain/import/rows'
+import { fileGroup, MOST_BYTES, readRows, weightOf } from '@/domain/import/rows'
 import { accountBalances, entriesIn, totalOf } from '@/domain/ledger'
 import { ACCOUNT, B, CATEGORY, entry, november, refusal, TODAY } from '../../support/november'
 
@@ -352,9 +353,23 @@ describe('IMP-35 notes come in with the entries', () => {
     expect([long.note.length, long.notes.map(said), long.problem]).toEqual([500, ['The note was cut at {max} characters.'], null])
     expect(memo('with Mint', { fields: withField(FIELDS, 5, 'none') }).note).toBe('')
   })
+  test('thousands of long ones are too much for one request, and thousands of names are not', () => {
+    const rows = (note: string) => Array.from({ length: 5000 }, () => ({ ...asInput(memo('')), name: 'ก'.repeat(100), note }))
+    expect(weightOf(rows(''))).toBeLessThan(MOST_BYTES)
+    expect(weightOf(rows('ก'.repeat(250)))).toBeGreaterThan(MOST_BYTES)
+  })
   test('the server refuses one that is too long', () => {
     expect(refusal(() => importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: [{ ...asInput(memo('x')), note: 'n'.repeat(501) }] }, TODAY))).toBe('Use up to {max} characters.')
   })
+})
+test('IMP-38 an entry can be ticked while it is being changed', () => {
+  const after = applyChanges(nov, importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: preview([['1/11/2026', 'Pen', 'Education', -100, 'Cash', '']]).map(asInput) }, TODAY))
+  const opened = after.transactions.at(-1)!
+  const ticked = applyChanges(after, tickImported(after, { id: opened.id, isRight: true }))
+  for (const ledger of [after, ticked]) {
+    const saved = applyChanges(ledger, editEntry(ledger, { opened, kind: 'expense', name: 'Pens', amount: '55', categoryId: opened.category_id, accountId: opened.account_id, day: opened.happened_on, note: '' }, TODAY))
+    expect(saved.transactions.at(-1)).toMatchObject({ name: 'Pens', amount: 55 * B, to_check: false })
+  }
 })
 test('IMP-36 files that came in before are listed, the newest first', () => {
   expect(pastImports(nov)).toEqual([])
