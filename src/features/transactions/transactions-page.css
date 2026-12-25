@@ -22,8 +22,8 @@
 .entry-line b { font-weight: 500; }
 .entry-line small { display: block; font-size: var(--text-note); }
 .entry-line .account { width: 9.375rem; overflow-wrap: anywhere; }
-/* in the free space between the name and the account, at the same place in every row */
-.entry-line .entry-note { display: -webkit-box; flex: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; font-size: var(--text-note); overflow-wrap: anywhere; text-wrap: pretty; }
+/* in the free space between the name and the account, at the same place in every row. The padding keeps a long note away from the account */
+.entry-line .entry-note { display: -webkit-box; flex: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; padding-right: 3.5rem; font-size: var(--text-note); overflow-wrap: anywhere; text-wrap: pretty; }
 .entry-line .amount { min-width: 5.625rem; text-align: right; }
 
 .nothing-here { align-items: flex-start; gap: 0.75rem; }
@@ -47,6 +47,7 @@
 .list-weeks .legend { padding-top: 0.625rem; }
 
 @media (max-width: 1240px) {
+  .entry-line .entry-note { padding-right: 2rem; }
   .list-filters .segmented button { padding: 0 0.75rem; }
 }
 @media (min-width: 901px) and (max-width: 1100px) {
@@ -70,7 +71,7 @@
   .entry-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0 0.625rem; }
   .entry-line .emoji-dot { grid-row: 1 / 3; }
   .entry-line .account { grid-column: 2 / 5; grid-row: 2; width: auto; }
-  .entry-line .entry-note { grid-column: 2 / 5; grid-row: 3; margin-top: 0.25rem; }
+  .entry-line .entry-note { grid-column: 2 / 5; grid-row: 3; margin-top: 0.25rem; padding-right: 0; }
   .entry-line .amount { min-width: 0; }
   .pager { gap: 0.125rem; max-width: 100%; }
   .pager .round-button { flex: 0 1 2.375rem; min-width: 0; }

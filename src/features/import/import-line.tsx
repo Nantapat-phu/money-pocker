@@ -37,10 +37,12 @@ export function ImportLine({ name, kind, amount, categoryId, onCategory, isFixed
       {tick}
       <span className={cx('emoji-dot', category?.necessity === 'want' && 'is-want')} aria-hidden>{category?.emoji ?? '💸'}</span>
       <span className="main">
-        <b>{name}</b> {isUnsure && <span className="pill is-near">{t('Not sure')}</span>}
-        <small className="sub">{about}</small>
+        <span className="about">
+          <b>{name}</b> {isUnsure && <span className="pill is-near">{t('Not sure')}</span>}
+          <small className="sub">{about}</small>
+          {notes.map((said) => <small key={said} className="import-note">{said}</small>)}
+        </span>
         {note && <small className="import-memo">{note}</small>}
-        {notes.map((said) => <small key={said} className="import-note">{said}</small>)}
       </span>
       {categoryId !== null && <Picker label={t('Category for {name}', { name })} value={categoryId} disabled={isFixed} onChange={onCategory} options={choices.map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))} />}
       <span className={cx('amount', kind === 'income' && 'is-in')}>{kind === 'income' && '+'}{bahtOf(amount)}</span>

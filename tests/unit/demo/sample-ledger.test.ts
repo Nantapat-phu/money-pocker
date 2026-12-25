@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { addDays, dayOfMonth, firstOfMonth } from '@/domain/dates'
 import { accountBalances, entriesIn, totalOf, wantsAndNeeds } from '@/domain/ledger'
 import { periodOf, shiftPeriod } from '@/domain/periods'
+import { NOTE_LENGTH } from '@/domain/entries'
 import { sampleLedger } from '@/features/demo/sample-ledger'
 import { ACCOUNT, B, november, TODAY } from '../../support/november'
 
@@ -17,7 +18,7 @@ describe('on 22 November it is the November sample of the test cases', () => {
   const expected = november()
   test('the same entries', () => {
     const plain = (ledger: typeof sample) =>
-      entriesIn(ledger.transactions, periodOf(TODAY)).map(({ id: _, ...entry }) => entry) // eslint-disable-line @typescript-eslint/no-unused-vars
+      entriesIn(ledger.transactions, periodOf(TODAY)).map((entry) => ({ ...entry, id: 0, note: null }))
     expect(plain(sample)).toEqual(plain(expected))
   })
   test('the same balances', () => expect(accountBalances(sample)).toEqual(accountBalances(expected)))
@@ -41,5 +42,19 @@ test('every day it can be opened gives sound data', () => {
     expect(ledger.accounts.filter((a) => a.id !== ACCOUNT['Credit card']).every((a) => a.opening_balance >= 0), `${today} ${JSON.stringify(ledger.accounts.map((a) => a.opening_balance))}`).toBe(true)
     expect(wantsAndNeeds(entriesIn(ledger.transactions, { start: firstOfMonth(today), end: today }), ledger.categories).want, today).toBeGreaterThan(0)
     if (dayOfMonth(today) > 1) expect(entriesIn(ledger.transactions, { start: firstOfMonth(today), end: today }).length).toBeGreaterThan(3)
+  }
+})
+
+test('AUT-28 every month has some entries with a note, and most without', () => {
+  for (const today of ['2026-12-25', '2027-01-02', '2027-03-31']) {
+    const { transactions } = sampleLedger(today)
+    for (let ago = 0; ago < 12; ago++) {
+      const entries = entriesIn(transactions, shiftPeriod(periodOf(today), -ago))
+      const noted = entries.filter((entry) => entry.note)
+      expect(noted.length, `${today}, ${ago} months ago`).toBeGreaterThan(0)
+      expect(noted.length, `${today}, ${ago} months ago`).toBeLessThan(entries.length / 2)
+    }
+    expect(transactions.some((entry) => entry.note && entry.note.length > 80)).toBe(true)
+    expect(transactions.every((entry) => entry.note === null || entry.note.length <= NOTE_LENGTH)).toBe(true)
   }
 })

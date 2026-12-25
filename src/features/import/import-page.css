@@ -20,7 +20,8 @@
 .import-line .main b, .import-left .main b { font-weight: 500; overflow-wrap: anywhere; }
 .import-line .main small, .import-left small { display: block; font-size: var(--text-note); overflow-wrap: anywhere; }
 .import-note { color: var(--color-orange-dark); }
-.import-line .main .import-memo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--color-ink); }
+.import-line .about { display: block; }
+.import-line .main .import-memo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--color-ink); text-wrap: pretty; }
 .import-line > .button { padding: 0 1rem; }
 .lines > .import-edit { display: block; padding: 0; border-top: 0; }
 .import-line .picker { flex: none; width: 13.125rem; }
@@ -68,6 +69,12 @@
 .import-past .state { flex: none; width: 7.5rem; }
 .import-next { gap: 0.625rem; }
 
+/* on a computer there is room for the note beside the name, at the same place in every row */
+@media (min-width: 1181px) {
+  .import-line .main { display: flex; align-items: center; gap: 0.75rem; }
+  .import-line .about { flex: 1; min-width: 0; }
+  .import-line .main .import-memo { flex: 1.25; min-width: 0; padding-right: 1.5rem; }
+}
 @media (min-width: 901px) and (max-width: 1100px) {
   .import-line .picker { width: 11.5rem; }
 }

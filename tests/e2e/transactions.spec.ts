@@ -237,3 +237,40 @@ test('TXN-43 a loan and a repayment can have a note', async ({ page }) => {
     await expect(lines(page).locator('.entry-note')).toHaveText('By PromptPay The rest in December')
   }
 })
+test('TXN-45 a long note stays short in the list and away from the account', async ({ page }) => {
+  await openDemo(page, 'transactions')
+  for (const written of ['The rest is for next week. '.repeat(10).trim(), 'x'.repeat(300)]) {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await editLine(page, 'Cinema with friends')
+    await page.getByRole('textbox', { name: 'Note, optional' }).fill(written)
+    await page.getByRole('button', { name: 'Save entry' }).click()
+    await expect(page.locator('.line-form')).toHaveCount(0)
+    const note = lines(page).first().locator('.entry-note')
+    await expect(note).toHaveText(written)
+    for (const [width, space] of [[1440, 48], [1050, 28], [820, 28], [390, 0]] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      const shown = await note.evaluate((element) => {
+        const text = document.createRange()
+        text.selectNodeContents(element)
+        const box = element.getBoundingClientRect()
+        const right = Math.max(...[...text.getClientRects()].filter((line) => line.top < box.bottom - 2).map((line) => line.right))
+        const account = element.parentElement!.querySelector('.account')!.getBoundingClientRect()
+        return { rows: Math.round(box.height / parseFloat(getComputedStyle(element).lineHeight)), space: account.left - right, isUnder: box.top >= account.bottom }
+      })
+      expect(shown.rows, `${width}`).toBe(2)
+      if (space) expect(shown.space, `${width}`).toBeGreaterThanOrEqual(space)
+      else expect(shown.isUnder).toBe(true)
+    }
+  }
+  await editLine(page, 'Cinema with friends')
+  await expect(page.getByRole('textbox', { name: 'Note, optional' })).toHaveValue('x'.repeat(300))
+})
+test('AUT-28 the demo shows what notes are for', async ({ page }) => {
+  await openDemo(page, 'transactions')
+  await expect(lines(page).first()).toBeVisible()
+  const [all, noted] = [await lines(page).count(), await page.locator('.entry-note').count()]
+  expect(noted).toBeGreaterThan(1)
+  expect(noted).toBeLessThan(all / 2)
+  await page.getByLabel('Search transactions').fill('big bag of rice')
+  await expect(lines(page)).toHaveCount(1)
+})

@@ -7,7 +7,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | A1 | Sign in and demo | AUT-01, AUT-02, AUT-03, AUT-20, AUT-23, AUT-25, AUT-26, AUT-27 |
 | A2 | Sign in and demo | NOT-22, AUT-04, AUT-05, AUT-06, DBS-01, DBS-02 |
 | A3 | Sign in and demo | AUT-07 |
-| A4 | Sign in and demo | FBK-07, AUT-08, AUT-09, AUT-10, AUT-11, AUT-12, AUT-13, AUT-23 |
+| A4 | Sign in and demo | FBK-07, AUT-08, AUT-09, AUT-10, AUT-11, AUT-12, AUT-13, AUT-23, AUT-28 |
 | A5 | Sign in and demo | RPT-11, AUT-14, AUT-15, AUT-16, AUT-21, AUT-22, DBS-01, AUT-26 |
 | A6 | Sign in and demo | AUT-17, AUT-18, AUT-19, AUT-24, DBS-03, WEB-21 |
 | B1 | Accounts and cards | ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-08, ACC-09, ACC-33 |
@@ -17,7 +17,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | B5 | Accounts and cards | LED-03, ACC-28, ACC-29, ACC-30, ACC-31 |
 | B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09, CAL-13, CAL-15 |
 | B7 | Accounts and cards | ACC-15, ACC-16, DBS-07 |
-| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10, TXN-43, TXN-44 |
+| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10, TXN-43, TXN-44, TXN-45 |
 | C2 | Income and spending | LED-18, TXN-01, TXN-02, TXN-03, TXN-04, TXN-05, TXN-11, TXN-12, TXN-15, TXN-16, TXN-17, TXN-18 |
 | C3 | Income and spending | LED-17, TXN-06, TXN-07, TXN-08, TXN-09, TXN-10, IMP-19 |
 | C4 | Income and spending | LED-01, ACC-32, TXN-05, TXN-23, TXN-27 |
@@ -81,7 +81,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | N6 | Profile and settings | SET-09, SET-14, WEB-03 |
 | N7 | Profile and settings | NOT-37, NOT-38, NOT-39, NOT-40 |
 | O | Pocker, the character | OVW-30, OVW-31, OVW-32, OVW-33, OVW-34, OVW-35 |
-| P1 | Import data | IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-09, IMP-10, IMP-11, IMP-12, IMP-13, IMP-18, IMP-27, IMP-28, THA-18, THA-19, IMP-29, IMP-30, IMP-35 |
+| P1 | Import data | IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-09, IMP-10, IMP-11, IMP-12, IMP-13, IMP-18, IMP-27, IMP-28, THA-18, THA-19, IMP-29, IMP-30, IMP-35, IMP-39 |
 | P2 | Import data | IMP-14, IMP-15, IMP-16, IMP-17, IMP-19, IMP-24, IMP-31, IMP-32, IMP-34 |
 | P3 | Import data | IMP-20, IMP-21, IMP-22, IMP-23, IMP-24, IMP-33 |
 | P4 | Import data | IMP-25, IMP-36, IMP-37, IMP-38 |

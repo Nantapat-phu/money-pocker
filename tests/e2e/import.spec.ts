@@ -339,3 +339,31 @@ test('IMP-28 a large file still works on the real site', async ({ page }) => {
   await page.reload()
   await expect(page.getByText('Import from Excel or CSV')).toBeVisible()
 })
+test('IMP-39 a note has its own place in the list of a file', async ({ page }) => {
+  await openDemo(page, 'import')
+  const long = 'The rest is for next week. '.repeat(10).trim()
+  await choose(page, csv(`${HEADER}21/11/2026,Lunch,Food,-70,Cash,with Mint\n20/11/2026,Second hand book for the course,Education,-90,Cash,${long}\n19/11/2026,Taxi,Transport,-90,Cash,\n`))
+  const places = (name: string) =>
+    line(page, name).evaluate((row) => {
+      const [text, note, picker] = ['.about', '.import-memo', '.picker'].map((part) => row.querySelector(part)!.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect]
+      const memo = row.querySelector('.import-memo')!
+      return { start: note.left, rows: Math.round(note.height / parseFloat(getComputedStyle(memo).lineHeight)), isBeside: note.left >= text.right, isUnder: note.top >= text.bottom - 1, space: picker.left - note.right + parseFloat(getComputedStyle(memo).paddingRight) }
+    })
+  const look = async () => {
+    for (const [width, isWide] of [[1440, true], [1280, true], [1050, false], [820, false], [390, false]] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      // the rows are still sliding in at first
+      await expect(async () => {
+        const [short, tall] = [await places('Lunch'), await places('Second hand book')]
+        expect([short.rows, tall.rows], `${width}`).toEqual([1, 2])
+        expect(tall.start).toBe(short.start)
+        for (const note of [short, tall]) expect([note.isBeside, note.isUnder], `${width}`).toEqual([isWide, !isWide])
+        if (isWide) expect(tall.space).toBeGreaterThanOrEqual(24)
+      }).toPass({ timeout: 5000 })
+    }
+  }
+  await look()
+  await page.getByRole('button', { name: 'Import 3 entries' }).click()
+  await expect(page.getByRole('checkbox')).toHaveCount(3)
+  await look()
+})

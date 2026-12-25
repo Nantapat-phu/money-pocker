@@ -5,6 +5,7 @@ import { BAHT, sum } from '@/domain/money'
 import { accountBalances } from '@/domain/ledger'
 import { STARTER_CATEGORIES } from '@/domain/starter-categories'
 import type { Account, Day, Ledger, Loan, Satang, Transaction } from '@/domain/types'
+import { addNotes } from './sample-notes'
 
 const EVERYDAY = 1, WALLET = 2, CASH = 3, CARD = 4 // prettier-ignore
 const MUSIC = 1, VIDEO = 2, CLOUD = 3 // prettier-ignore
@@ -201,6 +202,7 @@ export function sampleLedger(today: Day): Ledger {
   // the sample has its first want on the 4th, and Plan the last days needs one to try amounts with
   if (day < 4) add(thisMonth, spend(day, 'Iced tea', 45, 'Drinks', CASH))
   transactions.forEach((entry, i) => (entry.id = i + 1))
+  addNotes(transactions)
 
   return {
     ...EMPTY_LEDGER,
