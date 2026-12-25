@@ -72,6 +72,8 @@
 /* on a computer there is room for the note beside the name, at the same place in every row */
 @media (min-width: 1181px) {
   .import-line .main { display: flex; align-items: center; gap: 0.75rem; }
+  /* a transfer has no category to choose: the width of that list and its gap stay free */
+  .import-line:not(:has(.picker)) .main { margin-right: 13.875rem; }
   .import-line .about { flex: 1; min-width: 0; }
   .import-line .main .import-memo { flex: 1.25; min-width: 0; padding-right: 1.5rem; }
 }

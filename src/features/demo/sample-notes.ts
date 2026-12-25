@@ -18,7 +18,7 @@ const NOTES: Record<string, string[]> = {
   Haircut: ['Next one in about two months'],
   Pharmacy: ['Cold medicine and vitamin C'],
   'Motorbike taxi': ['Late for the morning class'],
-  'Power and water': ['Split with my roommate, this is my half'],
+  Rent: ['Sent the slip to the landlord'],
   'English course': ['Counts towards the English test in May'],
   'Gift for grandma': ['A warm blanket, she liked the green one'],
   'Lent to Mint': ['Mint forgot the wallet at home'],

@@ -63,6 +63,10 @@
 @media (min-width: 641px) and (max-width: 900px) {
   .list-categories .total-rows { grid-template-columns: 1fr 1fr; column-gap: 2.25rem; }
 }
+/* little room here, and the name needs it more */
+@media (max-width: 768px) {
+  .entry-line .entry-note { padding-right: 0.75rem; }
+}
 @media (max-width: 640px) {
   .list-filters { flex-direction: column; align-items: stretch; }
   .list-search { flex: none; }

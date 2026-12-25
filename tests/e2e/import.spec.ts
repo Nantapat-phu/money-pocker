@@ -366,4 +366,15 @@ test('IMP-39 a note has its own place in the list of a file', async ({ page }) =
   await page.getByRole('button', { name: 'Import 3 entries' }).click()
   await expect(page.getByRole('checkbox')).toHaveCount(3)
   await look()
+  // a transfer has no category to choose, and its note stays in line all the same
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole('button', { name: 'Edit Lunch' }).click()
+  await page.getByRole('link', { name: 'Change the date or type' }).click()
+  await page.getByRole('button', { name: 'Transfer', exact: true }).click()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await follow(page, 'Transactions')
+  await page.getByRole('link', { name: 'Check now' }).click()
+  await expect(line(page, 'Lunch').getByRole('combobox')).toHaveCount(0)
+  const start = async (name: string) => (await line(page, name).locator('.import-memo').boundingBox())!.x
+  await expect(async () => expect(Math.abs((await start('Lunch')) - (await start('Second hand book')))).toBeLessThan(1)).toPass({ timeout: 5000 })
 })

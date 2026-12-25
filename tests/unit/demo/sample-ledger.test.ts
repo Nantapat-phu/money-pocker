@@ -46,7 +46,7 @@ test('every day it can be opened gives sound data', () => {
 })
 
 test('AUT-28 every month has some entries with a note, and most without', () => {
-  for (const today of ['2026-12-25', '2027-01-02', '2027-03-31']) {
+  for (const today of ['2026-12-25', '2027-01-01', '2027-01-02', '2027-03-31']) {
     const { transactions } = sampleLedger(today)
     for (let ago = 0; ago < 12; ago++) {
       const entries = entriesIn(transactions, shiftPeriod(periodOf(today), -ago))
