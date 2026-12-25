@@ -3,7 +3,7 @@ import { applyChanges } from '@/domain/apply-changes'
 import { importEntries, moveImported, tickAllImported, tickImported, undoImport } from '@/domain/commands/imports'
 import { readAmount, readDay, type Cell } from '@/domain/import/cells'
 import { guessFields, hasMixedAmounts, hasPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
-import { readRows } from '@/domain/import/rows'
+import { fileGroup, readRows } from '@/domain/import/rows'
 import { accountBalances, entriesIn, totalOf } from '@/domain/ledger'
 import { ACCOUNT, B, CATEGORY, entry, november, refusal, TODAY } from '../../support/november'
 
@@ -197,6 +197,16 @@ describe('categories and accounts', () => {
     const asked: string[] = []
     found('Other Expense', { model: (name: string) => (asked.push(name), model()) })
     expect(asked).toEqual(['xyzzy'])
+  })
+  test('IMP-32 one choice counts for every entry with that category in the file', () => {
+    const c = CATEGORY
+    const cells = ['Top up', 'Top up', 'top up ', 'Food'].map((category): Cell[] => ['1/11/2026', 'Xyzzy', category, -5, '', ''])
+    const found = (more: object) => preview(cells, more).map((row) => [row.categoryId, row.isUnsure])
+    expect(found({})).toEqual([[c.Food, true], [c.Food, true], [c.Food, true], [c.Food, false]])
+    const categoryFor = { [fileGroup({ kind: 'expense', fileCategory: 'Top up' })]: c.Phone! }
+    expect(found({ categoryFor, chosen: { 1: c.Shopping! } })).toEqual([[c.Phone, false], [c.Shopping, false], [c.Phone, false], [c.Food, false]])
+    // income with the same name is another question
+    expect(one(['1/11/2026', 'Xyzzy', 'Top up', 5, '', ''], { categoryFor, plainKind: 'income' })).toMatchObject({ categoryId: c.Other, isUnsure: true })
   })
   test('IMP-13 an odd amount gets a warning and still comes in', () => {
     const row = one(['1/11/2026', 'Dinner party', 'Food', -4800, '', ''])

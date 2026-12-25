@@ -46,7 +46,9 @@ export type ReadRows = {
   plainKind: Kind
   /** Accounts that were chosen for names the site does not know. The empty name is for rows without one. */
   accountFor: Record<string, number>
-  /** Categories that were chosen, by the index of the row. */
+  /** Categories that were chosen for names the site does not know, by `fileGroup`. */
+  categoryFor?: Record<string, number>
+  /** Categories that were chosen for one row, by its index. They go first. */
   chosen: Record<number, number>
   /** What the site saves for a name of its own that was written in the language of the page. */
   nameOf?: (text: string) => string
@@ -55,12 +57,14 @@ export type ReadRows = {
 
 const OPPOSITE = { income: 'expense', expense: 'income' } as const
 const lower = (text: string) => text.trim().toLowerCase()
+/** Rows with the same category in the file, when they are all spending or all income. */
+export const fileGroup = ({ kind, fileCategory }: Pick<ImportRow, 'kind' | 'fileCategory'>) => `${kind} ${lower(fileCategory)}`
 const EMPTY_AMOUNT = msg('The amount is empty.')
 const TWO_AMOUNTS = msg('This row has money in and money out.')
 const NOT_BOTH = msg('Only income and spending come in. Add this one by hand.')
 
 /** Turns the rows of a file into entries, and says of each one what was changed, what looks odd and why it is left out. */
-export function readRows({ ledger, today, table, fields, plainKind, accountFor, chosen, nameOf = (text) => text, model }: ReadRows): ImportRow[] {
+export function readRows({ ledger, today, table, fields, plainKind, accountFor, categoryFor = {}, chosen, nameOf = (text) => text, model }: ReadRows): ImportRow[] {
   const at = Object.fromEntries(fields.map((field, i) => [field, i])) as Partial<Record<Field, number>>
   const cell = (row: Cell[], field: Field) => (at[field] === undefined ? null : row[at[field]])
   const isPlain = hasPlainAmounts(table, fields)
@@ -98,7 +102,7 @@ export function readRows({ ledger, today, table, fields, plainKind, accountFor, 
     const { amount = 0, kind = plainKind } = money ?? {}
 
     const typedName = saved([...textOf(cell(row, 'name')).replace(/\s+/g, ' ')].slice(0, NAME_LENGTH).join(''))
-    const category = categoryOf(kind, typedCategory, typedName, chosen[index])
+    const category = categoryOf(kind, typedCategory, typedName, chosen[index], categoryFor[fileGroup({ kind, fileCategory: typedCategory })])
     if (!category) problems.push({ message: msg('There is no category for it. Make one in Settings first.') })
     const name = typedName || category?.category.name || typedCategory
     const usual = kind === 'expense' && category ? usualOf(category.category.id) : null
@@ -163,11 +167,12 @@ function categoryFinder(ledger: Ledger, saved: (text: string) => string, model?:
   // the model knows things that are bought, not what people call a group of them
   const fromWords = { expense: remember(guesser(ledger, 'expense')), income: guess.income }
 
-  const find = (kind: Kind, typed: string, name: string, chosenId?: number): { category: Category; isUnsure: boolean } | null => {
+  const find = (kind: Kind, typed: string, name: string, chosenId?: number, groupId?: number): { category: Category; isUnsure: boolean } | null => {
     const byId = (id: number | undefined) => ofKind[kind].find((c) => c.id === id)
     const sure = (typed ? (called(kind, typed) ?? named[kind](typed) ?? byId(fromWords[kind](typed)?.categoryId)) : undefined) ?? byId(guess[kind](name)?.categoryId)
-    const category = byId(chosenId) ?? sure ?? fallback[kind]
-    return category ? { category, isUnsure: !sure } : null
+    const ofGroup = byId(groupId)
+    const category = byId(chosenId) ?? ofGroup ?? sure ?? fallback[kind]
+    return category ? { category, isUnsure: !sure && !ofGroup } : null
   }
   return Object.assign(find, { isIncome: (typed: string) => typed !== '' && !called('expense', typed) && called('income', typed) !== undefined && !isEitherWay(typed) })
 }

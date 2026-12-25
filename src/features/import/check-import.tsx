@@ -16,6 +16,7 @@ import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 import { ImportLine } from './import-line'
 import { Paged } from './paged'
+import { RealBalances } from './real-balances'
 
 type Props = { batch: ImportBatch; /** Entries whose category was only a guess. */ unsure: Set<number>; onUndone: () => void; onMore: () => void }
 
@@ -90,6 +91,7 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
             <div className="row"><dt className="sub">{t('Balance')}</dt><dd>{baht(totalBalance(ledger))}</dd></div>
           </dl>
         </section>
+        <RealBalances entries={entries} />
         <section className="card import-next">
           <h2>{t('What next')}</h2>
           <Link className="button" href={`${base}/transactions`}>{t('See them in Transactions')}</Link>

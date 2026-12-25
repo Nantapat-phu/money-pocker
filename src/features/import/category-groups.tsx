@@ -1,0 +1,39 @@
+import { fileGroup, type ImportRow } from '@/domain/import/rows'
+import { countOf } from '@/i18n/format'
+import { useI18n } from '@/i18n/provider'
+import { Picker } from '@/ui/picker'
+import { useSite } from '../site/site-provider'
+
+type Props = { rows: ImportRow[]; categoryFor: Record<string, number>; onChange: (categoryFor: Record<string, number>) => void }
+
+/** Categories in the file that the site does not know. Each is chosen once, for all of its entries. */
+export function CategoryGroups({ rows, categoryFor, onChange }: Props) {
+  const { t, tName } = useI18n()
+  const { ledger } = useSite()
+  // one that was chosen stays in the list, and in its place, so it can be changed
+  const asks = new Set([...rows].sort((a, b) => a.index - b.index).filter((row) => row.fileCategory && (row.isUnsure || categoryFor[fileGroup(row)] !== undefined)).map(fileGroup))
+  if (!asks.size) return null
+  return (
+    <div className="import-groups">
+      <h3>{t('Which category are these?')}</h3>
+      <p className="sub note">{t('The site does not know these names from your file. Choose once, and every entry with that name follows.')}</p>
+      <ul className="lines">
+        {[...asks].map((group) => {
+          const same = rows.filter((row) => fileGroup(row) === group)
+          const { fileCategory: name, kind } = same[0]!
+          return (
+            <li key={group}>
+              <span className="main"><b>{name}</b><small className="sub">{same.length === 1 ? t('1 entry') : t('{count} entries', { count: countOf(same.length) })}</small></span>
+              <Picker
+                label={t('Category for every {name}', { name })}
+                value={categoryFor[group] ?? null}
+                onChange={(id) => onChange({ ...categoryFor, [group]: id })}
+                options={ledger.categories.filter((c) => c.kind === kind && !c.is_hidden).map((c) => ({ value: c.id, label: tName(c.name), emoji: c.emoji }))}
+              />
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}

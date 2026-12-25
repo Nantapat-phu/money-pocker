@@ -23,6 +23,13 @@
 .import-line .picker { flex: none; width: 13.125rem; }
 .import-line .amount { width: 5.25rem; text-align: right; }
 .import-ask { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-top: 1rem; padding: 0.875rem 0.875rem 0.875rem 1.25rem; border-radius: 1rem; background: var(--color-page); font-weight: 500; }
+/* the one thing to do before the list, so it stands out from it */
+.import-groups { margin-top: 1rem; padding: 1.125rem 1.25rem 0.5rem; border-radius: 1rem; background: var(--color-orange-pale); }
+.import-groups h3 { font-size: var(--text-title); font-weight: 600; }
+.import-groups .main b, .import-real .main b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.import-groups .main small, .import-real .main small { display: block; font-size: var(--text-note); }
+.import-groups .picker { flex: none; width: 13.125rem; }
+.import-real { margin-top: 0.5rem; }
 .import-left { margin-top: 1rem; padding: 1.125rem 1.25rem; border-radius: 1rem; background: var(--color-page); }
 .import-left h3 { font-size: var(--text-title); font-weight: 600; }
 

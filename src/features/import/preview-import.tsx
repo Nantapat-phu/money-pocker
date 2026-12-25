@@ -21,6 +21,7 @@ import { AccountField } from '../accounts/account-field'
 import { useNameModel } from '../entries/use-name-model'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
+import { CategoryGroups } from './category-groups'
 import { ImportLine } from './import-line'
 import type { OpenedFile } from './import-page'
 import { Paged } from './paged'
@@ -39,6 +40,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const [fields, setFields] = useState(() => guessFields(table))
   const [plainKind, setPlainKind] = useState<Category['kind'] | null>(null)
   const [sentTo, setSentTo] = useState<Record<string, number>>({})
+  const [categoryFor, setCategoryFor] = useState<Record<string, number>>({})
   const [chosen, setChosen] = useState<Record<number, number>>({})
 
   // an account can be removed on another device while this is open
@@ -47,7 +49,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
   const isTooLong = table.rows.length > MOST_ROWS
   // without a minus sign it is nearly always spending
   const mustSay = plainKind === null && hasMixedAmounts(table, fields)
-  const rows = useMemo(() => (missingFields(fields).length || isTooLong || mustSay ? [] : readRows({ ledger, today, table, fields, plainKind: plainKind ?? 'expense', accountFor, chosen, nameOf, model })), [ledger, today, table, isTooLong, mustSay, fields, plainKind, accountFor, chosen, nameOf, model])
+  const rows = useMemo(() => (missingFields(fields).length || isTooLong || mustSay ? [] : readRows({ ledger, today, table, fields, plainKind: plainKind ?? 'expense', accountFor, categoryFor, chosen, nameOf, model })), [ledger, today, table, isTooLong, mustSay, fields, plainKind, accountFor, categoryFor, chosen, nameOf, model])
   const ready = useMemo(() => rows.filter((row) => !row.problem).sort((a, b) => Number(b.isUnsure) - Number(a.isUnsure)), [rows])
   const left = rows.filter((row) => row.problem)
   const input = useMemo(() => ({ fileName: file.name, lastBatchId: lastBatch(ledger), rows: ready.map((row) => ({ day: row.day!, name: row.name, amount: row.amount, kind: row.kind, categoryId: row.categoryId!, accountId: row.accountId })) }), [file.name, ledger, ready])
@@ -55,6 +57,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
 
   const changeColumns = (next: Field[]) => {
     setFields(next)
+    setCategoryFor({})
     setChosen({})
   }
   const entries = (count: number) => (count === 1 ? t('1 entry') : t('{count} entries', { count: countOf(count) }))
@@ -90,6 +93,7 @@ export function PreviewImport({ file, onCancel, onDone }: Props) {
                 <Segmented label={t('What the amounts are')} value={plainKind ?? (mustSay ? null : 'expense')} onChange={setPlainKind} options={[{ value: 'expense', label: t('Spending') }, { value: 'income', label: t('Income') }]} />
               </div>
             )}
+            <CategoryGroups rows={ready} categoryFor={categoryFor} onChange={setCategoryFor} />
             <Paged items={ready}>
               {(row) => (
                 <ImportLine
