@@ -8,7 +8,7 @@ import { AdjustBalance } from '../accounts/adjust-balance'
 import { useSite } from '../site/site-provider'
 
 /** A file holds entries, not what was in an account before the first one. So the user looks at the balances once. */
-export function RealBalances({ entries }: { entries: Transaction[] }) {
+export function RealBalances({ batchId, entries }: { batchId: number; entries: Transaction[] }) {
   const { t, tName } = useI18n()
   const { ledger } = useSite()
   const [adjusting, setAdjusting] = useState<number | null>(null)
@@ -28,7 +28,7 @@ export function RealBalances({ entries }: { entries: Transaction[] }) {
           </li>
         ))}
       </ul>
-      {account && <Dialog title={t('Adjust the balance of {name}', { name: tName(account.name) })} onClose={() => setAdjusting(null)}>{(close) => <AdjustBalance account={account} balance={balances.get(account.id)!} onDone={close} />}</Dialog>}
+      {account && <Dialog title={t('Adjust the balance of {name}', { name: tName(account.name) })} onClose={() => setAdjusting(null)}>{(close) => <AdjustBalance batchId={batchId} account={account} balance={balances.get(account.id)!} onDone={close} />}</Dialog>}
     </section>
   )
 }

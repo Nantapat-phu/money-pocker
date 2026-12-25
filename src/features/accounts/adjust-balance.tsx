@@ -11,16 +11,16 @@ import { Field, FormError } from '@/ui/field'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 
-type Props = { account: Account; balance: Satang; onDone: () => void }
+type Props = { account: Account; balance: Satang; /** The file it is about, right after an import. */ batchId?: number; onDone: () => void }
 
 /** Puts the site right when it and the real account do not agree. Says beforehand what will be recorded. */
-export function AdjustBalance({ account, balance, onDone }: Props) {
+export function AdjustBalance({ account, balance, batchId, onDone }: Props) {
   const { t } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, problem } = useSave()
   const [typed, setTyped] = useState('')
   const isCredit = !holdsMoney(account)
-  const input = { id: account.id, balance: typed }
+  const input = { id: account.id, balance: typed, ...(batchId !== undefined && { batchId }) }
 
   const { difference, refusal } = (() => {
     try {

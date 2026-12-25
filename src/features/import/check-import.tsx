@@ -27,8 +27,9 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
   const { save, isSaving, problem } = useSave()
   const [isUndoing, setUndoing] = useState(false)
   const [moved, setMoved] = useState<ReadonlySet<number>>(new Set())
+  const isAdjusted = ledger.transactions.some((e) => e.import_batch_id === batch.id && e.kind === 'adjustment')
   const entries = useMemo(
-    () => ledger.transactions.filter((e) => e.import_batch_id === batch.id).sort((a, b) => Number(unsure.has(b.id)) - Number(unsure.has(a.id)) || b.happened_on.localeCompare(a.happened_on) || a.id - b.id),
+    () => ledger.transactions.filter((e) => e.import_batch_id === batch.id && e.kind !== 'adjustment').sort((a, b) => Number(unsure.has(b.id)) - Number(unsure.has(a.id)) || b.happened_on.localeCompare(a.happened_on) || a.id - b.id),
     [ledger.transactions, batch.id, unsure],
   )
   const now = useMemo(() => outlook(ledger, today), [ledger, today])
@@ -91,7 +92,7 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
             <div className="row"><dt className="sub">{t('Balance')}</dt><dd>{baht(totalBalance(ledger))}</dd></div>
           </dl>
         </section>
-        <RealBalances entries={entries} />
+        <RealBalances batchId={batch.id} entries={entries} />
         <section className="card import-next">
           <h2>{t('What next')}</h2>
           <Link className="button" href={`${base}/transactions`}>{t('See them in Transactions')}</Link>
@@ -103,7 +104,7 @@ export function CheckImport({ batch, unsure, onUndone, onMore }: Props) {
         <Dialog title={t('Undo the import?')} onClose={() => setUndoing(false)}>
           {(close) => (
             <>
-              <p className="sub">{entries.length === 1 ? t('The entry from {file} is deleted, also if you changed it.', { file: batch.file_name }) : t('All {count} entries from {file} are deleted, also the ones you changed.', { count: countOf(entries.length), file: batch.file_name })} {t('Everything else stays.')}</p>
+              <p className="sub">{entries.length === 1 ? t('The entry from {file} is deleted, also if you changed it.', { file: batch.file_name }) : t('All {count} entries from {file} are deleted, also the ones you changed.', { count: countOf(entries.length), file: batch.file_name })} {isAdjusted && `${t('The balances you put right here go back too.')} `}{t('Everything else stays.')}</p>
               <FormError>{problem()}</FormError>
               <div className="form-end">
                 <button type="button" className="button" onClick={close} autoFocus>{t('Cancel')}</button>

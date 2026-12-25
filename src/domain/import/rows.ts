@@ -48,6 +48,8 @@ export type ReadRows = {
   accountFor: Record<string, number>
   /** Categories that were chosen for names the site does not know, by `fileGroup`. */
   categoryFor?: Record<string, number>
+  /** The categories there were when the file was opened. One that is made for a name in it does not turn money in into money out. */
+  firstCategories?: Category[]
   /** Categories that were chosen for one row, by its index. They go first. */
   chosen: Record<number, number>
   /** What the site saves for a name of its own that was written in the language of the page. */
@@ -64,7 +66,7 @@ const TWO_AMOUNTS = msg('This row has money in and money out.')
 const NOT_BOTH = msg('Only income and spending come in. Add this one by hand.')
 
 /** Turns the rows of a file into entries, and says of each one what was changed, what looks odd and why it is left out. */
-export function readRows({ ledger, today, table, fields, plainKind, accountFor, categoryFor = {}, chosen, nameOf = (text) => text, model }: ReadRows): ImportRow[] {
+export function readRows({ ledger, today, table, fields, plainKind, accountFor, categoryFor = {}, firstCategories = ledger.categories, chosen, nameOf = (text) => text, model }: ReadRows): ImportRow[] {
   const at = Object.fromEntries(fields.map((field, i) => [field, i])) as Partial<Record<Field, number>>
   const cell = (row: Cell[], field: Field) => (at[field] === undefined ? null : row[at[field]])
   const isPlain = hasPlainAmounts(table, fields)
@@ -72,6 +74,8 @@ export function readRows({ ledger, today, table, fields, plainKind, accountFor, 
   const accountOf = remember((name: string) => accountNamed(name, ledger)?.id ?? null)
   const saved = remember(nameOf)
   const categoryOf = categoryFinder(ledger, saved, model)
+  const calledFirst = nameFinder(firstCategories, saved)
+  const isIncome = (typed: string) => typed !== '' && !calledFirst('expense', typed) && calledFirst('income', typed) !== undefined && !isEitherWay(typed)
   const usualOf = remember((id: number) => usualAmount(ledger.transactions, id))
 
   const read = (row: Cell[], index: number): ImportRow => {
@@ -94,7 +98,7 @@ export function readRows({ ledger, today, table, fields, plainKind, accountFor, 
     const money = attempt(() => {
       const found = amountIn((field) => cell(row, field))
       // what is called after a category for income is income, whatever the rest of the file is
-      const positive = isPlain && !categoryOf.isIncome(typedCategory) ? plainKind : 'income'
+      const positive = isPlain && !isIncome(typedCategory) ? plainKind : 'income'
       const kind = found.kind ?? (found.satang < 0 ? OPPOSITE[positive] : positive)
       return { ...found, amount: Math.abs(found.satang), kind }
     })
@@ -151,11 +155,10 @@ function amountIn(cell: (field: Field) => Cell | undefined): { satang: Satang; i
 
 /** Looks a category up by what was chosen, by what the file says, and then by the name of the entry. */
 function categoryFinder(ledger: Ledger, saved: (text: string) => string, model?: NameModel) {
-  const usable = ledger.categories.filter((c) => !c.is_hidden)
-  const ofKind = { expense: usable.filter((c) => c.kind === 'expense'), income: usable.filter((c) => c.kind === 'income') }
+  const ofKind = byKind(ledger.categories)
   const fallback = { expense: ofKind.expense[0], income: ofKind.income.find((c) => c.name === 'Other') ?? ofKind.income[0] }
   const guess = { expense: remember(guesser(ledger, 'expense', model)), income: remember(guesser(ledger, 'income')) }
-  const called = (kind: Kind, name: string) => ofKind[kind].find((c) => [name, saved(name)].some((typed) => lower(typed) === lower(c.name)))
+  const called = nameFinder(ledger.categories, saved)
 
   const others: Partial<Record<string, string[]>> = columnWords.categories
   /** "Entertainment & Social" is Entertainment. When it holds two of them, the first one counts. */
@@ -167,14 +170,22 @@ function categoryFinder(ledger: Ledger, saved: (text: string) => string, model?:
   // the model knows things that are bought, not what people call a group of them
   const fromWords = { expense: remember(guesser(ledger, 'expense')), income: guess.income }
 
-  const find = (kind: Kind, typed: string, name: string, chosenId?: number, groupId?: number): { category: Category; isUnsure: boolean } | null => {
+  return (kind: Kind, typed: string, name: string, chosenId?: number, groupId?: number): { category: Category; isUnsure: boolean } | null => {
     const byId = (id: number | undefined) => ofKind[kind].find((c) => c.id === id)
     const sure = (typed ? (called(kind, typed) ?? named[kind](typed) ?? byId(fromWords[kind](typed)?.categoryId)) : undefined) ?? byId(guess[kind](name)?.categoryId)
     const ofGroup = byId(groupId)
     const category = byId(chosenId) ?? ofGroup ?? sure ?? fallback[kind]
     return category ? { category, isUnsure: !sure && !ofGroup } : null
   }
-  return Object.assign(find, { isIncome: (typed: string) => typed !== '' && !called('expense', typed) && called('income', typed) !== undefined && !isEitherWay(typed) })
+}
+function byKind(categories: Category[]) {
+  const usable = categories.filter((c) => !c.is_hidden)
+  return { expense: usable.filter((c) => c.kind === 'expense'), income: usable.filter((c) => c.kind === 'income') }
+}
+/** Finds a category by its name, in either language. */
+function nameFinder(categories: Category[], saved: (text: string) => string) {
+  const ofKind = byKind(categories)
+  return (kind: Kind, name: string) => ofKind[kind].find((c) => [name, saved(name)].some((typed) => lower(typed) === lower(c.name)))
 }
 
 /** Leaves out as many equal rows as the site has already, and tells of equal rows inside the file. */

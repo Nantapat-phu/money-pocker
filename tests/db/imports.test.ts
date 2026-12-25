@@ -22,6 +22,9 @@ test('IMP-23, IMP-26 an import saves every row or none, and goes away as a whole
   const { transactions, import_batches } = await ledgerOf(user)
   expect(transactions).toHaveLength(100)
   expect(new Set(transactions.map((entry) => entry.import_batch_id))).toEqual(new Set([import_batches[0]!.id]))
+  // a balance that is put right afterwards belongs to the file
+  await run(user, 'adjustBalance', { id: id.Cash!, balance: '500', batchId: import_batches[0]!.id })
+  expect((await ledgerOf(user)).transactions.filter((entry) => entry.import_batch_id === import_batches[0]!.id)).toHaveLength(101)
   await run(user, 'undoImport', { id: import_batches[0]!.id })
   expect(await ledgerOf(user)).toEqual(before)
 })

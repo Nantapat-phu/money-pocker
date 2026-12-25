@@ -85,7 +85,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | P2 | Import data | IMP-14, IMP-15, IMP-16, IMP-17, IMP-19, IMP-24, IMP-31, IMP-32, IMP-34 |
 | P3 | Import data | IMP-20, IMP-21, IMP-22, IMP-23, IMP-24, IMP-33 |
 | P4 | Import data | IMP-25 |
-| P5 | Import data | IMP-26 |
+| P5 | Import data | IMP-26, IMP-33 |
 | Q1 | Feedback | FBK-01, FBK-02, FBK-06, FBK-07, FBK-11, FBK-12, DBS-04 |
 | Q2 | Feedback | FBK-03, FBK-04, FBK-09, FBK-10 |
 | Q3 | Feedback | FBK-05, FBK-08 |

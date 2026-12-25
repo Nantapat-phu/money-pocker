@@ -53,16 +53,22 @@ export function makeMain(ledger: Ledger, input: { id: number }): Change[] {
   return [...main.map((a) => edit('accounts', a, { is_main: false })), edit('accounts', account, { is_main: true })]
 }
 
-/** Records the difference between what the site says and what is really there. For a credit card the real number is what is owed. */
-export function adjustBalance(ledger: Ledger, input: { id: number; balance: string }, today: Day): Change[] {
+/**
+ * Records the difference between what the site says and what is really there. For a credit card the real number is what is owed.
+ * After an import it belongs to the file, so that it goes away with it. Money the site did not know of was then there before the first entry.
+ */
+export function adjustBalance(ledger: Ledger, input: { id: number; balance: string; batchId?: number }, today: Day): Change[] {
   const account = activeAccount(ledger, input.id)
   const typed = read(input).amount('balance', { allowZero: true, allowNegative: true })
   const balance = balanceOf(ledger, account.id)
   const difference = (holdsMoney(account) ? typed : -typed) - balance
   refuseIf(difference === 0, msg('It already matches.'), {}, 'balance')
+  const batch = input.batchId === undefined ? null : find(ledger, 'import_batches', input.batchId).id
+  const imported = batch === null ? [] : ledger.transactions.filter((entry) => entry.import_batch_id === batch && entry.account_id === account.id).map((entry) => entry.happened_on)
+  const day = difference > 0 ? imported.reduce((first, day) => (day < first ? day : first), today) : today
   return [
     checkBalance(account.id, balance),
-    insert('transactions', { happened_on: today, name: msg('Balance adjustment'), kind: 'adjustment', amount: difference, account_id: account.id }),
+    insert('transactions', { happened_on: day, name: msg('Balance adjustment'), kind: 'adjustment', amount: difference, account_id: account.id, import_batch_id: batch }),
   ]
 }
 

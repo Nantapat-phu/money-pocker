@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { applyChanges } from '@/domain/apply-changes'
+import { adjustBalance } from '@/domain/commands/accounts'
 import { importEntries, moveImported, tickAllImported, tickImported, undoImport } from '@/domain/commands/imports'
 import { readAmount, readDay, type Cell } from '@/domain/import/cells'
 import { guessFields, hasMixedAmounts, hasPlainAmounts, missingFields, tableIn, withField, type Field } from '@/domain/import/columns'
@@ -207,6 +208,23 @@ describe('categories and accounts', () => {
     expect(found({ categoryFor, chosen: { 1: c.Shopping! } })).toEqual([[c.Phone, false], [c.Shopping, false], [c.Phone, false], [c.Food, false]])
     // income with the same name is another question
     expect(one(['1/11/2026', 'Xyzzy', 'Top up', 5, '', ''], { categoryFor, plainKind: 'income' })).toMatchObject({ categoryId: c.Other, isUnsure: true })
+  })
+  test('IMP-34 a new category for income does not turn a refund into spending', () => {
+    const cells = [500, 300, 200, 100, 60, -50].map((amount): Cell[] => ['1/11/2026', 'Xyzzy', amount < 0 ? 'Kickback' : 'Food', amount, '', ''])
+    const ledger = { ...nov, categories: [...nov.categories, { ...nov.categories.find((c) => c.kind === 'income')!, id: 900, name: 'Kickback' }] }
+    expect(preview(cells, { ledger, firstCategories: nov.categories }).at(-1)).toMatchObject({ kind: 'income', categoryId: 900, isUnsure: false })
+  })
+  test('IMP-33 a balance that is put right after an import belongs to the file', () => {
+    const row = (day: string, accountId: number) => ({ day, name: 'Pen', amount: 100 * B, kind: 'expense' as const, categoryId: CATEGORY.Food!, accountId })
+    const after = applyChanges(nov, importEntries(nov, { fileName: 'a.csv', lastBatchId: 0, rows: [row('2026-08-03', ACCOUNT.Cash), row('2026-08-09', ACCOUNT.Everyday), row('2026-09-01', ACCOUNT.Everyday)] }, TODAY))
+    const batchId = after.import_batches.at(-1)!.id
+    const adjusted = (balance: string) => applyChanges(after, adjustBalance(after, { id: ACCOUNT.Everyday, balance, batchId }, TODAY))
+    // money the file did not know of was there before its first entry, and what is missing is only known today
+    expect(adjusted('9000').transactions.at(-1)).toMatchObject({ kind: 'adjustment', happened_on: '2026-08-09', import_batch_id: batchId, to_check: false })
+    expect(adjusted('1').transactions.at(-1)).toMatchObject({ kind: 'adjustment', happened_on: TODAY })
+    expect(accountBalances(adjusted('9000')).get(ACCOUNT.Everyday)).toBe(9000 * B)
+    const undone = applyChanges(adjusted('9000'), undoImport(adjusted('9000'), { id: batchId }))
+    expect(accountBalances(undone)).toEqual(accountBalances(nov))
   })
   test('IMP-13 an odd amount gets a warning and still comes in', () => {
     const row = one(['1/11/2026', 'Dinner party', 'Food', -4800, '', ''])

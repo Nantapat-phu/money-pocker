@@ -138,6 +138,13 @@ test('IMP-33 after the import the balances can be put right', async ({ page }) =
   await expect(form).toBeHidden()
   await expect(balances.nth(0)).toContainText('Everyday฿4,000')
   await expect(page.locator('.import-after')).toContainText('฿9,644')
+  // it is not one more entry to check, and it goes away with the file
+  await expect(page.locator('.import-line')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Undo the import' }).click()
+  await expect(page.getByRole('dialog')).toContainText('The balances you put right here go back too.')
+  await page.getByRole('dialog').getByRole('button', { name: 'Undo the import' }).click()
+  await follow(page, 'Accounts')
+  await expect(page.locator('main')).toContainText('฿3,330')
 })
 test('IMP-06 a file with no minus signs asks what the amounts are', async ({ page }) => {
   await openDemo(page, 'import')

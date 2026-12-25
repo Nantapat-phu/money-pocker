@@ -52,7 +52,7 @@ export function CategoryForm({ category, start, onDone }: Props) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     const saved = category ? await save('editCategory', { ...input, opened: category, openedLimit }) : await save('addCategory', input)
-    if (saved) onDone(t(category ? 'Saved {name}.' : 'Added {name}.', { name: name.text.trim() }), Math.max(...saved.categories.map((c) => c.id)))
+    if (saved) onDone(t(category ? 'Saved {name}.' : 'Added {name}.', { name: name.text.trim() }), saved.categories.find((c) => (c.kind === 'income') === (kind === 'income') && c.name.toLowerCase() === input.name.trim().toLowerCase())?.id)
   }
   if (category && isRemoving) return <RemoveCategory category={category} onCancel={() => setRemoving(false)} onDone={onDone} />
 
