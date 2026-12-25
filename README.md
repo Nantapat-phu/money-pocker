@@ -1,5 +1,9 @@
 <p align="center">
-  <a href="https://money-pocker.vercel.app"><img src="docs/images/cover.png" alt="Money Pocker. Will anything be left at the end of the month? Pocker, an orange wallet with arms and legs, looks at a phone. Two cards say 245 baht a day until 30 November and 838 baht expected saving." width="100%"></a>
+  <a href="https://money-pocker.vercel.app"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/cover.png">
+    <source type="image/avif" srcset="docs/images/intro.avif">
+    <img src="docs/images/intro.gif" alt="Money Pocker in thirty seconds. An iced tea for 45 baht is typed in one line, Pocker the wallet asks where the money went, and the Overview answers: 245 baht a day until 30 November and 838 baht expected saving. Then share pictures, PDF and Excel files, and the weekly email. It ends with the question: will anything be left at the end of the month?" width="100%">
+  </picture></a>
 </p>
 
 <p align="center">
