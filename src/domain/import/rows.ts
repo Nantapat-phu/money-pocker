@@ -1,13 +1,14 @@
 import { mainAccount } from '../accounts'
 import { NAME_LENGTH } from '../entries'
 import { msg, RuleError, type Params } from '../errors'
-import { guesser, type NameModel } from '../guess-category'
+import { guesser, placeOf, type NameModel } from '../guess-category'
 import { change } from '../ledger'
 import { baht } from '../money'
 import { accountNamed } from '../read-line'
 import type { Category, Day, Ledger, Satang } from '../types'
 import { timesUsual, usualAmount } from '../usual-amount'
 import { readAmount, readDay, textOf, type Cell } from './cells'
+import columnWords from './column-words.json'
 import { hasPlainAmounts, isEitherWay, isExpenseWord, isIncomeWord, type Field, type Table } from './columns'
 
 type Kind = Category['kind']
@@ -152,9 +153,19 @@ function categoryFinder(ledger: Ledger, saved: (text: string) => string, model?:
   const guess = { expense: remember(guesser(ledger, 'expense', model)), income: remember(guesser(ledger, 'income')) }
   const called = (kind: Kind, name: string) => ofKind[kind].find((c) => [name, saved(name)].some((typed) => lower(typed) === lower(c.name)))
 
+  const others: Partial<Record<string, string[]>> = columnWords.categories
+  /** "Entertainment & Social" is Entertainment. When it holds two of them, the first one counts. */
+  const namedIn = (kind: Kind) => remember((typed: string) => {
+    const places = ofKind[kind].flatMap((category) => [category.name, ...(others[category.name] ?? [])].map((word) => ({ category, at: placeOf(lower(word), lower(typed)) })))
+    return places.filter(({ at }) => at >= 0).sort((a, b) => a.at - b.at)[0]?.category
+  })
+  const named = { expense: namedIn('expense'), income: namedIn('income') }
+  // the model knows things that are bought, not what people call a group of them
+  const fromWords = { expense: remember(guesser(ledger, 'expense')), income: guess.income }
+
   const find = (kind: Kind, typed: string, name: string, chosenId?: number): { category: Category; isUnsure: boolean } | null => {
     const byId = (id: number | undefined) => ofKind[kind].find((c) => c.id === id)
-    const sure = (typed ? (called(kind, typed) ?? byId(guess[kind](typed)?.categoryId)) : undefined) ?? byId(guess[kind](name)?.categoryId)
+    const sure = (typed ? (called(kind, typed) ?? named[kind](typed) ?? byId(fromWords[kind](typed)?.categoryId)) : undefined) ?? byId(guess[kind](name)?.categoryId)
     const category = byId(chosenId) ?? sure ?? fallback[kind]
     return category ? { category, isUnsure: !sure } : null
   }

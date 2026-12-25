@@ -8,6 +8,22 @@
     "category": ["category", "group", "หมวดหมู่", "หมวด"],
     "name": ["item name", "item", "name", "detail", "details", "description", "title", "payee", "ชื่อรายการ", "รายการ", "รายละเอียด", "ชื่อ"]
   },
+  "categories": {
+    "Food": ["dining", "eating out", "meal", "ค่าอาหาร"],
+    "Transport": ["transportation", "commute", "commuting", "เดินทาง", "ขนส่ง"],
+    "Personal care": ["beauty", "cosmetics", "ความงาม"],
+    "Health": ["healthcare", "medical", "สุขภาพ"],
+    "Education": ["school", "university", "การศึกษา", "การเรียน"],
+    "Home": ["house", "household", "laundry", "ของใช้ในบ้าน"],
+    "Pets": ["pet", "สัตว์เลี้ยง"],
+    "Family and giving": ["family", "charity", "ครอบครัว", "ทำบุญ"],
+    "Shopping": ["clothing", "fashion", "electronics", "gadget", "ช้อปปิ้ง", "ช็อปปิ้ง", "เสื้อผ้า"],
+    "Entertainment": ["leisure", "บันเทิง"],
+    "Drinks": ["beverage", "เครื่องดื่ม"],
+    "Subscriptions": ["subscription", "streaming"],
+    "Utilities": ["utility", "น้ำไฟ"],
+    "Travel": ["trip", "vacation", "ท่องเที่ยว"]
+  },
   "type": ["type", "kind", "ประเภท", "ชนิด"],
   "ignored": ["balance", "คงเหลือ", "to account", "เข้าบัญชี"],
   "eitherWay": ["other", "others", "gift", "gifts", "อื่น ๆ", "อื่นๆ", "ของขวัญ"],

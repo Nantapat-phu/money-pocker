@@ -184,6 +184,20 @@ describe('categories and accounts', () => {
     // not when the row turned out to be income
     expect(one(['1/11/2026', 'Xyzzy', '', 5, '', ''], { chosen: { 0: CATEGORY.Pets! }, plainKind: 'income' })).toMatchObject({ categoryId: CATEGORY.Other })
   })
+  test('IMP-31 a category in the file that is called a little differently is still found', () => {
+    const model = () => ({ category: 'Education', sureness: 0.9 })
+    const found = (category: string, more = {}) => {
+      const row = one(['1/11/2026', 'Xyzzy', category, -5, '', ''], more)
+      return [row.categoryId, row.isUnsure]
+    }
+    const c = CATEGORY
+    expect(['Transportation', 'Entertainment & Social', 'Food & Drinks', 'IT & Gadgets', 'Pet food'].map((name) => found(name))).toEqual([c.Transport, c.Entertainment, c.Food, c.Shopping, c.Pets].map((id) => [id, false]))
+    expect(found('Other Expense')).toEqual([c.Food, true])
+    // the model knows names of things that were bought, so it is asked about the item and not about the category
+    const asked: string[] = []
+    found('Other Expense', { model: (name: string) => (asked.push(name), model()) })
+    expect(asked).toEqual(['xyzzy'])
+  })
   test('IMP-13 an odd amount gets a warning and still comes in', () => {
     const row = one(['1/11/2026', 'Dinner party', 'Food', -4800, '', ''])
     expect(row.problem).toBeNull()

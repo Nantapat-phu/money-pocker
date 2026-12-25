@@ -15,15 +15,16 @@ const thaiWords = new Intl.Segmenter('th', { granularity: 'word' })
 const clean = (name: string) => name.trim().toLowerCase()
 const hasOneOf = (name: string, words: string[]) => words.some((word) => name.includes(word))
 
-/** Whole words only: "tea" is in "teas" but not in "teapot". Thai has no spaces, so short words are looked up in the split text. */
-function hasWord(name: string, word: string): boolean {
+/** Where the word starts, or -1. Whole words only: "tea" is in "teas" but not in "teapot". Thai has no spaces, so short words are looked up in the split text. */
+export function placeOf(word: string, name: string): number {
   if (LATIN.test(word)) {
     for (let at = name.indexOf(word); at >= 0; at = name.indexOf(word, at + 1))
-      if (!/[a-z0-9]/.test(name[at - 1] ?? ' ') && /^(?:e?s)?(?:$|[^a-z0-9])/.test(name.slice(at + word.length))) return true
-    return false
+      if (!/[a-z0-9]/.test(name[at - 1] ?? ' ') && /^(?:e?s)?(?:$|[^a-z0-9])/.test(name.slice(at + word.length))) return at
+    return -1
   }
-  return name.includes(word) && (word.length > 3 || name === word || [...thaiWords.segment(name)].some((part) => part.segment === word))
+  return word.length > 3 || name === word || [...thaiWords.segment(name)].some((part) => part.segment === word) ? name.indexOf(word) : -1
 }
+const hasWord = (name: string, word: string) => placeOf(word, name) >= 0
 
 /** Every name logged before, with the category it had the last time. */
 function pastNames({ transactions }: Ledger, usable: Map<number, Category>) {

@@ -82,7 +82,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | N7 | Profile and settings | NOT-37, NOT-38, NOT-39, NOT-40 |
 | O | Pocker, the character | OVW-30, OVW-31, OVW-32, OVW-33, OVW-34, OVW-35 |
 | P1 | Import data | IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-09, IMP-10, IMP-11, IMP-12, IMP-13, IMP-18, IMP-27, IMP-28, THA-18, THA-19, IMP-29, IMP-30 |
-| P2 | Import data | IMP-14, IMP-15, IMP-16, IMP-17, IMP-19, IMP-24 |
+| P2 | Import data | IMP-14, IMP-15, IMP-16, IMP-17, IMP-19, IMP-24, IMP-31 |
 | P3 | Import data | IMP-20, IMP-21, IMP-22, IMP-23, IMP-24 |
 | P4 | Import data | IMP-25 |
 | P5 | Import data | IMP-26 |
