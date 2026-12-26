@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://money-pocker.vercel.app"><picture>
+  <a href="https://money-pocker.vercel.app/intro.mp4"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/cover.png">
     <source type="image/avif" srcset="docs/images/intro.avif">
     <img src="docs/images/intro.gif" alt="Money Pocker in thirty seconds. An iced tea for 45 baht is typed in one line, Pocker the wallet asks where the money went, and the Overview answers: 245 baht a day until 30 November and 838 baht expected saving. Then share pictures, PDF and Excel files, and the weekly email. It ends with the question: will anything be left at the end of the month?" width="100%">
@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://money-pocker.vercel.app/demo/overview"><b>Watch the demo</b></a> &nbsp;·&nbsp;
+  <a href="https://money-pocker.vercel.app/intro.mp4">Intro with sound</a> &nbsp;·&nbsp;
   <a href="https://money-pocker.vercel.app">Live site</a> &nbsp;·&nbsp;
   <a href="docs/pages.md">Every page</a> &nbsp;·&nbsp;
   <a href="#the-stack">Stack</a> &nbsp;·&nbsp;
