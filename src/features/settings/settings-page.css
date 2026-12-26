@@ -15,7 +15,6 @@
 .email-alerts .main .segmented { width: max-content; max-width: 100%; margin-top: 0.625rem; }
 .alert-time { display: flex; flex-direction: column; align-items: flex-end; }
 .alert-time .form-error { margin-top: 0.3125rem; max-width: 10rem; text-align: right; }
-.alert-end { padding-top: 0.75rem; }
 
 @media (min-width: 641px) and (max-width: 900px) {
   .settings-side { display: grid; grid-template-columns: 1fr 1fr; }

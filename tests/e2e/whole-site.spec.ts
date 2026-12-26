@@ -260,3 +260,122 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     await page.waitForURL('**/demo/goals')
   })
 }
+test('WEB-33 what is chosen is as heavy as the rest, so nothing moves', async ({ page }) => {
+  const isEven = async (parts: string, chosen: string) => {
+    const weights = await page.locator(parts).evaluateAll((all, chosen) => all.filter((e) => !e.matches('.is-today')).map((e) => [e.matches(chosen), getComputedStyle(e).fontWeight] as const), chosen)
+    expect(weights.filter(([is]) => is).length, parts).toBeGreaterThan(0)
+    expect(new Set(weights.map(([, weight]) => weight)).size, parts).toBe(1)
+  }
+  const pressed = '[aria-pressed=true]'
+  await openDemo(page, 'transactions')
+  await isEven('.main-nav a', '[aria-current]')
+  await page.getByRole('button', { name: 'Month, November 2026' }).click()
+  await isEven('.month-grid button', pressed)
+  await openDemo(page, 'add')
+  await page.getByRole('button', { name: /^Date/ }).first().click()
+  await page.locator('.date-grid button:not(.is-today):enabled').first().click()
+  await page.getByRole('button', { name: /^Date/ }).first().click()
+  await isEven('.date-grid button', pressed)
+  await openDemo(page, 'settings')
+  await page.getByRole('combobox', { name: 'Week starts on' }).click()
+  await isEven('.picker-list:popover-open [role=option]', '[aria-selected=true]')
+  await page.keyboard.press('Escape')
+  await page.locator('.alert-time button:enabled').first().or(page.locator('#mail-log')).first().scrollIntoViewIfNeeded()
+  if (!(await page.locator('#mail-log').isChecked())) await page.locator('#mail-log').check()
+  await page.locator('.alert-time button').first().click()
+  await isEven('.time-grid button', pressed)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openDemo(page, 'transactions')
+  await isEven('.tab-bar > :is(a, button):not(.tab-add)', '[aria-current]')
+  await openDemo(page, 'upcoming')
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await isEven('.tab-more a', '[aria-current]')
+})
+test('WEB-34 an explanation waits until somebody stops at its icon, and the next one does not', async ({ page }) => {
+  await openDemo(page)
+  const [first, second] = [page.getByRole('button', { name: 'How it is worked out: Forecast saving' }), page.getByRole('button', { name: /^How it is worked out: / }).last()]
+  const open = page.locator('.how-panel:popover-open')
+  await second.scrollIntoViewIfNeeded()
+  await second.hover()
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(600)
+  await expect(open).toHaveCount(0)
+  await first.scrollIntoViewIfNeeded()
+  await first.hover()
+  await page.waitForTimeout(100)
+  await expect(open).toHaveCount(0, { timeout: 1 })
+  await expect(open).toHaveCount(1)
+  await page.mouse.move(0, 0)
+  await expect(open).toHaveCount(0)
+  await second.scrollIntoViewIfNeeded()
+  await second.hover()
+  await expect(open).toHaveCount(1, { timeout: 200 })
+  // a press does not wait
+  await page.mouse.move(0, 0)
+  await expect(open).toHaveCount(0)
+  await page.waitForTimeout(700)
+  await first.press('Enter')
+  await expect(open).toHaveCount(1, { timeout: 200 })
+})
+test('WEB-35 a panel grows out of its button', async ({ page }) => {
+  /** How far the point it grows from is from the middle of the button, and from the edge beside it. */
+  const growsFrom = (button: Locator) =>
+    button.evaluate((element) => {
+      const panel = document.querySelector<HTMLElement>(':popover-open')!
+      const [from, box] = [element.getBoundingClientRect(), panel.getBoundingClientRect()]
+      const [x, y] = getComputedStyle(panel).transformOrigin.split(' ').map(parseFloat)
+      return { aside: Math.abs(box.left + x! - (from.left + from.width / 2)), away: Math.min(Math.abs(box.top + y! - from.bottom), Math.abs(box.top + y! - from.top)) }
+    })
+  /** The cards rise when a page opens, and the panel grows. */
+  const isStill = () => expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).length)).toBe(0)
+  const check = async (button: Locator) => {
+    await button.scrollIntoViewIfNeeded()
+    await isStill()
+    await button.click()
+    await expect(page.locator(':popover-open')).toHaveCount(1)
+    await isStill()
+    const { aside, away } = await growsFrom(button)
+    expect(aside).toBeLessThan(2)
+    expect(away).toBeLessThan(12)
+    await page.keyboard.press('Escape')
+  }
+  await openDemo(page, 'settings')
+  const list = page.getByRole('combobox', { name: 'Month starts on' })
+  await list.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+  await check(list)
+  await list.evaluate((element) => element.scrollIntoView({ block: 'end' }))
+  await check(list)
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await openDemo(page, 'transactions')
+    await check(page.getByRole('button', { name: 'Month, November 2026' }))
+    await openDemo(page)
+    await check(page.getByRole('button', { name: 'How it is worked out: Forecast saving' }))
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.locator('.user-menu > button').click()
+  const [menu, item] = [page.locator('.user-menu-list > div'), page.locator('.user-menu-list :is(a, button)').first()]
+  // the corner of the menu is the corner of an item and the space around it
+  const pixels = (part: Locator, name: string) => part.evaluate((element, name) => parseFloat(getComputedStyle(element).getPropertyValue(name)), name)
+  expect(await pixels(menu, 'border-top-left-radius')).toBe((await pixels(item, 'border-top-left-radius')) + (await pixels(menu, 'padding-top')))
+})
+test('WEB-36 names and links beside each other have space between them, and no dot or line', async ({ page }) => {
+  await openDemo(page, 'upcoming')
+  const friends = page.locator('.friend-shares').filter({ has: page.locator('.friend + .friend') }).first().locator('.friend')
+  await page.goto('/')
+  const links = page.locator('.sign-in-links')
+  await expect(links).toHaveText('What we storeTerms')
+  const apart = async (parts: Locator) => {
+    const [one, two] = await Promise.all([0, 1].map(async (i) => parts.nth(i).evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const { left, right } = range.getBoundingClientRect()
+      return { left, right, after: getComputedStyle(element, '::after').content }
+    })))
+    expect(one!.after).toBe('none')
+    expect(two!.left - one!.right).toBeGreaterThanOrEqual(12)
+  }
+  await apart(links.getByRole('link'))
+  await openDemo(page, 'upcoming')
+  await apart(friends)
+})

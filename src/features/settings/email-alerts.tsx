@@ -73,7 +73,7 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
       <h2>{t('Email alerts')}</h2>
       <p className="sub">{t('Sent to {email}, the Google address you sign in with.', { email: user.email })}</p>
       <div className="row alert-language">
-        <div><h3>{t('Email language')}</h3><p className="sub">{t('Can differ from the website.')}</p></div>
+        <h3>{t('Email language')}</h3>
         <Segmented label={t('Email language')} options={[...languages]} value={form.language as 'en' | 'th'} onChange={(value) => change({ language: value })} />
       </div>
       <ul className="lines">
@@ -104,8 +104,7 @@ export function EmailAlerts({ languages }: { languages: readonly { value: 'en' |
         )}
       </ul>
       <FormError>{problem('logAt', 'summaryAt')}</FormError>
-      <div className="row alert-end">
-        <p className="sub note">{t('The same alerts also show inside the app.')}</p>
+      <div className="form-end">
         <button className="button is-primary" disabled={isSaving}>{isSaved ? t('Saved') : t('Save changes')}</button>
       </div>
       <p className="sr-only" role="status">{isSaved && t('Saved')}</p>

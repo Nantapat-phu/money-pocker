@@ -32,6 +32,13 @@ export function useSite() {
   if (!site) throw new Error('useSite needs a SiteProvider')
   return site
 }
+/** What is inside goes on with the site as it was, such as a row that is closing after its entry was deleted. */
+export function SiteAsItWas({ isKept, children }: { isKept: boolean; children: ReactNode }) {
+  const site = useSite()
+  const [kept, setKept] = useState(site)
+  if (!isKept && kept !== site) setKept(site)
+  return <Context value={isKept ? kept : site}>{children}</Context>
+}
 
 type Props = Pick<Site, 'mode' | 'user' | 'today'> & {
   ledger: Ledger

@@ -55,12 +55,9 @@
 .subscriptions .amount { min-width: 4rem; text-align: right; }
 .friend-shares { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.375rem; }
 .friend-shares .pill, .friend { min-height: 2.75rem; padding: 0 0.875rem; white-space: normal; overflow-wrap: anywhere; }
-.friend { position: relative; display: inline-flex; align-items: center; }
+.friend { display: inline-flex; align-items: center; }
 .friend:first-child { padding-left: 0; }
 button.friend { text-decoration: underline; text-decoration-color: var(--color-field); text-underline-offset: 0.25em; }
-/* a line between two names, in the middle of their space */
-.friend + .friend { margin-left: -0.375rem; }
-.friend:has(+ .friend)::after { content: ''; position: absolute; right: 0; width: 1px; height: 1.125rem; background: var(--color-field); }
 .friend-shares .form-error { flex-basis: 100%; margin: 0; text-align: right; }
 .share-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.625rem 0.875rem; margin-top: 0.875rem; }
 .share-boxes legend { margin-bottom: 0.375rem; }

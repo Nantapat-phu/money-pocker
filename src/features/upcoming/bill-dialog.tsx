@@ -21,28 +21,30 @@ export function BillDialog({ bill, onClose }: { bill: Bill; onClose: () => void 
   const [categoryId, setCategoryId] = useState<number | null>(bill.category_id)
   const paidFrom = usePaidFrom(bill)
   const [isRemoving, setRemoving] = useState(false)
-  if (isRemoving) return <RemovePlan command="removeBill" plan={opened} onClose={onClose} />
   return (
-    <Dialog title={t('Edit {name}', { name: opened.name })} onClose={() => !isRemoving && onClose()}>
-      {(close) => (
-        <form
-          noValidate
-          onSubmit={async (event: FormEvent) => {
-            event.preventDefault()
-            if (await save('editBill', { ...form, opened, accountId: paidFrom.accountId, categoryId: categoryId! })) close()
-          }}
-        >
-          <div className="form-grid">
-            <Field label={t('Name')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={PLAN_NAME_LENGTH} error={wrong('name')} autoFocus />
-            <Field label={t('Usual amount, baht')} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} inputMode="decimal" maxLength={20} error={wrong('amount')} />
-            <Field label={t('Day of the month')} value={form.dueDay} onChange={(e) => setForm({ ...form, dueDay: e.target.value.replace(/\D/g, '').slice(0, 2) })} inputMode="numeric" error={wrong('dueDay')} />
-            <PaidFromField paidFrom={paidFrom} wrong={wrong} />
-            <CategoryField value={categoryId} onChange={setCategoryId} wrong={wrong} />
-          </div>
-          <FormError>{problem('name', 'amount', 'dueDay', 'accountId', 'categoryId')}</FormError>
-          <FormEnd remove={{ label: t('Remove'), onClick: () => setRemoving(true) }} onCancel={close} isSaving={isSaving}>{t('Save changes')}</FormEnd>
-        </form>
-      )}
-    </Dialog>
+    <>
+      <Dialog title={t('Edit {name}', { name: opened.name })} isAway={isRemoving} onClose={onClose}>
+        {(close) => (
+          <form
+            noValidate
+            onSubmit={async (event: FormEvent) => {
+              event.preventDefault()
+              if (await save('editBill', { ...form, opened, accountId: paidFrom.accountId, categoryId: categoryId! })) close()
+            }}
+          >
+            <div className="form-grid">
+              <Field label={t('Name')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={PLAN_NAME_LENGTH} error={wrong('name')} autoFocus />
+              <Field label={t('Usual amount, baht')} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} inputMode="decimal" maxLength={20} error={wrong('amount')} />
+              <Field label={t('Day of the month')} value={form.dueDay} onChange={(e) => setForm({ ...form, dueDay: e.target.value.replace(/\D/g, '').slice(0, 2) })} inputMode="numeric" error={wrong('dueDay')} />
+              <PaidFromField paidFrom={paidFrom} wrong={wrong} />
+              <CategoryField value={categoryId} onChange={setCategoryId} wrong={wrong} />
+            </div>
+            <FormError>{problem('name', 'amount', 'dueDay', 'accountId', 'categoryId')}</FormError>
+            <FormEnd remove={{ label: t('Remove'), onClick: () => setRemoving(true) }} onCancel={close} isSaving={isSaving}>{t('Save changes')}</FormEnd>
+          </form>
+        )}
+      </Dialog>
+      {isRemoving && <RemovePlan command="removeBill" plan={opened} onClose={() => setRemoving(false)} onRemoved={onClose} />}
+    </>
   )
 }

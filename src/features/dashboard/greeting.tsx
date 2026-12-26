@@ -58,11 +58,11 @@ export function Greeting({ now }: { now: Outlook }) {
     { to: 'accounts', text: hasCard ? t('Pay the card bill') : t('See my accounts') },
   ]
 
-  const say = { amount: baht(room.aDay), day: dates.long(now.period.end), goal: baht(ledger.profile.saving_goal), due: baht(room.due), n: count }
+  const say = { amount: baht(room.aDay), day: dates.long(now.period.end), due: baht(room.due), n: count }
   const keeps = () => {
     if (room.keeps === 'unknown') return t('Add your income to see what you can spend a day.')
     if (room.keeps === 'nothing') return t('This month already costs more than it brings in, with what is still due.')
-    if (room.keeps === 'goal') return room.due ? t('and you still save your {goal} goal, with {due} set aside for what is due.', say) : t('and you still save your {goal} goal.', say)
+    if (room.keeps === 'goal') return room.due ? t('and you still reach your saving goal, with {due} set aside for what is due.', say) : t('and you still reach your saving goal.')
     return room.due ? t('and the month costs no more than it brings in, with {due} set aside for what is due.', say) : t('and the month costs no more than it brings in.')
   }
 

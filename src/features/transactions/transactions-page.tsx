@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { isDay } from '@/domain/dates'
 import { ALL_ENTRIES, listEntries, type EntryFilter } from '@/domain/ledger/entry-list'
 import { isWithin, periodNamed, periodOf, weeksOf } from '@/domain/periods'
@@ -18,12 +18,13 @@ import { useEntryName } from '../entries/use-entry-name'
 import { ExportButton } from '../reports/export-button'
 import { useSite } from '../site/site-provider'
 import { EntryDays } from './entry-days'
+import { readAddress, writeAddress } from './list-address'
 import { Pager } from './pager'
 import { CategoryTotals, ListTotal, WeekTotals } from './totals'
 import { countText } from './words'
 import './transactions-page.css'
 
-type View = { month: Day; filter: EntryFilter; /** Where the page starts in the list. */ at: number; hasPages: boolean; openId: number | null; /** Which way the list came from. */ from: 1 | -1; /** Goes up with every page turned, so that only the user makes the list move. */ turn: number; deleted: string | null }
+type View = { month: Day; filter: EntryFilter; /** Where the page starts in the list. */ at: number; hasPages: boolean; openId: number | null; /** Which way the list came from. */ from: 1 | -1; /** Goes up with every page turned, so that only the user makes the list move. */ turn: number; deleted: string | null; /** The entry that was asked for, to bring into sight. */ firstId?: number }
 
 export function TransactionsPage() {
   const { t, tName, dates } = useI18n()
@@ -32,21 +33,31 @@ export function TransactionsPage() {
   const params = useSearchParams()
   const startDay = ledger.profile.month_start_day
   const thisMonth = periodOf(today, startDay).month
-  // Overview asks for one entry, or for a day, which is shown in its week
-  const [asked] = useState(() => {
+  // Overview asks for one entry, or for a day, which is shown in its week. Without those it is the list as it was left
+  const open = () => {
     const entry = ledger.transactions.find((e) => e.id === Number(params.get('entry')))
     const day = params.get('day')
-    const period = periodOf(entry?.happened_on ?? (isDay(day) && day <= today ? day : today), startDay)
+    const left = readAddress(params, ledger, today)
+    const shownDay = entry?.happened_on ?? (isDay(day) ? (day <= today ? day : today) : null)
+    const period = shownDay ? periodOf(shownDay, startDay) : periodNamed(left.month, startDay)
     const week = isDay(day) ? (weeksOf(period, ledger.profile.week_start_day).find((w) => isWithin(day, w))?.start ?? null) : null
-    const filter: EntryFilter = { ...ALL_ENTRIES, week, accountId: ledger.accounts.find((a) => a.id === Number(params.get('account')))?.id ?? null }
+    const filter: EntryFilter = shownDay ? { ...left.filter, week } : left.filter
     const { entries } = listEntries(ledger, period, filter, today)
     const at = Math.max(0, entries.findIndex((e) => (entry ? e.id === entry.id : e.happened_on === day)))
-    return { month: period.month, filter, at, openId: entry?.id ?? null, firstId: entry || week ? entries[at]?.id : undefined }
-  })
-  const [view, setView] = useState<View>({ month: asked.month, filter: asked.filter, at: asked.at, hasPages: true, openId: asked.openId, from: 1, turn: 0, deleted: null })
+    return { month: period.month, filter, at, hasPages: true, openId: entry?.id ?? null, from: 1, turn: 0, deleted: null, firstId: entry || week ? entries[at]?.id : undefined } as const
+  }
+  const [view, setView] = useState<View>(open)
   useEffect(() => {
-    if (asked.firstId) document.getElementById(`edit-${asked.firstId}`)?.scrollIntoView({ block: 'center' })
-  }, [asked.firstId])
+    if (view.firstId) document.getElementById(`edit-${view.firstId}`)?.scrollIntoView({ block: 'center' })
+  }, [view.firstId])
+  // the menu and Back can change the address while the page stays, and then it opens again
+  const address = useRef<string>(null)
+  const openAgain = useEffectEvent(() => {
+    const isOwn = address.current === null || address.current === window.location.search
+    address.current = window.location.search
+    if (!isOwn) setView(open())
+  })
+  useEffect(() => openAgain(), [params])
   const top = useRef<HTMLDivElement>(null)
 
   const { filter, month } = view
@@ -65,7 +76,11 @@ export function TransactionsPage() {
   const shown = view.hasPages ? list.entries.slice(page * perPage, (page + 1) * perPage) : list.entries
 
   const show = (changed: Partial<View>) => {
-    setView({ ...view, openId: null, deleted: null, at: 0, ...changed })
+    const next = { ...view, openId: null, deleted: null, at: 0, ...changed }
+    setView(next)
+    // so that a reload, Back and a copied link show the same list. Typing a search changes nothing here, and browsers allow only so many changes
+    address.current = writeAddress(next, thisMonth)
+    if (window.location.search !== address.current) window.history.replaceState(null, '', window.location.pathname + address.current)
     // the buttons of the list are below it
     if (changed.at !== undefined && top.current!.getBoundingClientRect().top < 0) top.current!.scrollIntoView({ block: 'start' })
   }

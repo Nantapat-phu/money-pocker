@@ -12,8 +12,9 @@
 .import-waits { padding: 0.625rem 0.625rem 0.625rem 1.25rem; border-radius: 1rem; background: var(--color-orange-pale); }
 .import-waits b { font-weight: 600; }
 
-.entry-days { gap: 0.875rem; }
-.entry-day { padding: 1rem 1.5rem 0.5rem; }
+/* the space is part of the day, so that it closes with it */
+.entry-days { gap: 0; margin-bottom: -0.875rem; }
+.entry-day { margin-bottom: 0.875rem; padding: 1rem 1.5rem 0.5rem; }
 .entry-day > .row { padding-bottom: 0.5rem; }
 .entry-day h2 { font-size: var(--text-text); font-weight: 600; }
 .entry-day li { border-top: 1px solid var(--color-line); }

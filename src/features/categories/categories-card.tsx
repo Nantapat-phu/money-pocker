@@ -8,6 +8,7 @@ import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { FormError } from '@/ui/controls/field'
+import { How } from '@/ui/controls/how'
 import { Icon } from '@/ui/icon'
 import { RowButton } from '@/ui/controls/row-opener'
 import { useSite } from '../site/site-provider'
@@ -59,9 +60,10 @@ export function CategoriesCard() {
 }
 
 function Group({ title, text, categories, onEdit }: { title: string; text: string; categories: Category[]; onEdit: (category: Category) => void }) {
+  const { t } = useI18n()
   return (
     <div className="category-group">
-      <div className="category-title"><h3>{title}</h3><p className="sub">{text}</p></div>
+      <div className="category-title how-title"><h3>{title}</h3><How of={title} label={t('What it means: {name}', { name: title })}>{text}</How></div>
       <ul className="lines">{categories.map((category) => <CategoryLine key={category.id} category={category} onEdit={() => onEdit(category)} />)}</ul>
     </div>
   )
@@ -82,7 +84,7 @@ function CategoryLine({ category, onEdit }: { category: Category; onEdit: () => 
       <span className="category-emoji emoji" aria-hidden>{emoji}</span>
       <div className="category-name">
         <b>{name}</b>
-        <small className="sub">{kind === 'income' ? count : limit ? t('{entries}, limit {limit}', { entries: count, limit: baht(limit) }) : t('{entries}, no limit', { entries: count })}</small>
+        <small className="sub">{kind !== 'income' && limit ? t('{entries}, limit {limit}', { entries: count, limit: baht(limit) }) : count}</small>
       </div>
       <div className="main">
         {category.description ? tName(category.description) : <span className="sub">{t('No description yet.')}</span>}

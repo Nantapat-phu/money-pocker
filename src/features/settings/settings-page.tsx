@@ -21,7 +21,7 @@ export function SettingsPage() {
   const { t } = useI18n()
   return (
     <>
-      <header className="page-head"><div><h1>{t('Settings')}</h1><p>{t('Categories, alerts, language and your data')}</p></div></header>
+      <header className="page-head"><div><h1>{t('Settings')}</h1></div></header>
       <Cards className="settings">
         <CategoriesCard />
         <EmailAlerts languages={LANGUAGES} />
@@ -45,7 +45,6 @@ function LanguageAndSize() {
   return (
     <section className="card is-roomy">
       <h2>{t('Language')}</h2>
-      <p className="sub">{t('Changes every page. Your own notes stay as you typed them.')}</p>
       <Segmented
         label={t('Language')}
         options={[...LANGUAGES]}
@@ -57,7 +56,6 @@ function LanguageAndSize() {
       />
       <hr />
       <h2>{t('Size')}</h2>
-      <p className="sub">{t('Small fits more on the screen. Large is easier to read.')}</p>
       <Segmented
         label={t('Size')}
         options={[{ value: 'small', label: t('Small') }, { value: 'large', label: t('Large') }]}
@@ -78,7 +76,6 @@ function YourData() {
   return (
     <section className="card is-roomy your-data">
       <h2>{t('Your data')}</h2>
-      <p className="sub">{t('Bring in entries you already have, or take a copy of all of them.')}</p>
       <div className="row"><Link className="button" href={`${base}/import`}>{t('Import')}</Link><ExportButton range={everyDay(ledger, today)} /></div>
     </section>
   )

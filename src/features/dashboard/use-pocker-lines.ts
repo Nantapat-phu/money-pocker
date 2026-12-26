@@ -37,7 +37,6 @@ export function usePockerLines({ mood, total, now, logged }: { mood: Mood; total
     ]
   if (mood === 'rich')
     return [
-      t('Goal reached. {amount} is safe.', { amount: baht(goal) }),
       extra >= BAHT / 2 ? t('You have {amount} extra. Save it or enjoy it?', { amount: baht(extra) }) : t('Right on the goal. Well done.'),
       limitLine,
       thanks,

@@ -261,3 +261,17 @@ test('DBS-09 what another device changed in the meantime is kept', async ({ page
   await expect(phone.getByRole('checkbox', { name: 'Remind me to log' })).not.toBeChecked()
   await expect(phone.getByRole('checkbox', { name: 'Close to a limit' })).not.toBeChecked()
 })
+test('SET-20 Settings explains itself only where that helps', async ({ page }) => {
+  await expect(page.locator('.page-head p')).toHaveCount(0)
+  await expect(page.locator('.settings-side .sub')).toHaveCount(0)
+  await expect(page.locator('.alert-language .sub, .alert-end .sub')).toHaveCount(0)
+  const wants = page.locator('.category-group', { has: page.getByRole('heading', { name: 'Wants' }) })
+  const button = wants.getByRole('button', { name: 'What it means: Wants' })
+  await expect(wants).not.toContainText('Nice to have.')
+  await button.hover()
+  await expect(wants.getByRole('tooltip')).toHaveText('Nice to have. You could skip or delay it.')
+  // how many entries there are stays on every line
+  for (const text of await page.locator('.category-group li small').allInnerTexts()) expect(text).toMatch(/^(1 entry|\d+ entries)(, limit ฿[\d,]+)?$/)
+  await expect(line(page, 'Food').locator('small')).toHaveText(/entries, limit ฿/)
+  await expect(line(page, 'Food').locator('.main')).not.toBeEmpty()
+})

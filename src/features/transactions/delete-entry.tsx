@@ -40,7 +40,11 @@ export function DeleteEntry({ entry, onClose, onDeleted }: Props) {
           <FormError>{problem()}</FormError>
           <div className="form-end">
             <button type="button" className="button" onClick={close} autoFocus>{t('Cancel')}</button>
-            <button type="button" className="button is-danger" disabled={isSaving} onClick={async () => (await save('deleteEntry', { id: entry.id })) && onDeleted(name)}>{t('Delete')}</button>
+            <button type="button" className="button is-danger" disabled={isSaving} onClick={async () => {
+              if (!(await save('deleteEntry', { id: entry.id }))) return
+              close()
+              onDeleted(name)
+            }}>{t('Delete')}</button>
           </div>
         </>
       )}

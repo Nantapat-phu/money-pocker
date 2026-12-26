@@ -11,4 +11,4 @@
 .time-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; }
 .time-grid button { min-height: 2.6875rem; border-radius: 0.75rem; background: var(--color-page); transition: background-color 0.15s, color 0.15s; }
 .time-grid button:hover { background: var(--color-orange-pale); color: var(--color-orange-dark); }
-.time-grid button[aria-pressed='true'] { background: var(--color-ink); color: #ffffff; font-weight: 600; }
+.time-grid button[aria-pressed='true'] { background: var(--color-ink); color: #ffffff; }

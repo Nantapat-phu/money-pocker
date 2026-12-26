@@ -24,6 +24,7 @@
 .sign-in-problem { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.875rem; background: var(--color-orange-pale); color: var(--color-orange-dark); font-weight: 500; }
 .sign-in-buttons { display: flex; flex-direction: column; align-items: flex-start; gap: 0.625rem; margin: 1.25rem 0 0.875rem; }
 .sign-in-side .note + .note { margin-top: 0.75rem; }
+.sign-in-links { display: flex; gap: 1.25rem; }
 .sign-in-buttons .button { min-height: 3.375rem; padding: 0 1.625rem; font-size: 1rem; }
 
 

@@ -55,7 +55,8 @@ export function ForecastCard({ now, period, entries, isNow, onNow }: ShownMonth 
       <div className="forecast-end">
         {goal > 0 && <Segments part={part} />}
         <div className="row">
-          <span>{goal > 0 && [t('{percent}% of the goal', { percent }), isNow && (daysLeft > 1 ? t('{n} days left', { n: daysLeft }) : daysLeft ? t('1 day left') : t('last day'))].filter(Boolean).join(', ')}</span>
+          {/* the button beside it says how many days are left, until there is one */}
+          <span>{goal > 0 && [t('{percent}% of the goal', { percent }), isNow && daysLeft <= 1 && (daysLeft ? t('1 day left') : t('last day'))].filter(Boolean).join(', ')}</span>
           {isNow ? (
             <Link className="button" href={`${base}/goals`}>{!goal ? t('Choose a goal') : daysLeft > 1 ? t('Plan the last {n} days', { n: daysLeft }) : t('See my goal')}</Link>
           ) : (

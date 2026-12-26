@@ -15,7 +15,7 @@ import { CategoryField, FormEnd, PaidFromField } from './plan-fields'
 import { RemovePlan } from './remove-plan'
 import { firstCategory, usePaidFrom } from './use-plan-form'
 
-export function InstallmentForm({ plan, onDone, isInWindow }: { plan?: Installment; onDone: () => void; /** The window has the title and the edges. */ isInWindow?: boolean }) {
+export function InstallmentForm({ plan, onDone, onRemove }: { plan?: Installment; onDone: () => void; /** Given by a window, which has the title and the edges and asks in its own place. */ onRemove?: () => void }) {
   const { t, dates } = useI18n()
   const { ledger, today } = useSite()
   const { save, isSaving, wrong, problem } = useSave()
@@ -25,6 +25,7 @@ export function InstallmentForm({ plan, onDone, isInWindow }: { plan?: Installme
   const [form, setForm] = useState({ amount: plan ? bahtTyped(plan.payment_amount) : '', count: String(plan?.payment_count ?? ''), paid: String(openedPaid), dueDay: String(plan?.due_day ?? '') })
   const paidFrom = usePaidFrom(plan)
   const [categoryId, setCategoryId] = useState(plan?.category_id ?? firstCategory(ledger, 'Installments', ledger.installments))
+  const isInWindow = onRemove !== undefined
   const [isRemoving, setRemoving] = useState(false)
   const [amount, left, day] = [typedAmount(form.amount), Number(form.count) - Number(form.paid), Number(form.dueDay)]
   const total = amount * Number(form.count)
@@ -57,7 +58,7 @@ export function InstallmentForm({ plan, onDone, isInWindow }: { plan?: Installme
         {!opened && day >= 1 && day <= 31 && ` ${t('The next one is on {date}.', { date: dates.long(nextOn(day, today)) })}`}
       </p>
       <FormError>{problem('name', 'amount', 'count', 'paid', 'dueDay', 'accountId', 'categoryId')}</FormError>
-      <FormEnd remove={opened && { label: isInWindow ? t('Remove') : t('Remove installment'), onClick: () => setRemoving(true) }} onCancel={onDone} isSaving={isSaving}>{isInWindow ? t('Save changes') : t('Save installment')}</FormEnd>
+      <FormEnd remove={opened && { label: isInWindow ? t('Remove') : t('Remove installment'), onClick: onRemove ?? (() => setRemoving(true)) }} onCancel={onDone} isSaving={isSaving}>{isInWindow ? t('Save changes') : t('Save installment')}</FormEnd>
       {opened && isRemoving && <RemovePlan command="removeInstallment" plan={opened} onClose={() => setRemoving(false)} onRemoved={onDone} />}
     </form>
   )

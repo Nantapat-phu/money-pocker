@@ -1,5 +1,6 @@
 'use client'
 
+import { AnimatePresence } from 'motion/react'
 import type { EntryList } from '@/domain/ledger/entry-list'
 import { sum } from '@/domain/money'
 import type { Transaction } from '@/domain/types'
@@ -9,6 +10,7 @@ import { cx } from '@/ui/cx'
 import { RowButton } from '@/ui/controls/row-opener'
 import { useEntryAbout } from '../entries/use-entry-about'
 import { useSite } from '../site/site-provider'
+import { ClosingPart } from './closing-part'
 import { EditEntry } from './edit-entry'
 
 type Props = {
@@ -33,21 +35,25 @@ export function EntryDays({ list, shown, openId, onOpen, onClose, onDeleted }: P
     if (list.kind === 'transfer') return t('{amount} moved', { amount })
     return totals.has(day) ? t('{amount} spent', { amount }) : t('No spending')
   }
-  return [...Map.groupBy(shown, (entry) => entry.happened_on)].map(([day, entries]) => (
-    <section key={day} className="card entry-day">
-      <div className="row"><h2>{day === today ? t('Today, {date}', { date: dates.long(day) }) : dates.full(day)}</h2><span className="sub note">{totalText(day)}</span></div>
-      <ul>
-        {entries.map((entry) => (
-          <li key={entry.id}>
-            <EntryLine entry={entry} isOpen={entry.id === openId} onPress={() => (entry.id === openId ? onClose(entry.id) : onOpen(entry.id))} />
-            {entry.id === openId && (
-              <EditEntry entry={entry} onDeleted={onDeleted} onClose={() => onClose(entry.id)} />
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))
+  return (
+    <AnimatePresence initial={false}>
+      {[...Map.groupBy(shown, (entry) => entry.happened_on)].map(([day, entries]) => (
+        <ClosingPart key={day} as="section" entries={entries} className="card entry-day">
+          <div className="row"><h2>{day === today ? t('Today, {date}', { date: dates.long(day) }) : dates.full(day)}</h2><span className="sub note">{totalText(day)}</span></div>
+          <ul>
+            <AnimatePresence initial={false}>
+              {entries.map((entry) => (
+                <ClosingPart key={entry.id} as="li" entries={[entry]}>
+                  <EntryLine entry={entry} isOpen={entry.id === openId} onPress={() => (entry.id === openId ? onClose(entry.id) : onOpen(entry.id))} />
+                  {entry.id === openId && <EditEntry entry={entry} onDeleted={onDeleted} onClose={() => onClose(entry.id)} />}
+                </ClosingPart>
+              ))}
+            </AnimatePresence>
+          </ul>
+        </ClosingPart>
+      ))}
+    </AnimatePresence>
+  )
 }
 
 function EntryLine({ entry, isOpen, onPress }: { entry: Transaction; isOpen: boolean; onPress: () => void }) {

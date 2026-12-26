@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, openDemo, signIn, test } from './site'
 
 const lines = (page: Page) => page.locator('.entry-line')
@@ -273,4 +273,87 @@ test('AUT-28 the demo shows what notes are for', async ({ page }) => {
   expect(noted).toBeLessThan(all / 2)
   await page.getByLabel('Search transactions').fill('big bag of rice')
   await expect(lines(page)).toHaveCount(1)
+})
+test('TXN-46 what the list shows is still there after a reload and after coming back', async ({ page }) => {
+  const chosen = (name: string) => page.locator('.list-filters').getByRole('button', { name, exact: true })
+  const isAsChosen = async () => {
+    await expect(page.locator('.page-head')).toContainText('October 2026, newest first')
+    await expect(chosen('Wants')).toHaveAttribute('aria-pressed', 'true')
+  }
+  await openDemo(page, 'transactions')
+  await chosen('Wants').click()
+  await page.getByRole('button', { name: 'Previous month' }).click()
+  await expect(page).toHaveURL(/transactions\?month=2026-10-01&type=want$/)
+  await page.reload()
+  await isAsChosen()
+  await page.getByRole('link', { name: 'Accounts' }).first().click()
+  await expect(page).toHaveURL(/accounts/)
+  await page.goBack()
+  await isAsChosen()
+  await page.getByLabel('Search transactions').fill('Ploy')
+  await expect(page).toHaveURL(/type=want$/)
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Transactions' }).click()
+  await expect(chosen('All')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Search transactions')).toHaveValue('')
+  await expect(total(page)).toHaveText('฿9,499')
+  await expect(page).toHaveURL(/transactions$/)
+  // quick presses are never taken for somebody who goes somewhere else
+  for (const name of ['Wants', 'Needs', 'All', 'Income']) await chosen(name).click()
+  await page.waitForTimeout(300)
+  await expect(chosen('Income')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/transactions\?type=income$/)
+  await page.goto('/demo/transactions?type=nothing&category=999999&week=2026-11-10&month=1999-01-01')
+  await expect(total(page)).toHaveText('฿9,499')
+})
+test.describe('TXN-47 a deleted entry closes', () => {
+  /** How high it is in every frame from now until it is gone. */
+  const watch = (part: Locator) =>
+    part.evaluate((element) => {
+      const heights: number[] = []
+      Object.assign(globalThis, { heights })
+      const look = () => {
+        if (!element.isConnected) return
+        heights.push(element.getBoundingClientRect().height)
+        requestAnimationFrame(look)
+      }
+      look()
+    })
+  const between = (page: Page) => page.evaluate(() => {
+    const { heights } = globalThis as unknown as { heights: number[] }
+    return heights.filter((height) => height > 1 && height < heights[0]! - 1).length
+  })
+  const remove = async (page: Page, name: string, part: string) => {
+    await page.getByRole('button', { name: `Edit ${name}`, exact: true }).first().click()
+    await page.getByRole('button', { name: 'Delete entry' }).click()
+    const closing = page.locator(part).filter({ has: page.locator('.line-form') })
+    const handle = await closing.elementHandle()
+    await watch(closing)
+    await dialog(page).getByRole('button', { name: 'Delete' }).click()
+    await expect(page.getByRole('status')).toHaveText(`${name} was deleted.`)
+    // the question is gone before the row is
+    await expect(dialog(page)).toHaveCount(0, { timeout: 100 })
+    await expect.poll(() => handle!.evaluate((element) => element.isConnected), { timeout: 1000 }).toBe(false)
+  }
+  test('and the ones below move up', async ({ page }) => {
+    await openDemo(page, 'transactions')
+    await remove(page, 'Cinema with friends', '.entry-day li')
+    expect(await between(page)).toBeGreaterThan(3)
+    await page.getByRole('button', { name: 'Needs', exact: true }).click()
+    const alone = page.locator('.entry-day').filter({ has: page.locator('li:only-child') }).first()
+    const name = (await alone.getByRole('button').getAttribute('aria-label')) ?? (await alone.getByRole('button').innerText())
+    await remove(page, name.replace('Edit ', ''), '.entry-day')
+    expect(await between(page)).toBeGreaterThan(3)
+  })
+  test('at once with less motion, and a search never makes entries fade', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openDemo(page, 'transactions')
+    await remove(page, 'Cinema with friends', '.entry-day li')
+    expect(await between(page)).toBe(0)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.reload()
+    await watch(lines(page).filter({ hasText: 'Part-time job' }))
+    await page.getByLabel('Search transactions').fill('Groceries')
+    await expect(lines(page).filter({ hasText: 'Part-time job' })).toHaveCount(0)
+    expect(await between(page)).toBe(0)
+  })
 })

@@ -7,7 +7,7 @@
 .month-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem; }
 .month-grid button { min-height: 3rem; border-radius: 0.75rem; background: var(--color-page); transition: background-color 0.15s, color 0.15s; }
 .month-grid button:hover:not(:disabled) { background: var(--color-orange-pale); color: var(--color-orange-dark); }
-.month-grid button[aria-pressed='true'] { background: var(--color-ink); color: #ffffff; font-weight: 600; }
+.month-grid button[aria-pressed='true'] { background: var(--color-ink); color: #ffffff; }
 .month-grid button:disabled { background: transparent; color: var(--color-field); }
 @media (prefers-reduced-motion: no-preference) {
   .month-button span { animation: change-month 0.26s var(--ease-out); }

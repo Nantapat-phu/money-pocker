@@ -20,7 +20,7 @@ import { firstCategory, usePaidFrom } from './use-plan-form'
 /** Names with commas between them. */
 const peopleIn = (typed: string) => typed.split(',').map((name) => name.trim()).filter(Boolean)
 
-export function SubscriptionForm({ plan, onDone, isInWindow }: { plan?: Subscription; onDone: () => void; /** The window has the title and the edges. */ isInWindow?: boolean }) {
+export function SubscriptionForm({ plan, onDone, onRemove }: { plan?: Subscription; onDone: () => void; /** Given by a window, which has the title and the edges and asks in its own place. */ onRemove?: () => void }) {
   const { t } = useI18n()
   const { ledger } = useSite()
   const { save, isSaving, wrong, problem } = useSave()
@@ -33,6 +33,7 @@ export function SubscriptionForm({ plan, onDone, isInWindow }: { plan?: Subscrip
   const [categoryId, setCategoryId] = useState(plan?.category_id ?? firstCategory(ledger, 'Subscriptions', ledger.subscriptions))
   const [people, setPeople] = useState(openedMembers.map((m) => m.person).join(', '))
   const [shares, setShares] = useState<Record<string, string>>(Object.fromEntries(openedMembers.map((m) => [m.person, m.share_amount === null ? '' : bahtTyped(m.share_amount)])))
+  const isInWindow = onRemove !== undefined
   const [isRemoving, setRemoving] = useState(false)
   const names = peopleIn(people)
   const members = names.map((person) => ({ person, share: shares[person] ?? '' }))
@@ -64,7 +65,7 @@ export function SubscriptionForm({ plan, onDone, isInWindow }: { plan?: Subscrip
       )}
       <ShareNow price={price} members={members} />
       <FormError>{problem('name', 'price', 'nextDueOn', 'accountId', 'categoryId', 'members', 'person')}</FormError>
-      <FormEnd remove={opened && { label: isInWindow ? t('Remove') : t('Remove subscription'), onClick: () => setRemoving(true) }} onCancel={onDone} isSaving={isSaving}>{isInWindow ? t('Save changes') : t('Save subscription')}</FormEnd>
+      <FormEnd remove={opened && { label: isInWindow ? t('Remove') : t('Remove subscription'), onClick: onRemove ?? (() => setRemoving(true)) }} onCancel={onDone} isSaving={isSaving}>{isInWindow ? t('Save changes') : t('Save subscription')}</FormEnd>
       {opened && isRemoving && <RemovePlan command="removeSubscription" plan={opened} onClose={() => setRemoving(false)} onRemoved={onDone} />}
     </form>
   )
