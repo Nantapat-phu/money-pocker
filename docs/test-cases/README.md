@@ -1,29 +1,29 @@
 # Test cases
 
-553 test cases for Money Pocker. 456 of them were written before any website code, and 97 came later, each before the change it belongs to. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
+562 test cases for Money Pocker. 456 of them were written before any website code, and 106 came later, each before the change it belongs to. Together they cover every acceptance criterion and every counting rule. [coverage.md](coverage.md) shows which case checks which requirement.
 
 | Module | ID | Cases |
 |---|---|---:|
 | [Counting rules](counting-rules.md) | LED | 21 |
 | [Accounts and cards](accounts.md) | ACC | 34 |
-| [Income, spending and transfers](transactions.md) | TXN | 45 |
+| [Income, spending and transfers](transactions.md) | TXN | 47 |
 | [Quick add](quick-add.md) | QCK | 26 |
 | [Guessing, odd amounts and repeating costs](smart-help.md) | GES | 26 |
 | [Categories](categories.md) | CAT | 15 |
-| [Overview and Insights pages](overview.md) | OVW | 48 |
+| [Overview and Insights pages](overview.md) | OVW | 49 |
 | [Forecast](forecast.md) | FCT | 21 |
 | [Goals and limits](goals.md) | GOL | 28 |
 | [Subscriptions](subscriptions.md) | SUB | 24 |
 | [Installments](installments.md) | INS | 10 |
-| [Upcoming page](calendar.md) | CAL | 15 |
+| [Upcoming page](calendar.md) | CAL | 16 |
 | [Borrow and lend](loans.md) | LON | 13 |
 | [Notifications and reminders](notifications.md) | NOT | 43 |
 | [Reports](reports.md) | RPT | 24 |
 | [Import data](import.md) | IMP | 39 |
 | [Feedback](feedback.md) | FBK | 12 |
 | [Sign in and demo](sign-in-and-demo.md) | AUT | 28 |
-| [Profile and settings](profile-and-settings.md) | SET | 19 |
-| [Whole site](whole-site.md) | WEB | 32 |
+| [Profile and settings](profile-and-settings.md) | SET | 20 |
+| [Whole site](whole-site.md) | WEB | 36 |
 | [Database rules](database.md) | DBS | 10 |
 | [Thai inputs](thai-inputs.md) | THA | 20 |
 
@@ -36,10 +36,10 @@
 
 | Level | Runs with | Cases | Needs Supabase or Vercel |
 |---|---|---:|---|
-| unit | Vitest on `src/domain` and on server code with the outside service replaced | 312 | No |
+| unit | Vitest on `src/domain` and on server code with the outside service replaced | 313 | No |
 | py | pytest on `ml/` and `api/` | 7 | No |
 | db | A local PostgreSQL 16 with the project's schema | 41 | No |
-| demo | Playwright on the demo, plus the signed-in pages with a local database | 177 | No |
+| demo | Playwright on the demo, plus the signed-in pages with a local database | 185 | No |
 | check | A person or a script reads the result | 8 | Some |
 | live | The deployed site with real sign in | 8 | Yes, so these wait |
 

@@ -17,16 +17,16 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | B5 | Accounts and cards | LED-03, ACC-28, ACC-29, ACC-30, ACC-31 |
 | B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09, CAL-13, CAL-15 |
 | B7 | Accounts and cards | ACC-15, ACC-16, DBS-07 |
-| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10, TXN-43, TXN-44, TXN-45 |
+| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10, TXN-43, TXN-44, TXN-45, TXN-47 |
 | C2 | Income and spending | LED-18, TXN-01, TXN-02, TXN-03, TXN-04, TXN-05, TXN-11, TXN-12, TXN-15, TXN-16, TXN-17, TXN-18 |
 | C3 | Income and spending | LED-17, TXN-06, TXN-07, TXN-08, TXN-09, TXN-10, IMP-19 |
 | C4 | Income and spending | LED-01, ACC-32, TXN-05, TXN-23, TXN-27 |
-| C5 | Income and spending | TXN-28, TXN-29, TXN-30, TXN-31, TXN-32, TXN-33, TXN-34, TXN-35, TXN-36, THA-15, TXN-44 |
+| C5 | Income and spending | TXN-28, TXN-29, TXN-30, TXN-31, TXN-32, TXN-33, TXN-34, TXN-35, TXN-36, THA-15, TXN-44, TXN-46 |
 | C6 | Income and spending | TXN-37, TXN-38, TXN-39, CAT-12 |
 | C7 | Income and spending | QCK-01, QCK-02, QCK-03, QCK-04, QCK-05, QCK-06, QCK-07, QCK-08, QCK-09, QCK-10, QCK-11, QCK-12, QCK-13, QCK-14, QCK-15, QCK-16, QCK-17, QCK-21, QCK-22, THA-01, THA-02, THA-03, THA-04, THA-05, THA-06, THA-07, THA-08, THA-09 |
 | C8 | Income and spending | QCK-09, QCK-10, QCK-18, QCK-19, QCK-20 |
 | C9 | Income and spending | QCK-23, QCK-24, QCK-25, QCK-26 |
-| D1 | Overview | LED-12, LED-13, LED-14, LED-15, LED-16, OVW-01, OVW-02, OVW-03, OVW-29, OVW-38, OVW-39, OVW-40, OVW-42, OVW-44, OVW-45, OVW-46, OVW-47, OVW-48, FCT-02 |
+| D1 | Overview | LED-12, LED-13, LED-14, LED-15, LED-16, OVW-01, OVW-02, OVW-03, OVW-29, OVW-38, OVW-39, OVW-40, OVW-42, OVW-44, OVW-45, OVW-46, OVW-47, OVW-48, FCT-02, OVW-49 |
 | D2 | Overview | OVW-04, OVW-05, OVW-06, OVW-07, OVW-08 |
 | D3 | Overview | OVW-06, OVW-09, OVW-10, OVW-11 |
 | D4 | Overview | LED-12, OVW-12, OVW-13, OVW-14 |
@@ -44,7 +44,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | F4 | Subscriptions | SUB-16, SUB-17, SUB-18, SUB-19, SUB-20, SUB-23 |
 | G1 | Installments | CAT-12, INS-01, INS-02, INS-10 |
 | G2 | Installments | LED-07, INS-03, INS-04, INS-05, INS-06, INS-07, INS-08, INS-09, DBS-08, CAL-12 |
-| H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10, CAL-13, CAL-15 |
+| H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10, CAL-13, CAL-15, CAL-16 |
 | H2 | Calendar | CAL-07, NOT-09, CAL-12, CAL-14 |
 | H3 | Calendar | CAL-08, CAL-10 |
 | I1 | Borrow and lend | LED-08, SUB-09, CAL-11, LON-01, LON-02, LON-03 |
@@ -60,7 +60,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J8 | Forecast, alerts and smart help | GES-16 |
 | J9 | Forecast, alerts and smart help | GES-17, GES-18, GES-19, GES-20, GES-21, GES-22, GES-23, GES-24, GES-25, GES-26 |
 | K1 | Whole site | WEB-01 |
-| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26, WEB-27, WEB-28, WEB-29, WEB-30, WEB-31, WEB-32 |
+| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26, WEB-27, WEB-28, WEB-29, WEB-30, WEB-31, WEB-32, WEB-33, WEB-34, WEB-35, WEB-36 |
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08, RPT-22, RPT-24 |
@@ -77,9 +77,9 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | N1 | Profile and settings | LED-19, LED-21, TXN-32, SET-01, SET-02, SET-03, SET-04, SET-05, SET-06, SET-15, SET-18, SET-19 |
 | N2 | Profile and settings | NOT-20, SET-07, SET-08, SET-09, SET-10, THA-20 |
 | N3 | Profile and settings | NOT-16, NOT-33, NOT-34, NOT-35, NOT-36, SET-11, SET-16, SET-17, NOT-43 |
-| N4 | Profile and settings | LED-20, GES-09, GES-10, CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-06, CAT-07, CAT-08, CAT-09, CAT-10, CAT-11, CAT-12, CAT-13, CAT-14, CAT-15 |
+| N4 | Profile and settings | LED-20, GES-09, GES-10, CAT-01, CAT-02, CAT-03, CAT-04, CAT-05, CAT-06, CAT-07, CAT-08, CAT-09, CAT-10, CAT-11, CAT-12, CAT-13, CAT-14, CAT-15, SET-20 |
 | N5 | Profile and settings | FCT-06, CAL-10, SET-12, SET-13 |
-| N6 | Profile and settings | SET-09, SET-14, WEB-03 |
+| N6 | Profile and settings | SET-09, SET-14, WEB-03, SET-20 |
 | N7 | Profile and settings | NOT-37, NOT-38, NOT-39, NOT-40 |
 | O | Pocker, the character | OVW-30, OVW-31, OVW-32, OVW-33, OVW-34, OVW-35 |
 | P1 | Import data | IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-09, IMP-10, IMP-11, IMP-12, IMP-13, IMP-18, IMP-27, IMP-28, THA-18, THA-19, IMP-29, IMP-30, IMP-35, IMP-39 |
