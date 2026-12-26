@@ -12,6 +12,9 @@
 .plan-scale { position: relative; display: flex; justify-content: space-between; margin-bottom: 0.875rem; }
 /* its place is kept, so that nothing moves while the slider does */
 .plan-change { min-height: 1lh; }
+@media (max-width: 375px), (min-width: 641px) and (max-width: 699px) {
+  .plan-change { min-height: 2lh; }
+}
 .plan-scale span:nth-child(2) { position: absolute; transform: translateX(-50%); }
 .plan-result { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0.75rem; padding-left: 3rem; border-left: 1px solid #4a4a41; text-align: right; }
 /* the empty edge of the button hangs over, so that the words end where the amount does */
