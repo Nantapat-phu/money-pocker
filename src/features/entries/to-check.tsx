@@ -13,7 +13,7 @@ import { useSave } from '../site/use-save'
 const SHOWN = 3
 type Props = { opened: Transaction | null; onEdit: (entry: Transaction) => void; onCorrect: (id: number) => void }
 
-/** Entries from Quick add, a few at a time, the newest first. The card is only there while something waits. Imported ones are checked on the import page. */
+/** Entries from Quick add, a few at a time, the newest first. The card is only there while something waits, or went wrong with the last one. Imported ones are checked on the import page. */
 export function ToCheck({ opened, onEdit, onCorrect }: Props) {
   const { t, tName, dates } = useI18n()
   const { ledger } = useSite()
@@ -23,7 +23,7 @@ export function ToCheck({ opened, onEdit, onCorrect }: Props) {
 
   return (
     <AnimatePresence initial={false}>
-      {waiting.length > 0 && (
+      {(waiting.length > 0 || problem()) && (
         <Fold as="div" className="to-check">
           <section className="card is-roomy">
             <h2>{t('To check later')}</h2>
@@ -50,7 +50,7 @@ export function ToCheck({ opened, onEdit, onCorrect }: Props) {
             </ul>
             <FormError>{problem()}</FormError>
             <p className="sub note" role="status">
-              {more > 0 ? t('{count} are waiting. {more} more will show here as you go.', { count: waiting.length, more }) : t('Edit opens the form with everything filled in.')}
+              {waiting.length > 0 && (more > 0 ? t('{count} are waiting. {more} more will show here as you go.', { count: waiting.length, more }) : t('Edit opens the form with everything filled in.'))}
             </p>
           </section>
         </Fold>

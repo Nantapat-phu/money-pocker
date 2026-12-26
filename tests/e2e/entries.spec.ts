@@ -353,6 +353,20 @@ test('QCK-27 To check later is only there while something waits', async ({ page 
   await expect(page.locator('.to-check')).toHaveCount(0)
   await expect(recent(page).first()).toContainText('Coffee')
 })
+test('what goes wrong with the last quick entry can still be read', async ({ page, context }) => {
+  await signIn(page)
+  await page.goto('/add')
+  await openQuick(page)
+  await quickAdd(page, 'coffee 65')
+  await page.keyboard.press('Escape')
+  const other = await context.newPage()
+  await other.goto('/add')
+  await other.getByRole('button', { name: 'Correct: Coffee' }).click()
+  await expect(other.locator('.to-check')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Correct: Coffee' }).click()
+  await expect(page.locator('.to-check li')).toHaveCount(0)
+  await expect(page.locator('.to-check .form-error')).not.toBeEmpty()
+})
 
 test('TXN-48 what was just added shows beside the form', async ({ page }) => {
   await openDemo(page, 'add')
