@@ -2,6 +2,8 @@
 
 PostgreSQL on Supabase. Each file in [`migrations`](migrations) is one step, in the order of its name, and all of them together build the database from nothing.
 
+The number in front of a name is the version the live database keeps for that step. Supabase compares the two on every push to `main` and runs the files it does not have yet, so a file that has run is never renamed.
+
 ```mermaid
 %%{init: {"theme": "neutral"}}%%
 erDiagram
