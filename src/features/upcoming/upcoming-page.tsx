@@ -51,7 +51,8 @@ export function UpcomingPage() {
   }
   const amount = bahtOf(soon.amount)
   const names = joinList(t, soon.dues.map((due) => dueText(due).name))
-  const rest = t('Everything else up to {date} adds up to {amount}.', { date: dates.long(now.end), amount: bahtOf(soon.total - soon.amount) })
+  const others = soon.total - soon.amount
+  const rest = others > 0 && t('Everything else up to {date} adds up to {amount}.', { date: dates.long(now.end), amount: bahtOf(others) })
   return (
     <>
       <header className="page-head">
@@ -62,7 +63,7 @@ export function UpcomingPage() {
               : soon.amount ? t('{amount} leaves in the next 7 days', { amount })
               : t('Nothing to pay in the next 7 days')}
           </h1>
-          <p>{names ? t('{names}. {rest}', { names, rest }) : rest}</p>
+          {(names || rest) && <p>{names && rest ? t('{names}. {rest}', { names, rest }) : names || rest}</p>}
         </div>
       </header>
       <Cards className="upcoming-page">

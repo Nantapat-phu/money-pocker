@@ -15,7 +15,8 @@
 .answers li i { grid-area: 1 / 2 / 3 / 3; display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 0.75rem; background: var(--color-fill); transition: background-color 0.15s, transform 0.22s var(--ease-spring); }
 .answers li a:hover i { background: var(--color-fill-strong); transform: translateY(3px); }
 .dashboard > [id] { scroll-margin-top: 1.25rem; }
-.back-to-top { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+/* only where the cards are one under the other */
+.back-to-top { display: none; justify-content: flex-end; margin-top: 1.5rem; }
 
 .activity dt { order: 1; }
 .balance-card { position: relative; }
@@ -73,6 +74,7 @@
   .balance-guess { position: static; max-width: none; margin-top: 0.75rem; text-align: left; }
 }
 @media (max-width: 900px) {
+  .back-to-top { display: flex; }
   .balance-line { min-height: 11.25rem; margin-top: 1.25rem; }
   .activity .heat { --square: 1.625rem; }
   .month-bars { min-height: 15rem; }

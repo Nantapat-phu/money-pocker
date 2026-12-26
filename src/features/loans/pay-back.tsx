@@ -17,19 +17,12 @@ import { LoanForm } from './loan-form'
 import { useLoanText } from './use-loan-text'
 
 /** The loan that is chosen: records what is paid back, all of it or a part. */
-export function PayBack({ state, onTouch }: { state?: LoanState; /** Keeps the loan in view, also when it is settled or goes elsewhere in the list. */ onTouch: () => void }) {
+export function PayBack({ state, onTouch }: { state: LoanState; /** Keeps the loan in view, also when it is settled or goes elsewhere in the list. */ onTouch: () => void }) {
   const { t } = useI18n()
   const text = useLoanText()
   const title = useRef<HTMLHeadingElement>(null)
   // null until the form was open once, so that closing it gives the button its focus back
   const [isEditing, setEditing] = useState<boolean | null>(null)
-  if (!state)
-    return (
-      <section className="card is-roomy pay-back">
-        <h2>{t('Nothing to pay back')}</h2>
-        <p className="sub">{t('Add money you lent or borrowed and it shows here.')}</p>
-      </section>
-    )
   const { loan } = state
   if (isEditing) return <section className="card is-roomy pay-back"><LoanForm direction={loan.direction} state={state} onDone={() => setEditing(false)} /></section>
   return (
@@ -83,7 +76,7 @@ function Repayment({ state: { loan, left, start }, onTouch, onPaid }: { state: L
       <p className="says" aria-live="polite">
         {!paid ? t('Enter how much was paid.')
           : paid > left ? t('That is more than the {amount} left. Enter {amount} or less.', { amount: bahtOf(left) })
-          : paid === left ? t('This settles it. Nothing is left after this.')
+          : paid === left ? t('Nothing is left after this.')
           : t('{amount} will be left after this.', { amount: bahtOf(left - paid) })}
       </p>
       <FormError>{problem('amount', 'accountId', 'day')}</FormError>

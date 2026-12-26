@@ -27,7 +27,7 @@ export function ToCheck({ opened, onEdit, onCorrect }: Props) {
         <Fold as="div" className="to-check">
           <section className="card is-roomy">
             <h2>{t('To check later')}</h2>
-            <p className="sub note">{t('Quick entries wait here. They already count in your totals.')}</p>
+            <p className="sub note">{t('They already count in your totals.')}</p>
             <ul className="lines">
               <AnimatePresence initial={false}>
                 {waiting.slice(0, SHOWN).map((entry) => {
@@ -50,7 +50,7 @@ export function ToCheck({ opened, onEdit, onCorrect }: Props) {
             </ul>
             <FormError>{problem()}</FormError>
             <p className="sub note" role="status">
-              {waiting.length > 0 && (more > 0 ? t('{count} are waiting. {more} more will show here as you go.', { count: waiting.length, more }) : t('Edit opens the form with everything filled in.'))}
+              {more > 0 && t('{count} are waiting. {more} more will show here as you go.', { count: waiting.length, more })}
             </p>
           </section>
         </Fold>

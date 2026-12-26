@@ -18,7 +18,7 @@ export function ProfilePage() {
   const { t } = useI18n()
   return (
     <>
-      <header className="page-head"><div><h1>{t('Profile')}</h1><p>{t('Who you are and what you are saving for')}</p></div></header>
+      <header className="page-head"><h1>{t('Profile')}</h1></header>
       <Cards>
         <PhotoCard />
         <AboutYou />
@@ -35,7 +35,7 @@ function SignedIn() {
   return (
     <section className="card is-roomy" style={{ '--span': 7 }}>
       <h2>{t('Signed in with Google')}</h2>
-      <p className="sub">{t('There is no separate password for this app. To change your email or password, use your Google account.')}</p>
+      <p className="sub">{t('To change your email or password, use your Google account.')}</p>
       <div className="card-end">
         {mode === 'demo' ? <Link className="button" href="/">{t('Leave demo')}</Link> : <form action={signOut}><button className="button">{t('Sign out')}</button></form>}
       </div>

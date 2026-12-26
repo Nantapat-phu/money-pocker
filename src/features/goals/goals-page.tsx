@@ -15,7 +15,7 @@ import { WhereToCut } from './where-to-cut'
 import './goals-page.css'
 
 export function GoalsPage() {
-  const { t, dates } = useI18n()
+  const { t } = useI18n()
   const { ledger, today } = useSite()
   const [isChanging, setChanging] = useState(false)
   // what is tried with the sliders. It is only a trial, so it is not saved and nothing else shows it.
@@ -28,7 +28,7 @@ export function GoalsPage() {
   return (
     <>
       <header className="page-head">
-        <div><h1>{goal ? t('Save {goal} this month', { goal: baht(goal) }) : t('Choose how much to save')}</h1><p>{t('Limits and forecast for {month}', { month: dates.monthYear(now.period.month) })}</p></div>
+        <h1>{goal ? t('Save {goal} this month', { goal: baht(goal) }) : t('Choose how much to save')}</h1>
         <div className="page-tools"><button type="button" className="button" aria-expanded={isChanging} onClick={() => setChanging(!isChanging)}>{t('Change my goal')}</button></div>
       </header>
       <Cards className="goals-page">

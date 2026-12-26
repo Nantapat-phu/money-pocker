@@ -122,7 +122,6 @@ export function EntryForm({ ref, entry, effect }: Props) {
         </FieldGroup>
         <NoteField className="is-wide" value={form.note} onChange={(note) => change({ note })} error={wrong('note')} />
       </div>
-      {form.kind !== 'transfer' && <p className="sub note">{t('Category guesses and amount checks learn from your entries. They get more accurate after about 3 months.')}</p>}
       <FormError>{problem(...FIELDS)}</FormError>
       <div className="entry-buttons">
         {opened ? (

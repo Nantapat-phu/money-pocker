@@ -10,6 +10,8 @@
 .plan-days .big { margin-top: 0.875rem; }
 .plan-days .slider { margin-top: 0.75rem; }
 .plan-scale { position: relative; display: flex; justify-content: space-between; margin-bottom: 0.875rem; }
+/* its place is kept, so that nothing moves while the slider does */
+.plan-change { min-height: 1lh; }
 .plan-scale span:nth-child(2) { position: absolute; transform: translateX(-50%); }
 .plan-result { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0.75rem; padding-left: 3rem; border-left: 1px solid #4a4a41; text-align: right; }
 /* the empty edge of the button hangs over, so that the words end where the amount does */
@@ -51,7 +53,7 @@
   .trend-sides { padding: 0 8.375rem 0 12.125rem; }
 }
 @media (max-width: 1100px) {
-  .where-to-cut li { grid-template-columns: 8.125rem minmax(0, 1fr) auto; gap: 0.25rem 1rem; padding: 0.625rem 0; }
+  .where-to-cut li { grid-template-columns: 10.625rem minmax(0, 1fr) auto; gap: 0.25rem 1rem; padding: 0.625rem 0; }
   .where-to-cut .slider { grid-area: 1 / 2 / 2 / 4; }
   .cut-left { grid-area: 2 / 1 / 3 / 3; }
   .cut-change { grid-area: 2 / 3; justify-self: end; }

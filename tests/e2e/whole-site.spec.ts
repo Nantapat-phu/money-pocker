@@ -178,7 +178,7 @@ test('WEB-24 every number that is worked out says how, and it fits on a phone', 
       await page.keyboard.press('Escape')
     }
   }
-  expect(found).toEqual({ overview: 4, insights: 4, goals: 4, upcoming: 3, loans: 2, accounts: 1, add: 1 })
+  expect(found).toEqual({ overview: 4, insights: 4, goals: 4, upcoming: 4, loans: 2, accounts: 1, add: 1 })
 })
 test('WEB-25 Pocker stays with the thought, and a tick box with its first line', async ({ page }) => {
   for (const width of [1920, 1280, 820, 390, 360]) {
@@ -378,4 +378,17 @@ test('WEB-36 names and links beside each other have space between them, and no d
   await apart(links.getByRole('link'))
   await openDemo(page, 'upcoming')
   await apart(friends)
+})
+test('WEB-37 the title stands at the same height on every page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const heights: Record<string, number> = {}
+  for (const section of SECTIONS) {
+    await openDemo(page, section)
+    heights[section] = await page.locator('main h1').evaluate((title) => {
+      const words = document.createRange()
+      words.selectNodeContents(title)
+      return Math.round(words.getClientRects()[0].top)
+    })
+  }
+  expect(new Set(Object.values(heights)).size, JSON.stringify(heights)).toBe(1)
 })

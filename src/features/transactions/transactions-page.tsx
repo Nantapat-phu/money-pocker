@@ -94,7 +94,7 @@ export function TransactionsPage() {
   return (
     <>
       <header className="page-head">
-        <div><h1>{t('Transactions')}</h1><p>{t('{month}, newest first', { month: dates.monthYear(month) })}</p></div>
+        <h1>{t('Transactions')}</h1>
         <div className="page-tools">
           <MonthPicker value={month} min={periodOf(firstMonth, startDay).month} max={thisMonth} onChange={(next) => show({ month: next, filter: { ...filter, week: null, categoryId: null }, from: next < month ? -1 : 1 })} />
           <Link className="button" href={`${base}/import`}>{t('Import')}</Link>

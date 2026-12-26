@@ -40,7 +40,7 @@ test('IMP-11 every row is shown before anything is saved', async ({ page }) => {
   await expect(left.locator('li').nth(1)).toContainText('31/11/2026, This date does not exist.')
   await expect(left.locator('li').nth(2)).toContainText('The date is empty.')
   await page.locator('.page-head').getByRole('button', { name: 'Cancel' }).click()
-  await expect(page.getByText('Import from Excel or CSV')).toBeVisible()
+  await expect(page.getByText('Drop an Excel or CSV file here')).toBeVisible()
   await page.locator('.page-head').getByRole('link', { name: 'Cancel' }).click()
   await expect(page.locator('main h1')).toHaveText('Transactions')
   await expect(page.locator('.list-pages')).toContainText('of 57 entries')
@@ -254,7 +254,7 @@ test('IMP-35 a column of notes comes in with the entries', async ({ page }) => {
 test('IMP-36 IMP-37 a file from before is listed, and can be opened, changed and undone', async ({ page }) => {
   await openDemo(page, 'import')
   const list = page.locator('.import-past')
-  await expect(page.getByText('Import from Excel or CSV')).toBeVisible()
+  await expect(page.getByText('Drop an Excel or CSV file here')).toBeVisible()
   await expect(list).toHaveCount(0)
   await choose(page, csv(`${HEADER}1/11/2026,Pen,Education,-100,Everyday,\n3/11/2026,Snack,Food,-45,Cash,\n`, 'first.csv'))
   await page.getByRole('button', { name: 'Import 2 entries' }).click()
@@ -337,7 +337,7 @@ test('IMP-28 a large file still works on the real site', async ({ page }) => {
   await page.getByRole('button', { name: 'Tick all' }).click()
   await expect(page.getByRole('heading', { name: 'Every entry is checked' })).toBeVisible({ timeout: 15_000 })
   await page.reload()
-  await expect(page.getByText('Import from Excel or CSV')).toBeVisible()
+  await expect(page.getByText('Drop an Excel or CSV file here')).toBeVisible()
 })
 test('IMP-39 a note has its own place in the list of a file', async ({ page }) => {
   await openDemo(page, 'import')

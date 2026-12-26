@@ -9,6 +9,7 @@ import { bahtOf } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
 import { FormError } from '@/ui/controls/field'
+import { HowTitle } from '@/ui/controls/how'
 import { useSite } from '../site/site-provider'
 import { useSave } from '../site/use-save'
 
@@ -35,9 +36,10 @@ export function RepeatingCosts() {
   }
   const undo = ({ cost, bill }: Decided) => (bill === undefined ? save('restoreSuggestion', { name: cost.name }) : save('removeBill', { id: bill }))
 
+  if (!costs.length && !problem()) return null
   return (
     <section className="card repeating-costs">
-      <h2>{t('Costs that repeat')}</h2>
+      <HowTitle title={t('Costs that repeat')}><p>{t('It needs the same name, a similar amount and a similar day for at least 3 months. More months make it more exact.')}</p></HowTitle>
       <p className="sub note">{t('Found in your entries. Add one to see it on the calendar and get a reminder.')}</p>
       <ul className="lines">
         {costs.map((cost) => {
@@ -59,8 +61,8 @@ export function RepeatingCosts() {
                   <button type="button" className="button" disabled={isSaving} aria-label={t('Undo {name}', { name })} onClick={() => undo(done)}>{t('Undo')}</button>
                 ) : (
                   <>
-                    <button type="button" className="button" disabled={isSaving} aria-label={t('{name} is not a regular cost', { name })} onClick={() => dismiss(cost)}>{t('Not a regular cost')}</button>
-                    <button type="button" className="button is-primary" disabled={isSaving} aria-label={t('Add to calendar: {name}', { name })} onClick={() => add(cost)}>{t('Add to calendar')}</button>
+                    <button type="button" className="link-button" disabled={isSaving} aria-label={t('{name} is not a regular cost', { name })} onClick={() => dismiss(cost)}>{t('Not a regular cost')}</button>
+                    <button type="button" className="button" disabled={isSaving} aria-label={t('Add to calendar: {name}', { name })} onClick={() => add(cost)}>{t('Add to calendar')}</button>
                   </>
                 )}
               </span>
@@ -69,7 +71,6 @@ export function RepeatingCosts() {
         })}
       </ul>
       <FormError>{problem()}</FormError>
-      <p className="sub note card-total">{costs.length ? t('It needs the same name, a similar amount and a similar day for at least 3 months. More months make it more exact.') : t('Nothing yet. It needs at least 3 months of entries.')}</p>
     </section>
   )
 }

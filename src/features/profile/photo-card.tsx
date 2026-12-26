@@ -9,7 +9,7 @@ import { photoProblem, smallPhoto } from './photo'
 
 export function PhotoCard() {
   const { t, dates } = useI18n()
-  const { mode, user, ledger, setPhoto } = useSite()
+  const { user, ledger, setPhoto } = useSite()
   const { display_name, photo_path } = ledger.profile
   const [message, setMessage] = useState<string>(msg('JPG, PNG or WebP, up to 5 MB.'))
   const [isSaving, setSaving] = useState(false)
@@ -55,9 +55,7 @@ export function PhotoCard() {
       <div className="photo-name">
         <p className="big">{display_name}</p>
         <p>{user.email}</p>
-        <p>
-          {first && t('Logging since {month}.', { month: dates.monthYear(first) })} {mode === 'demo' && t('This is a sample account.')}
-        </p>
+        {first && <p>{t('Logging since {month}.', { month: dates.monthYear(first) })}</p>}
       </div>
     </section>
   )

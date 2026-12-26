@@ -33,10 +33,10 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | D5 | Overview | OVW-15, OVW-16, OVW-17, OVW-18, OVW-36, OVW-41 |
 | D6 | Overview | OVW-19, OVW-20, OVW-21, OVW-43 |
 | D7 | Overview | OVW-22, OVW-23, OVW-24, OVW-25, OVW-26, OVW-27, OVW-28 |
-| E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17, GOL-27, GOL-28 |
+| E1 | Goals and limits | TXN-17, TXN-18, GOL-01, GOL-02, GOL-03, GOL-04, GOL-17, GOL-27, GOL-28, GOL-29 |
 | E2 | Goals and limits | GOL-05, GOL-06, GOL-07, NOT-01, NOT-02, NOT-03, NOT-06, NOT-12 |
 | E3 | Goals and limits | GOL-08, GOL-09, GOL-10, GOL-11, GOL-13, GOL-14, GOL-26, SET-02 |
-| E4 | Goals and limits | GOL-12, GOL-15, GOL-16, GOL-25 |
+| E4 | Goals and limits | GOL-12, GOL-15, GOL-16, GOL-25, GOL-29 |
 | E5 | Goals and limits | GOL-18, GOL-19, GOL-20, GOL-21, GOL-22, GOL-23, GOL-24 |
 | F1 | Subscriptions | CAT-12, SUB-01, SUB-02, SUB-22 |
 | F2 | Subscriptions | LED-10, LED-11, SUB-03, SUB-04, SUB-05, SUB-06, SUB-07, SUB-08, SUB-09, SUB-10, SUB-11, SUB-12, SUB-13, CAL-03, DBS-08, SUB-24 |
@@ -44,11 +44,11 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | F4 | Subscriptions | SUB-16, SUB-17, SUB-18, SUB-19, SUB-20, SUB-23 |
 | G1 | Installments | CAT-12, INS-01, INS-02, INS-10 |
 | G2 | Installments | LED-07, INS-03, INS-04, INS-05, INS-06, INS-07, INS-08, INS-09, DBS-08, CAL-12 |
-| H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10, CAL-13, CAL-15, CAL-16 |
+| H1 | Calendar | GES-25, INS-07, CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-09, CAL-11, NOT-07, NOT-08, NOT-10, CAL-13, CAL-15, CAL-16, CAL-17 |
 | H2 | Calendar | CAL-07, NOT-09, CAL-12, CAL-14 |
 | H3 | Calendar | CAL-08, CAL-10 |
 | I1 | Borrow and lend | LED-08, SUB-09, CAL-11, LON-01, LON-02, LON-03 |
-| I2 | Borrow and lend | LED-09, SUB-20, LON-04, LON-05, LON-06, LON-07, LON-08, LON-11, LON-12, LON-13, DBS-06, DBS-08 |
+| I2 | Borrow and lend | LED-09, SUB-20, LON-04, LON-05, LON-06, LON-07, LON-08, LON-11, LON-12, LON-13, LON-14, DBS-06, DBS-08 |
 | I3 | Borrow and lend | LON-09, LON-10, NOT-11 |
 | J1 | Forecast, alerts and smart help | CAT-07, FCT-01, FCT-02, FCT-03, FCT-04, FCT-05, FCT-06, FCT-07, FCT-08, FCT-12, FCT-13, FCT-16, FCT-17, OVW-37 |
 | J2 | Forecast, alerts and smart help | FCT-09, FCT-10, FCT-11, FCT-12, FCT-14, FCT-15, FCT-18, FCT-19, FCT-20, FCT-21 |
@@ -60,7 +60,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | J8 | Forecast, alerts and smart help | GES-16 |
 | J9 | Forecast, alerts and smart help | GES-17, GES-18, GES-19, GES-20, GES-21, GES-22, GES-23, GES-24, GES-25, GES-26 |
 | K1 | Whole site | WEB-01 |
-| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26, WEB-27, WEB-28, WEB-29, WEB-30, WEB-31, WEB-32, WEB-33, WEB-34, WEB-35, WEB-36 |
+| K2 | Whole site | AUT-20, WEB-02, WEB-03, WEB-11, WEB-12, WEB-13, WEB-14, WEB-15, WEB-17, WEB-18, WEB-19, WEB-20, WEB-22, WEB-23, WEB-24, WEB-25, WEB-26, WEB-27, WEB-28, WEB-29, WEB-30, WEB-31, WEB-32, WEB-33, WEB-34, WEB-35, WEB-36, WEB-37 |
 | K3 | Whole site | SET-07, WEB-04, WEB-05, WEB-16, THA-20 |
 | K4 | Whole site | WEB-06, WEB-07 |
 | K5 | Whole site | WEB-08, RPT-22, RPT-24 |
