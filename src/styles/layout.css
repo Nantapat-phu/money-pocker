@@ -20,6 +20,8 @@
 
   .row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
   .row.at-top { align-items: flex-start; }
+  /* easy to press, without making the row higher */
+  .row > a:not(.button) { flex: none; padding-block: 0.75rem; margin-block: -0.75rem; }
   .sub { color: var(--color-muted); }
   .is-dark .sub { color: var(--color-on-dark); }
   .is-orange .sub { color: #ffffff; }
@@ -33,9 +35,10 @@
   .lines > li:first-child { border-top: 0; }
   .lines .main { flex: 1; min-width: 0; }
 
-  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 1.75rem; }
-  .page-head h1 { font-size: var(--text-head); font-weight: 600; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
-  .page-head p { margin-top: 0.3125rem; max-width: 46em; color: var(--color-muted); }
+  /* The title is as high as the buttons beside it, so it stands at the same place on every page. */
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; margin-bottom: 1.75rem; }
+  .page-head h1 { font-size: var(--text-head); padding-block: calc((2.75rem - 1.12em) / 2); font-weight: 600; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
+  .page-head p { margin-top: -0.125rem; max-width: 46em; color: var(--color-muted); }
   .page-tools { display: flex; flex: none; align-items: center; gap: 0.5rem; }
 
   @media (max-width: 1240px) {
@@ -52,6 +55,8 @@
     .cards > .half-on-tablet { grid-column: 1 / -1; }
     .card.is-roomy { padding: var(--pad); }
     .page-head { flex-direction: column; align-items: stretch; gap: 1rem; margin-bottom: 1.125rem; }
+    .page-head h1 { padding-block: 0; }
+    .page-head p { margin-top: 0.3125rem; }
     .page-tools { flex-wrap: wrap; }
     .page-tools > * { flex: 1 1 auto; }
   }

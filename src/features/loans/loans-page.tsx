@@ -25,9 +25,7 @@ export function LoansPage() {
   const [rows, setRows] = useState(FIRST_ROWS)
   const payBack = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLElement>(null)
-  const open = states.filter((state) => state.left > 0)
-  const picked = states.find((state) => state.loan.id === chosen) ?? open[0]
-  const people = new Set(open.map(({ loan }) => loan.person.toLowerCase())).size
+  const picked = states.find((state) => state.loan.id === chosen) ?? states.find((state) => state.left > 0)
   const { toUser, byUser } = owedTotals(states)
 
   const pick = (id: number) => {
@@ -55,19 +53,12 @@ export function LoansPage() {
     </LoanList>
   )
   // in the column of the list it belongs to
-  const below = <div ref={payBack} className="stack pay-back-place"><PayBack key={picked?.loan.id} state={picked} onTouch={() => setChosen(picked!.loan.id)} /></div>
+  const below = picked && <div ref={payBack} className="stack pay-back-place"><PayBack key={picked.loan.id} state={picked} onTouch={() => setChosen(picked.loan.id)} /></div>
   const history = <LoanHistory rows={rows} onMore={setRows} />
   return (
     <>
       <header className="page-head">
-        <div>
-          <h1>{t('Borrow and lend')}</h1>
-          <p>
-            {open.length
-              ? t('{people}, {amounts}', { people: people === 1 ? t('1 person') : t('{count} people', { count: people }), amounts: open.length === 1 ? t('1 open amount') : t('{count} open amounts', { count: open.length }) })
-              : t('Everything is settled')}
-          </p>
-        </div>
+        <h1>{t('Borrow and lend')}</h1>
       </header>
       <Cards className="loans-page">
         <div className="stack" style={{ '--span': 6 }}>

@@ -57,7 +57,7 @@ export function WantsCard({ now, period, isNow }: ShownMonth) {
           {isNow && now.daysLeft > 0 && now.method === 'formula' && now.daysOfData <= ENOUGH_DAYS && t('With 60 days of entries ML works it out, which is more exact.')}
         </p>
       )}
-      <p className="wants-free"><b>{t('{n} of {count} days', { n: daysWithoutWants, count: days })}</b> <span className="sub note">{t('with no wants')}</span></p>
+      {ledger.transactions.length > 0 && <p className="wants-free"><b>{t('{n} of {count} days', { n: daysWithoutWants, count: days })}</b> <span className="sub note">{t('with no wants')}</span></p>}
     </section>
   )
 }

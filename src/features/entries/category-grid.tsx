@@ -9,6 +9,7 @@ import type { Category, Transaction } from '@/domain/types'
 import { baht } from '@/i18n/format'
 import { useI18n } from '@/i18n/provider'
 import { cx } from '@/ui/cx'
+import { How } from '@/ui/controls/how'
 import { useSite } from '../site/site-provider'
 
 type Props = { kind: Category['kind']; value: number | null; opened: Transaction | null; onChange: (id: number) => void; error?: string }
@@ -30,8 +31,11 @@ export function CategoryGrid({ kind, value, opened, onChange, error }: Props) {
     return used > limit ? t('{amount} over', { amount: baht(used - limit) }) : t('{amount} left', { amount: baht(limit - used) })
   }
   return (
-    <fieldset className="category-choice">
-      <legend>{t('Category')}</legend>
+    <fieldset className="category-choice" aria-labelledby="category-title">
+      <legend>
+        <span id="category-title">{t('Category')}</span>
+        <How of={t('Category')} label={t('How the category is guessed')}><p>{t('It is guessed from the name and from your earlier entries. Guesses and amount checks get more accurate after about 3 months.')}</p></How>
+      </legend>
       <Link className="note" href={`${base}/settings`}>{t('Edit categories')}</Link>
       <div className="category-tiles">
         {tiles.map((category) => (

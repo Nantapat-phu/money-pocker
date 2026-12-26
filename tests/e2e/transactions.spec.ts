@@ -122,7 +122,7 @@ test('another month can be chosen, and the account page opens its own entries', 
   await openDemo(page, 'transactions')
   await page.getByRole('button', { name: 'Month, November 2026' }).click()
   await page.getByRole('button', { name: 'October 2026' }).click()
-  await expect(page.locator('.page-head')).toContainText('October 2026, newest first')
+  await expect(page.locator('.page-head')).toContainText('October 2026')
   await expect(page.locator('.entry-day').first()).toContainText('October')
   await page.getByRole('button', { name: 'Next month' }).click()
   await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled()
@@ -277,7 +277,7 @@ test('AUT-28 the demo shows what notes are for', async ({ page }) => {
 test('TXN-46 what the list shows is still there after a reload and after coming back', async ({ page }) => {
   const chosen = (name: string) => page.locator('.list-filters').getByRole('button', { name, exact: true })
   const isAsChosen = async () => {
-    await expect(page.locator('.page-head')).toContainText('October 2026, newest first')
+    await expect(page.locator('.page-head')).toContainText('October 2026')
     await expect(chosen('Wants')).toHaveAttribute('aria-pressed', 'true')
   }
   await openDemo(page, 'transactions')

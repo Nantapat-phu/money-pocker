@@ -38,7 +38,8 @@ const balanceOf = async (page: Page, account: string) => {
 test('TXN-01, GES-16 a new entry starts on today, and the page says when the helpers get accurate', async ({ page }) => {
   await openDemo(page, 'add')
   await expect(page.getByRole('button', { name: /^Date, / })).toHaveText('Sun 22 Nov 2026')
-  await expect(page.locator('main')).toContainText('They get more accurate after about 3 months.')
+  await page.getByRole('button', { name: 'How the category is guessed' }).click()
+  await expect(page.getByRole('tooltip')).toContainText('Guesses and amount checks get more accurate after about 3 months.')
 })
 test('TXN-02 an expense keeps every field that was typed', async ({ page }) => {
   await openDemo(page, 'add')

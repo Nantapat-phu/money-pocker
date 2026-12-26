@@ -1,4 +1,7 @@
 .how-title { display: flex; align-items: center; }
+.how-title h2 { overflow-wrap: normal; }
+/* a button that does not fit beside the title goes under it, so the title is never cut in the middle of a word */
+.row:has(> .how-title) { flex-wrap: wrap; }
 .how { display: inline-flex; flex: none; vertical-align: middle; }
 /* easy to press, without making the line higher */
 .how > button { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; margin: -0.625rem 0 -0.625rem -0.25rem; border-radius: 50%; color: var(--color-muted); transition: color 0.15s; }

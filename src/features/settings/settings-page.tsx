@@ -21,7 +21,7 @@ export function SettingsPage() {
   const { t } = useI18n()
   return (
     <>
-      <header className="page-head"><div><h1>{t('Settings')}</h1></div></header>
+      <header className="page-head"><h1>{t('Settings')}</h1></header>
       <Cards className="settings">
         <CategoriesCard />
         <EmailAlerts languages={LANGUAGES} />

@@ -183,3 +183,22 @@ test('a new user sees what to do', async ({ page }) => {
   await expect(planner(page)).toContainText('Log something you want but do not need')
   await expect(page.locator('.category-trends')).toContainText('Too early to tell')
 })
+test('GOL-29 the daily amount says only what differs from the usual, and the slider stays where it is', async ({ page }) => {
+  await openDemo(page, 'goals')
+  const daily = page.getByRole('slider', { name: 'Baht a day on wants' })
+  const change = planner(page).locator('.plan-change')
+  const height = () => change.evaluate((text) => text.parentElement!.offsetHeight)
+  const usual = await daily.inputValue()
+  await page.evaluate(() => (document.documentElement.dataset.size = 'large'))
+  for (const width of [1440, 650, 360]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(change).toHaveText('')
+    const before = await height()
+    await daily.press('End')
+    await expect(change).toContainText('more this month')
+    expect(await height(), `${width}`).toBe(before)
+    await daily.fill(usual)
+  }
+  await expect(change).toHaveText('')
+  await expect(page.locator('.category-trends .lead')).toHaveText('Health is going up, about ฿13 more a month.')
+})

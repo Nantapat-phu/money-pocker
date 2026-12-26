@@ -40,7 +40,7 @@ export function LoanList({ direction, total, states, picked, onPick, onAdd, chil
                 <button type="button" aria-pressed={loan.id === picked} onClick={() => onPick(loan.id)}>
                   <span className="initial" aria-hidden>{[...loan.person][0]!.toUpperCase()}</span>
                   <span className="main"><b>{loan.person}</b>{detail && <small>{detail}</small>}{late && <span className="pill is-near">{late}</span>}</span>
-                  <span className="owed"><b>{left > 0 ? bahtOf(left) : t('Settled')}</b><small>{t('of {amount}', { amount: bahtOf(total) })}</small></span>
+                  <span className="owed"><b>{left > 0 ? bahtOf(left) : t('Settled')}</b>{left !== total && <small>{t('of {amount}', { amount: bahtOf(total) })}</small>}</span>
                 </button>
               </li>
             )

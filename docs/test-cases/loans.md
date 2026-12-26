@@ -19,3 +19,4 @@ In the sample Mint owes 300 (due 24 Nov) and 219 (no date). The user borrowed 50
 | LON-11 | I2, C1 | unit | A loan cannot be made smaller than what was paid back | Ploy: 500 borrowed, 200 paid back. Change 500 to 150, then to 400 | 150 is refused. 400 leaves 200 |
 | LON-12 | I2, C1 | unit | Editing a repayment changes what is left | Change the 200 paid back to Ploy to 250 | 250 is left. Everyday 3,280 |
 | LON-13 | C1, I2 | demo | Deleting a loan takes its repayments with it | Delete Ploy's loan and confirm | The window says one repayment goes too. Everyday is 3,030, which is 3,330 without the 500 in and the 200 out |
+| LON-14 | I2 | demo | An amount is said once, and an empty card is not shown | Sign in as somebody new and open the page. Add 150 lent to Fah, then record 50 back | There is no card for paying back at first. The row says 150, with nothing under it. After the 50 it says 100 of 150 |

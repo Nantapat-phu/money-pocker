@@ -21,7 +21,7 @@ Order of the guess: the user's own choice, then the last category used for the s
 | GES-13 | J7 | unit | A category with fewer than 5 entries gives no warning | Shopping has 2 entries. Try 9,000. Then try a category with 5 entries of 100 and an amount of 400 | No warning, then a warning |
 | GES-14 | J7 | unit | With an even number of entries the middle is the average of the two | Six entries: 100, 100, 100, 300, 300, 300. Try 799 and 800 | The middle is 200. No warning, then a warning |
 | GES-15 | J7 | demo | The warning does not stop the user from saving | Type 480 in Food and press Save | The warning shows. The entry is saved with 480 |
-| GES-16 | J8 | demo | The page says when these helpers become accurate | Open Add transaction | A note says category guesses and amount warnings get better after about 3 months of entries |
+| GES-16 | J8 | demo | The page says when these helpers become accurate | Open Add transaction and press the icon beside Category | It says category guesses and amount warnings get better after about 3 months of entries |
 | GES-17 | J9 | unit | The same cost for 3 months in a row is found | Gym 500 on 5 Sep, 5 Oct and 5 Nov | Gym is suggested: 500, around the 5th, 3 months |
 | GES-18 | J9 | unit | Two months, or months with a gap, are not enough | Gym on 5 Oct and 5 Nov. Then Gym on 5 Aug, 5 Sep and 5 Nov | No suggestion for either |
 | GES-19 | J9 | unit | A cost that comes twice in a month is not monthly | Gym 500 on 5 Sep, 5 Oct, 5 Nov and 20 Nov | No suggestion |

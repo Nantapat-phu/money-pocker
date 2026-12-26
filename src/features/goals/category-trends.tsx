@@ -35,9 +35,9 @@ export function CategoryTrends() {
         {!trends.length
           ? t('Too early to tell. It needs entries from at least 3 months.')
           : up
-            ? t('{category} is going up the most, about {amount} more a month.', about(up))
+            ? t('{category} is going up, about {amount} more a month.', about(up))
             : down
-              ? t('Nothing is going up. {category} goes down the most, about {amount} a month.', about(down))
+              ? t('Nothing is going up. {category} is going down, about {amount} a month.', about(down))
               : t('Every category is steady.')}
       </p>
       {trends.length > 0 && (

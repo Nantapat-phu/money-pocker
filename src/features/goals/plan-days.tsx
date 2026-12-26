@@ -58,12 +58,11 @@ export function PlanDays({ now, plan, left, onTry, tried }: Trial) {
             <p className="big">{t('If I spend {amount} a day on wants', { amount: baht(tried.aDay) })}</p>
             <Slider label={t('Baht a day on wants')} min={lowest} max={highest} step={BAHT} value={tried.aDay} text={t('{amount} a day, saving {saving}', { amount: baht(tried.aDay), saving: baht(tried.saving) })} onChange={(aDay) => onTry(spreadOver(now, plan, aDay))} />
             <p className="plan-scale sub note" aria-hidden><span>{baht(lowest)}</span><span style={{ left: `${Math.min(80, Math.max(20, (usual / highest) * 100))}%` }}>{t('Your usual is {amount}', { amount: baht(usual) })}</span><span>{baht(highest)}</span></p>
-            <p className="sub">
-              {Math.abs(tried.less) < BAHT
-                ? t('As usual. Move it to see what changes. Nothing is saved.')
-                : tried.less > 0
+            <p className="sub plan-change">
+              {Math.abs(tried.less) >= BAHT &&
+                (tried.less > 0
                   ? t('{amount} less this month, {day} less a day.', { amount: baht(tried.less), day: bahtOf(Math.round(tried.lessADay)) })
-                  : t('{amount} more this month, {day} more a day.', { amount: baht(-tried.less), day: bahtOf(Math.round(-tried.lessADay)) })}
+                  : t('{amount} more this month, {day} more a day.', { amount: baht(-tried.less), day: bahtOf(Math.round(-tried.lessADay)) }))}
             </p>
           </>
         ) : (

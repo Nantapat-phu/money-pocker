@@ -77,7 +77,7 @@ export function CardForm({ card, onDone, onAdded, children }: Props) {
         <div className="form-end">
           {children}
           <button type="button" className="button" onClick={onDone}>{t('Cancel')}</button>
-          <button className="button is-primary" disabled={isSaving}>{card ? t('Save changes') : t('Add card')}</button>
+          <button className="button is-primary" disabled={isSaving}>{card ? t('Save changes') : t('Save card')}</button>
         </div>
       </div>
     </form>

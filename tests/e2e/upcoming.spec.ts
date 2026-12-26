@@ -253,7 +253,8 @@ test('GES-26 not a regular cost stops the suggestion', async ({ page }) => {
   await page.getByRole('button', { name: 'Power and water is not a regular cost' }).click()
   await expect(page.locator('.repeating-costs')).toContainText('Marked as not regular.')
   await page.reload()
-  await expect(page.locator('.repeating-costs')).toContainText('Nothing yet.')
+  await expect(day(page, '2 December')).toBeVisible()
+  await expect(page.locator('.repeating-costs')).toHaveCount(0)
 })
 test('CAL-12 a plan can be changed from the day it is due on', async ({ page }) => {
   await openDemo(page, 'upcoming')
@@ -315,4 +316,11 @@ test('CAL-16 removing a plan asks in the place of its form', async ({ page }) =>
   await expect(seen).toHaveCount(1)
   await window.getByRole('button', { name: 'Cancel' }).click()
   await expect(window.getByLabel('Usual amount, baht')).toHaveValue('600')
+})
+test('CAL-17 no card and no sum is shown with nothing in it', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/upcoming')
+  await expect(page.locator('main h1')).toHaveText('Nothing to pay in the next 7 days')
+  await expect(page.locator('.page-head p')).toHaveCount(0)
+  await expect(page.locator('.repeating-costs')).toHaveCount(0)
 })

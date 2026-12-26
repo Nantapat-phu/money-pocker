@@ -1,11 +1,12 @@
 .accounts-page .card > .row:first-child { min-height: 2.75rem; }
+.my-cards > .row { flex-wrap: wrap; }
 .accounts-page .card > .row:first-child h2 { line-height: 2.75rem; }
 
 .accounts-page .card > .form { margin-top: 0.625rem; }
 
 .my-cards { gap: 0.875rem; }
 .my-cards .card-deck { margin-block: auto; }
-.my-cards > .row:last-child { min-height: 2.75rem; margin-bottom: -0.625rem; }
+.my-cards > .button { align-self: flex-start; }
 
 .account-list { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 0.25rem; margin: 0.5rem -0.875rem 0.875rem; }
 .account-list button { width: 100%; padding: 0.75rem 0.875rem; border-radius: 0.875rem; text-align: left; transition: background-color 0.15s; }
@@ -66,7 +67,7 @@
   .accounts-page:not(:has(.add-card)) > .stack { display: grid; grid-row: span 2; grid-template: subgrid / minmax(0, 1fr); }
 }
 @media (min-width: 641px) and (max-width: 900px) {
-  .accounts-page > .stack:first-child { display: grid; grid-template-columns: 1.36fr 1fr; }
+  .accounts-page > .stack:first-child { display: grid; grid-template-columns: 1.25fr 1fr; }
   .accounts-page > .stack:first-child:has(.form) { align-items: start; }
 }
 @media (max-width: 640px) {

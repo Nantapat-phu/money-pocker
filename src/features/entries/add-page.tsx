@@ -40,7 +40,7 @@ function AddForm() {
   return (
     <>
       <header className="page-head">
-        <div><h1>{t('Add transaction')}</h1><p>{t('See what it does to your month before you save it.')}</p></div>
+        <h1>{t('Add transaction')}</h1>
         <div className="page-tools">
           <button type="button" className="button is-primary" aria-haspopup="dialog" onClick={() => setQuickOpen(true)}>{t('Quick add')}</button>
           <CancelLink otherwise="overview" />

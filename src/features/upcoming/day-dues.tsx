@@ -35,7 +35,7 @@ export function DayDues({ day, dues, until, toPay }: Props) {
           const plan = planOf(due, ledger)
           return <OneDue key={`${due.kind} ${due.id} ${due.status} ${due.entry_id}`} due={due} onPay={() => setPaying(due)} onEdit={plan && (() => setEditing(plan))} />
         })}
-        {!dues.length && <p className="lead">{t('Nothing due. Choose a marked day to see what it is for.')}</p>}
+        {!dues.length && <p className="lead">{t('Nothing due.')}</p>}
       </div>
       <div className="row card-total">
         <span>{total}<How of={total}><p>{t('Everything until {date} that is not paid yet, also what is overdue. A shared subscription counts with your share only, and money that comes in is not taken off.', { date: dates.long(until) })}</p></How></span>

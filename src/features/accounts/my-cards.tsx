@@ -42,7 +42,7 @@ export function MyCards({ onChoose, onAdd }: { onChoose: (account: number) => vo
     <section className="card my-cards">
       <div className="row">
         <h2>{t('My cards')}</h2>
-        <button type="button" className="button" onClick={onAdd}><Icon name="plus" />{t('Add new')}</button>
+        <button type="button" className="button" onClick={onAdd}><Icon name="plus" />{t('Add card')}</button>
       </div>
       {front ? (
         <>
@@ -54,12 +54,7 @@ export function MyCards({ onChoose, onAdd }: { onChoose: (account: number) => vo
               onChoose(cards[index]!.account.id)
             }}
           />
-          <div className="row">
-            <p className="sub note">{cards.length > 1 ? t('Choose a card to bring it to the front.') : t('Choose the card to see its account.')}</p>
-            <button type="button" className="round-button is-plain" aria-label={t('Edit {name}', { name: front.name })} aria-haspopup="dialog" onClick={() => setEdited(front)}>
-              <Icon name="edit" />
-            </button>
-          </div>
+          <button type="button" className="button" aria-label={t('Edit {name}', { name: front.name })} aria-haspopup="dialog" onClick={() => setEdited(front)}>{t('Edit')}</button>
         </>
       ) : (
         <p className="sub">{t('No cards yet. Add one to see which account it takes money from.')}</p>

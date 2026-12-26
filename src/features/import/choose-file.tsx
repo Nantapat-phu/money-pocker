@@ -52,8 +52,8 @@ export function ChooseFile({ isUndone, onOpen, children }: { isUndone?: boolean;
           }}
         >
           <span className="import-icon" aria-hidden><Icon name="upload" /></span>
-          <h2>{t('Import from Excel or CSV')}</h2>
-          <p className="sub">{t('Drop a file here, up to 5 MB.')}</p>
+          <h2>{t('Drop an Excel or CSV file here')}</h2>
+          <p className="sub">{t('Up to 5 MB.')}</p>
           <label className="button is-primary">
             {isReading ? t('Opening the file…') : t('Choose a file')}
             <input
