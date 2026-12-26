@@ -17,7 +17,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | B5 | Accounts and cards | LED-03, ACC-28, ACC-29, ACC-30, ACC-31 |
 | B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09, CAL-13, CAL-15 |
 | B7 | Accounts and cards | ACC-15, ACC-16, DBS-07 |
-| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10, TXN-43, TXN-44, TXN-45, TXN-47, TXN-48, TXN-49, TXN-50 |
+| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10, TXN-43, TXN-44, TXN-45, TXN-47, TXN-48, TXN-49, TXN-50, TXN-51 |
 | C2 | Income and spending | LED-18, TXN-01, TXN-02, TXN-03, TXN-04, TXN-05, TXN-11, TXN-12, TXN-15, TXN-16, TXN-17, TXN-18 |
 | C3 | Income and spending | LED-17, TXN-06, TXN-07, TXN-08, TXN-09, TXN-10, IMP-19 |
 | C4 | Income and spending | LED-01, ACC-32, TXN-05, TXN-23, TXN-27 |

@@ -344,7 +344,7 @@ test('QCK-26 To check later shows 3 at a time', async ({ page }) => {
 
 test('QCK-27 To check later is only there while something waits', async ({ page }) => {
   await openDemo(page, 'add')
-  await expect(recent(page)).toHaveCount(5)
+  await expect(recent(page)).toHaveCount(20)
   await expect(page.locator('.to-check')).toHaveCount(0)
   await openQuick(page)
   await quickAdd(page, 'coffee 65')
@@ -384,7 +384,7 @@ test('TXN-48 what was just added shows beside the form', async ({ page }) => {
   await quickAdd(page, 'coffee 65')
   await page.keyboard.press('Escape')
   const asAdded = [/Coffee.*฿65/, /Everyday to Wallet/, /Lunch/]
-  await expect(recent(page)).toHaveCount(5)
+  await expect(recent(page)).toHaveCount(20)
   for (const [i, text] of asAdded.entries()) await expect(recent(page).nth(i)).toHaveText(text)
   await page.getByRole('link', { name: 'Accounts' }).first().click()
   await expect(page.locator('main h1')).toContainText('You have')
@@ -411,13 +411,34 @@ test('TXN-50 Recently added has only what the user added one by one', async ({ p
   await page.getByRole('button', { name: 'Import 1 entry' }).click()
   await expect.poll(() => count(page)).toBe(58)
   await page.goto('/demo/add')
-  await expect(recent(page)).toHaveCount(5)
+  await expect(recent(page)).toHaveCount(20)
   await expect(page.locator('.recently-added')).not.toContainText('Museum ticket')
   await signIn(page)
   await page.goto('/add')
   await expect(page.locator('.recently-added')).toContainText('What you add will show here.')
   await expect(recent(page)).toHaveCount(0)
 })
+for (const [on, width] of [['a computer', 1440], ['a phone', 390]] as const) {
+  test(`TXN-51 many entries are read by scrolling the card on ${on}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openDemo(page, 'add')
+    const list = page.locator('.recently-added ul')
+    await expect(recent(page)).toHaveCount(20)
+    await list.scrollIntoViewIfNeeded()
+    const seen = () => list.evaluate((ul) => ul.clientHeight / ul.firstElementChild!.clientHeight)
+    expect(await seen()).toBeGreaterThan(5.2)
+    expect(await seen()).toBeLessThan(5.9)
+    const height = await list.evaluate((ul) => ul.clientHeight)
+    await list.evaluate((ul) => ul.scrollTo(0, 400))
+    await amount(page).fill('75')
+    await name(page).fill('Lunch')
+    await saveButton(page).click()
+    await expect(recent(page).first()).toContainText('Lunch')
+    await expect(recent(page)).toHaveCount(20)
+    await expect.poll(() => list.evaluate((ul) => ul.scrollTop)).toBe(0)
+    expect(await list.evaluate((ul) => ul.clientHeight)).toBe(height)
+  })
+}
 
 test('TXN-37, TXN-39 Log again holds 5 complete items', async ({ page }) => {
   await openDemo(page, 'add')

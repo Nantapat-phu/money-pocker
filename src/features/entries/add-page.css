@@ -32,7 +32,9 @@
 .entry-effect dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: auto; padding-top: 1.5rem; }
 .entry-effect dd { font-size: 1.5rem; font-weight: 500; letter-spacing: -0.02em; }
 
-.recently-added .lines { margin-top: 0.375rem; }
+/* half a row more than five, so that it can be seen to go on */
+.recently-added { --inset: 1.75rem; }
+.recently-added .lines { max-height: 23.75rem; margin: 0.375rem calc(var(--inset) * -1) calc(var(--inset) * -1); padding: 0 var(--inset) 0.5rem; overflow-y: auto; border-radius: 0 0 1.25rem 1.25rem; scrollbar-width: thin; scrollbar-color: #c9c9c4 transparent; }
 .recently-added .lines > li { display: block; padding: 0; }
 .recently-added .whole-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.6875rem 0; }
 .recently-added :is(b, small) { display: block; font-weight: 500; overflow-wrap: anywhere; }
@@ -85,6 +87,7 @@
   .add-page :is(.to-check, .log-again) { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
+  .recently-added { --inset: var(--pad); }
   .entry-form { scroll-margin-bottom: 5.625rem; }
   .category-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
   .category-tiles button { min-height: 4.375rem; padding: 0.75rem 0.625rem; }
