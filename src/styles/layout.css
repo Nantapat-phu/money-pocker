@@ -11,6 +11,7 @@
   /* Twelve columns. A card says how many it takes with --span. */
   .cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
   .cards > * { grid-column: span var(--span, 12); min-width: 0; }
+  .fold { overflow-y: clip; }
   .stack { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
   .card { display: flex; flex-direction: column; min-width: 0; padding: var(--pad); border-radius: 1.25rem; background: var(--color-card); }
   .card.is-roomy { padding: 1.75rem; }

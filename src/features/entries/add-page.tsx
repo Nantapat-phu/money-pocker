@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { effectOf } from '@/domain/ledger/entry-effect'
+import type { Transaction } from '@/domain/types'
 import { useI18n } from '@/i18n/provider'
 import { Cards } from '@/ui/page/cards'
 import { CancelLink } from '../site/cancel-link'
@@ -11,6 +12,7 @@ import { EntryEffect } from './entry-effect'
 import { EntryForm } from './entry-form'
 import { LogAgain } from './log-again'
 import { QuickAdd } from './quick-add'
+import { RecentlyAdded } from './recently-added'
 import { ToCheck } from './to-check'
 import { useEntryForm } from './use-entry-form'
 import './add-page.css'
@@ -31,6 +33,10 @@ function AddForm() {
   const showForm = () => {
     if (card.current!.getBoundingClientRect().top < 0) card.current!.scrollIntoView({ block: 'start' })
   }
+  const edit = (item: Transaction) => {
+    entry.open(item)
+    showForm()
+  }
   return (
     <>
       <header className="page-head">
@@ -44,14 +50,8 @@ function AddForm() {
         <EntryForm ref={card} entry={entry} effect={effect} />
         <div className="stack" style={{ '--span': 5 }}>
           <EntryEffect form={entry.form} effect={effect} opened={entry.opened} isDone={entry.isDone} dayNote={entry.dayNote} />
-          <ToCheck
-            opened={entry.opened}
-            onEdit={(item) => {
-              entry.open(item)
-              showForm()
-            }}
-            onCorrect={entry.close}
-          />
+          <RecentlyAdded onOpen={edit} />
+          <ToCheck opened={entry.opened} onEdit={edit} onCorrect={entry.close} />
           <LogAgain
             onUse={(item) => {
               entry.fill(item)

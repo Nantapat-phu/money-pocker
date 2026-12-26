@@ -13,6 +13,7 @@ export function useEntryAbout() {
   const { t, tName } = useI18n()
   const { ledger } = useSite()
   const entryName = useEntryName()
+  const accountName = (id: number | null) => tName(ledger.accounts.find((a) => a.id === id)?.name ?? '')
   return (entry: Transaction) => {
     const category = ledger.categories.find((c) => c.id === entry.category_id)
     const amount = change(entry)
@@ -21,6 +22,7 @@ export function useEntryAbout() {
       emoji: category?.emoji ?? OTHER_EMOJI[entry.kind],
       isWant: category?.necessity === 'want',
       about: category ? tName(category.name) : entry.kind === 'transfer' ? t('Transfer') : entry.kind === 'adjustment' ? t('Balance adjustment') : t('Borrow and lend'),
+      account: entry.kind === 'transfer' ? t('{from} to {to}', { from: accountName(entry.account_id), to: accountName(entry.to_account_id) }) : accountName(entry.account_id),
       amount: entry.kind === 'transfer' ? bahtOf(entry.amount) : `${amount > 0 ? '+' : ''}${bahtOf(amount)}`,
       isIn: entry.kind === 'income',
     }

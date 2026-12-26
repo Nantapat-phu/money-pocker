@@ -73,6 +73,7 @@ A month that is over can't be changed any more, so there the first card says how
 2. Type a name. The category fills itself in from what was logged before, and each category shows how much of its limit is left.
 3. The account and the date are already filled in. A note is optional.
 4. **Save** counts every page again and clears the form for the next entry.
+5. **Recently added** shows the last five entries beside the form, the newest first, so it is clear what is in already. Pressing one opens it again to correct it.
 
 **Quick add** reads one line, in English or Thai. **Log again** keeps the five things that are bought most often. **No spending today** marks a day as logged. An amount far above the usual one brings up a warning, but it can always be saved.
 

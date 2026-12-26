@@ -32,3 +32,4 @@ Quick add reads one line of text by fixed rules. No outside AI is called. In the
 | QCK-24 | C9 | demo | Correct removes an entry from the list and changes nothing else | Press Correct on that entry | It leaves To check later. Its amount, date and category are the same |
 | QCK-25 | C9 | demo | Editing an entry also counts as checking it | Press Edit, change 65 to 60 and save | The entry is 60 and leaves To check later |
 | QCK-26 | C9 | demo | To check later shows 3 at a time | Add five lines with Quick add | Three are shown and the card says 5 are waiting. After one Correct, the fourth appears |
+| QCK-27 | C9 | demo | To check later is only there while something waits | Open the page, add "coffee 65" with Quick add, then press Correct | The card is not there at first. It comes with the entry and closes after Correct. Recently added keeps the entry |

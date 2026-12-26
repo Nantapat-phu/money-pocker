@@ -17,7 +17,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | B5 | Accounts and cards | LED-03, ACC-28, ACC-29, ACC-30, ACC-31 |
 | B6 | Accounts and cards | ACC-12, ACC-13, ACC-14, CAL-09, NOT-07, NOT-09, CAL-13, CAL-15 |
 | B7 | Accounts and cards | ACC-15, ACC-16, DBS-07 |
-| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10, TXN-43, TXN-44, TXN-45, TXN-47 |
+| C1 | Income and spending | ACC-26, TXN-02, TXN-03, TXN-13, TXN-14, TXN-19, TXN-20, TXN-21, TXN-22, TXN-23, TXN-24, TXN-25, TXN-26, TXN-27, TXN-40, TXN-41, SUB-19, INS-09, LON-11, LON-12, LON-13, DBS-08, DBS-09, TXN-42, DBS-10, TXN-43, TXN-44, TXN-45, TXN-47, TXN-48, TXN-49, TXN-50 |
 | C2 | Income and spending | LED-18, TXN-01, TXN-02, TXN-03, TXN-04, TXN-05, TXN-11, TXN-12, TXN-15, TXN-16, TXN-17, TXN-18 |
 | C3 | Income and spending | LED-17, TXN-06, TXN-07, TXN-08, TXN-09, TXN-10, IMP-19 |
 | C4 | Income and spending | LED-01, ACC-32, TXN-05, TXN-23, TXN-27 |
@@ -25,7 +25,7 @@ Every acceptance criterion and the case IDs that check it. "Rules" are the count
 | C6 | Income and spending | TXN-37, TXN-38, TXN-39, CAT-12 |
 | C7 | Income and spending | QCK-01, QCK-02, QCK-03, QCK-04, QCK-05, QCK-06, QCK-07, QCK-08, QCK-09, QCK-10, QCK-11, QCK-12, QCK-13, QCK-14, QCK-15, QCK-16, QCK-17, QCK-21, QCK-22, THA-01, THA-02, THA-03, THA-04, THA-05, THA-06, THA-07, THA-08, THA-09 |
 | C8 | Income and spending | QCK-09, QCK-10, QCK-18, QCK-19, QCK-20 |
-| C9 | Income and spending | QCK-23, QCK-24, QCK-25, QCK-26 |
+| C9 | Income and spending | QCK-23, QCK-24, QCK-25, QCK-26, QCK-27 |
 | D1 | Overview | LED-12, LED-13, LED-14, LED-15, LED-16, OVW-01, OVW-02, OVW-03, OVW-29, OVW-38, OVW-39, OVW-40, OVW-42, OVW-44, OVW-45, OVW-46, OVW-47, OVW-48, FCT-02, OVW-49 |
 | D2 | Overview | OVW-04, OVW-05, OVW-06, OVW-07, OVW-08 |
 | D3 | Overview | OVW-06, OVW-09, OVW-10, OVW-11 |

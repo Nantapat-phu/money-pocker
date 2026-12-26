@@ -57,16 +57,14 @@ export function EntryDays({ list, shown, openId, onOpen, onClose, onDeleted }: P
 }
 
 function EntryLine({ entry, isOpen, onPress }: { entry: Transaction; isOpen: boolean; onPress: () => void }) {
-  const { t, tName } = useI18n()
-  const { ledger } = useSite()
-  const { name, emoji, isWant, about, amount, isIn } = useEntryAbout()(entry)
-  const accountName = (id: number | null) => tName(ledger.accounts.find((a) => a.id === id)?.name ?? '')
+  const { t } = useI18n()
+  const { name, emoji, isWant, about, account, amount, isIn } = useEntryAbout()(entry)
   return (
     <div className="entry-line whole-row">
       <span className={cx('emoji-dot', isWant && 'is-want')} aria-hidden>{emoji}</span>
       <span className="main"><b>{name}</b><small className="sub">{about}</small></span>
       {entry.note && <span className="entry-note">{entry.note}</span>}
-      <span className="account sub note">{entry.kind === 'transfer' ? t('{from} to {to}', { from: accountName(entry.account_id), to: accountName(entry.to_account_id) }) : accountName(entry.account_id)}</span>
+      <span className="account sub note">{account}</span>
       <span className={cx('amount', isIn && 'is-in')}>{amount}</span>
       <RowButton id={`edit-${entry.id}`} aria-expanded={isOpen} label={t('Edit {name}', { name })} onClick={onPress} />
     </div>
