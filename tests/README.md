@@ -10,6 +10,8 @@ Each test carries the ID of its case, such as `LED-01`. The cases are in [`docs/
 | `python -m pytest tests/py` | [`py`](py) | The forecast model and its endpoint | Python 3.13, `pip install -r requirements.txt pytest` |
 | `npm run types`, `npm run lint` | | Types and style | Node.js |
 
+Every pull request and every push to `main` runs all of these except the browser tests, in [`checks.yml`](../.github/workflows/checks.yml).
+
 No test needs an account at Supabase, Google or Vercel. [`start-api.ts`](db/start-api.ts) stands in for them.
 
 **PostgreSQL** is expected at `postgres://postgres:postgres@localhost:5432/postgres`. Set `TEST_DATABASE_URL` for another one, and `POSTGREST` when `postgrest` is not on the path. The tests make and drop their own databases.
